@@ -8,9 +8,18 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.tooling.preview.PreviewLightDark
 
+/**
+ * Identifies a top-level destination. Apps implement it, usually with an enum, so destinations are
+ * typed instead of strings. [id] is the stable value that gets saved across process death, so it must
+ * be unique and must not change between releases.
+ */
+interface AppDestinationKey {
+    val id: String
+}
+
 /** One top-level place in the app. [label] is already localized by the caller. */
 data class AppDestination(
-    val key: String,
+    val key: AppDestinationKey,
     val label: String,
     val icon: @Composable () -> Unit,
 )
@@ -21,10 +30,10 @@ data class AppDestination(
  * It only knows destinations, never features.
  */
 @Composable
-fun AppScaffold(
+fun AppNavigationScaffold(
     destinations: List<AppDestination>,
-    selectedKey: String,
-    onDestinationSelected: (String) -> Unit,
+    selectedKey: AppDestinationKey,
+    onDestinationSelected: (AppDestinationKey) -> Unit,
     modifier: Modifier = Modifier,
     content: @Composable () -> Unit,
 ) {
@@ -44,17 +53,22 @@ fun AppScaffold(
     )
 }
 
+private enum class PreviewKey(override val id: String) : AppDestinationKey {
+    One("one"),
+    Two("two"),
+}
+
 @PreviewLightDark
 @Composable
-private fun AppScaffoldPreview() {
+private fun AppNavigationScaffoldPreview() {
     MaterialExpressiveTheme {
         val destinations = listOf(
-            AppDestination("one", "First", { Text("1") }),
-            AppDestination("two", "Second", { Text("2") }),
+            AppDestination(PreviewKey.One, "First", { Text("1") }),
+            AppDestination(PreviewKey.Two, "Second", { Text("2") }),
         )
-        AppScaffold(
+        AppNavigationScaffold(
             destinations = destinations,
-            selectedKey = "one",
+            selectedKey = PreviewKey.One,
             onDestinationSelected = {},
         ) {
             Surface { Text("Content") }

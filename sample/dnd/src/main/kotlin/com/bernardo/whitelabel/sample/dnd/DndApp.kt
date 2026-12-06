@@ -24,7 +24,8 @@ import androidx.compose.ui.tooling.preview.PreviewLightDark
 import com.bernardo.whitelabel.core.brand.BrandConfig
 import com.bernardo.whitelabel.core.brand.BrandFeatures
 import com.bernardo.whitelabel.core.ui.adaptive.AppDestination
-import com.bernardo.whitelabel.core.ui.adaptive.AppScaffold
+import com.bernardo.whitelabel.core.ui.adaptive.AppDestinationKey
+import com.bernardo.whitelabel.core.ui.adaptive.AppNavigationScaffold
 import com.bernardo.whitelabel.core.ui.adaptive.SystemBackHandler
 import com.bernardo.whitelabel.core.ui.components.EmptyState
 import com.bernardo.whitelabel.core.ui.components.PageBackground
@@ -59,12 +60,15 @@ import org.jetbrains.compose.resources.stringResource
 import org.koin.compose.koinInject
 import org.koin.compose.viewmodel.koinViewModel
 
-private const val BESTIARY = "bestiary"
-private const val SPELLBOOK = "spellbook"
-private const val REFERENCE = "reference"
-private const val CHARACTERS = "characters"
-private const val FAVORITES = "favorites"
-private const val SETTINGS = "settings"
+/** The top-level destinations of the sample. [id] is what the shell saves, so keep it stable. */
+internal enum class DndDestination(override val id: String) : AppDestinationKey {
+    Characters("characters"),
+    Bestiary("bestiary"),
+    Spellbook("spellbook"),
+    Reference("reference"),
+    Favorites("favorites"),
+    Settings("settings"),
+}
 
 /**
  * Entry composable of the D&D sample app, called by [App]. It reads the brand from
@@ -114,24 +118,24 @@ fun DndApp(modifier: Modifier = Modifier, onDarkThemeChange: (Boolean) -> Unit =
             },
         ) { destination ->
             when (destination) {
-                CHARACTERS -> CharactersRoute(
+                DndDestination.Characters -> CharactersRoute(
                     onOpenSettings = if (features.settings) {
                         { settingsOpen = true }
                     } else {
                         null
                     },
                 )
-                BESTIARY -> BestiaryRoute(
+                DndDestination.Bestiary -> BestiaryRoute(
                     onOpenEncounter = if (features.encounters) {
                         { encounterOpen = true }
                     } else {
                         null
                     },
                 )
-                SPELLBOOK -> SpellbookRoute()
-                REFERENCE -> ReferenceRoute()
-                FAVORITES -> FavoritesRoute()
-                SETTINGS -> SettingsRoute()
+                DndDestination.Spellbook -> SpellbookRoute()
+                DndDestination.Reference -> ReferenceRoute()
+                DndDestination.Favorites -> FavoritesRoute()
+                DndDestination.Settings -> SettingsRoute()
             }
         }
     }
@@ -153,79 +157,36 @@ internal fun DndShell(
     isOffline: Boolean,
     modifier: Modifier = Modifier,
     overlay: (@Composable () -> Unit)? = null,
-    onDestinationSelected: (String) -> Unit = {},
-    destinationContent: @Composable (key: String) -> Unit,
+    onDestinationSelected: (DndDestination) -> Unit = {},
+    destinationContent: @Composable (destination: DndDestination) -> Unit,
 ) {
-    val destinations = buildList {
-        if (features.characters) {
-            add(
-                AppDestination(
-                    key = CHARACTERS,
-                    label = stringResource(Res.string.destination_characters),
-                    icon = { Icon(painterResource(Res.drawable.ic_character), contentDescription = null) },
-                ),
-            )
-        }
-        if (features.bestiary) {
-            add(
-                AppDestination(
-                    key = BESTIARY,
-                    label = stringResource(Res.string.destination_bestiary),
-                    icon = { Icon(painterResource(Res.drawable.ic_bestiary), contentDescription = null) },
-                ),
-            )
-        }
-        if (features.spellbook) {
-            add(
-                AppDestination(
-                    key = SPELLBOOK,
-                    label = stringResource(Res.string.destination_spellbook),
-                    icon = { Icon(painterResource(Res.drawable.ic_spellbook), contentDescription = null) },
-                ),
-            )
-        }
-        if (features.reference) {
-            add(
-                AppDestination(
-                    key = REFERENCE,
-                    label = stringResource(Res.string.destination_reference),
-                    icon = { Icon(painterResource(Res.drawable.ic_reference), contentDescription = null) },
-                ),
-            )
-        }
-        if (features.favorites) {
-            add(
-                AppDestination(
-                    key = FAVORITES,
-                    label = stringResource(Res.string.destination_favorites),
-                    icon = { Icon(painterResource(Res.drawable.ic_star), contentDescription = null) },
-                ),
-            )
-        }
+    val enabled = buildList {
+        if (features.characters) add(DndDestination.Characters)
+        if (features.bestiary) add(DndDestination.Bestiary)
+        if (features.spellbook) add(DndDestination.Spellbook)
+        if (features.reference) add(DndDestination.Reference)
+        if (features.favorites) add(DndDestination.Favorites)
         // Without the characters screen there is no settings button, so settings needs its own tab.
-        if (features.settings && !features.characters) {
-            add(
-                AppDestination(
-                    key = SETTINGS,
-                    label = stringResource(Res.string.destination_settings),
-                    icon = { Icon(painterResource(Res.drawable.ic_settings), contentDescription = null) },
-                ),
-            )
-        }
+        if (features.settings && !features.characters) add(DndDestination.Settings)
     }
-    var savedKey by rememberSaveable { mutableStateOf(destinations.firstOrNull()?.key.orEmpty()) }
+    val destinations = enabled.map { it.toAppDestination() }
+    // Only the id is saved (an enum is not guaranteed to be saveable on every platform).
+    var savedId by rememberSaveable { mutableStateOf(enabled.firstOrNull()?.id.orEmpty()) }
     // A destination the brand turned off cannot stay selected.
-    val selectedKey = destinations.firstOrNull { it.key == savedKey }?.key ?: destinations.firstOrNull()?.key
+    val selected = enabled.firstOrNull { it.id == savedId } ?: enabled.firstOrNull()
     // Keeps each destination's saved state (selection, scroll) while another one is shown.
     val stateHolder = rememberSaveableStateHolder()
 
-    if (selectedKey == null) return
-    AppScaffold(
+    if (selected == null) return
+    AppNavigationScaffold(
         destinations = destinations,
-        selectedKey = selectedKey,
-        onDestinationSelected = {
-            savedKey = it
-            onDestinationSelected(it)
+        selectedKey = selected,
+        onDestinationSelected = { key ->
+            // The scaffold only knows the shared key type, but every key here is a DndDestination.
+            enabled.firstOrNull { it.id == key.id }?.let {
+                savedId = it.id
+                onDestinationSelected(it)
+            }
         },
         // The app draws edge to edge: the whole shell moves above the keyboard when it opens.
         modifier = modifier.imePadding(),
@@ -242,8 +203,8 @@ internal fun DndShell(
                     if (overlay != null) {
                         overlay()
                     } else {
-                        stateHolder.SaveableStateProvider(selectedKey) {
-                            destinationContent(selectedKey)
+                        stateHolder.SaveableStateProvider(selected.id) {
+                            destinationContent(selected)
                         }
                     }
                 }
@@ -252,6 +213,40 @@ internal fun DndShell(
             }
         }
     }
+}
+
+@Composable
+private fun DndDestination.toAppDestination(): AppDestination = when (this) {
+    DndDestination.Characters -> AppDestination(
+        key = this,
+        label = stringResource(Res.string.destination_characters),
+        icon = { Icon(painterResource(Res.drawable.ic_character), contentDescription = null) },
+    )
+    DndDestination.Bestiary -> AppDestination(
+        key = this,
+        label = stringResource(Res.string.destination_bestiary),
+        icon = { Icon(painterResource(Res.drawable.ic_bestiary), contentDescription = null) },
+    )
+    DndDestination.Spellbook -> AppDestination(
+        key = this,
+        label = stringResource(Res.string.destination_spellbook),
+        icon = { Icon(painterResource(Res.drawable.ic_spellbook), contentDescription = null) },
+    )
+    DndDestination.Reference -> AppDestination(
+        key = this,
+        label = stringResource(Res.string.destination_reference),
+        icon = { Icon(painterResource(Res.drawable.ic_reference), contentDescription = null) },
+    )
+    DndDestination.Favorites -> AppDestination(
+        key = this,
+        label = stringResource(Res.string.destination_favorites),
+        icon = { Icon(painterResource(Res.drawable.ic_star), contentDescription = null) },
+    )
+    DndDestination.Settings -> AppDestination(
+        key = this,
+        label = stringResource(Res.string.destination_settings),
+        icon = { Icon(painterResource(Res.drawable.ic_settings), contentDescription = null) },
+    )
 }
 
 @PreviewLightDark
