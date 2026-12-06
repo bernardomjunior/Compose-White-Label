@@ -53,22 +53,24 @@ fun AppNavigationScaffold(
     )
 }
 
-private enum class PreviewKey(override val id: String) : AppDestinationKey {
-    One("one"),
-    Two("two"),
-}
-
 @PreviewLightDark
 @Composable
 private fun AppNavigationScaffoldPreview() {
+    // Local keys: Kotlin has no local enums, so these are anonymous objects. They stay inside the preview.
+    val first = object : AppDestinationKey {
+        override val id = "first"
+    }
+    val second = object : AppDestinationKey {
+        override val id = "second"
+    }
     MaterialExpressiveTheme {
         val destinations = listOf(
-            AppDestination(PreviewKey.One, "First", { Text("1") }),
-            AppDestination(PreviewKey.Two, "Second", { Text("2") }),
+            AppDestination(first, "First", { Text("1") }),
+            AppDestination(second, "Second", { Text("2") }),
         )
         AppNavigationScaffold(
             destinations = destinations,
-            selectedKey = PreviewKey.One,
+            selectedKey = first,
             onDestinationSelected = {},
         ) {
             Surface { Text("Content") }
