@@ -15,7 +15,10 @@ kotlin {
     sourceSets {
         jvmMain.dependencies {
             implementation(project(":sample:dnd"))
-            implementation(compose.desktop.currentOs)
+            // Compose artifacts ship the native (Skiko) binaries of every desktop OS; packaging drops the
+            // ones the target OS does not need.
+            implementation(libs.compose.runtime)
+            implementation(libs.compose.ui)
             implementation(libs.kotlinx.coroutines.swing)
         }
     }

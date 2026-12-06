@@ -38,10 +38,10 @@ kotlin {
         commonTest.dependencies {
             implementation(libs.kotlin.test)
         }
-        // UI tests run on the JVM, where they can render without a device.
+        // UI tests run on the JVM, where they can render without a device. The native (Skiko) binaries
+        // come with compose.ui from commonMain.
         jvmTest.dependencies {
             implementation(libs.compose.ui.test)
-            implementation(compose.desktop.currentOs)
         }
     }
 }
