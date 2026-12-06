@@ -1,4 +1,4 @@
-package com.bernardo.whitelabel.core.ui.components
+package com.bernardo.whitelabel.core.ui.layout
 
 import androidx.compose.foundation.ScrollState
 import androidx.compose.foundation.clickable

@@ -8,6 +8,7 @@ import androidx.compose.material3.DropdownMenu
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
+import com.bernardo.whitelabel.core.ui.layout.mouseDragScroll
 
 /** The tallest a drop-down menu gets; longer menus scroll. */
 private val MenuMaxHeight = 500.dp

@@ -1,4 +1,4 @@
-package com.bernardo.whitelabel.core.ui.components
+package com.bernardo.whitelabel.core.ui.layout
 
 import androidx.compose.foundation.gestures.Orientation
 import androidx.compose.foundation.layout.Arrangement

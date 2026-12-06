@@ -16,6 +16,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.tooling.preview.PreviewLightDark
 import androidx.compose.ui.unit.dp
+import com.bernardo.whitelabel.core.ui.layout.contentMaxWidth
 
 /** Full-size loading state with the expressive loading indicator. */
 @Composable

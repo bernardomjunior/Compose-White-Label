@@ -24,8 +24,8 @@ import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.tooling.preview.PreviewLightDark
 import androidx.compose.ui.unit.dp
 import com.bernardo.whitelabel.core.ui.components.AppTopBarLayout
-import com.bernardo.whitelabel.core.ui.components.AppScrollColumn
-import com.bernardo.whitelabel.core.ui.components.contentMaxWidth
+import com.bernardo.whitelabel.core.ui.layout.AppScrollColumn
+import com.bernardo.whitelabel.core.ui.layout.contentMaxWidth
 import com.bernardo.whitelabel.core.ui.theme.PreviewTheme
 import com.bernardo.whitelabel.sample.dnd.common.domain.ThemeMode
 import com.bernardo.whitelabel.sample.dnd.common.presentation.BackNavigationIcon
