@@ -31,25 +31,32 @@ class CachedResponseDaoTest {
 
     @Test
     fun anEntryIsStoredAndReadBack() = runTest {
-        val entry = CachedResponseEntity("/monsters?name=gob", """{"count":0,"results":[]}""", fetchedAt = 42)
+        val entry = CachedResponseEntity(
+            cacheKey = "/monsters?name=gob",
+            body = """{"count":0,"results":[]}""",
+            fetchedAt = 42,
+        )
 
         dao.put(entry)
 
-        assertEquals(entry, dao.get("/monsters?name=gob"))
+        assertEquals(expected = entry, actual = dao.get("/monsters?name=gob"))
     }
 
     @Test
     fun puttingTheSameKeyAgainReplacesTheEntry() = runTest {
-        dao.put(CachedResponseEntity("/monsters", "old", fetchedAt = 1))
-        dao.put(CachedResponseEntity("/monsters", "new", fetchedAt = 2))
+        dao.put(CachedResponseEntity(cacheKey = "/monsters", body = "old", fetchedAt = 1))
+        dao.put(CachedResponseEntity(cacheKey = "/monsters", body = "new", fetchedAt = 2))
 
-        assertEquals(CachedResponseEntity("/monsters", "new", fetchedAt = 2), dao.get("/monsters"))
+        assertEquals(
+            expected = CachedResponseEntity(cacheKey = "/monsters", body = "new", fetchedAt = 2),
+            actual = dao.get("/monsters"),
+        )
     }
 
     @Test
     fun clearRemovesEverything() = runTest {
-        dao.put(CachedResponseEntity("/a", "1", fetchedAt = 1))
-        dao.put(CachedResponseEntity("/b", "2", fetchedAt = 1))
+        dao.put(CachedResponseEntity(cacheKey = "/a", body = "1", fetchedAt = 1))
+        dao.put(CachedResponseEntity(cacheKey = "/b", body = "2", fetchedAt = 1))
 
         dao.clear()
 

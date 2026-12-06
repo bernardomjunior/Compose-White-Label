@@ -29,28 +29,28 @@ class AppViewModelTest {
     @Test
     fun followsTheStoredThemeMode() = runTest(dispatcher) {
         val settings = FakeSettingsRepository(ThemeMode.Dark)
-        val viewModel = AppViewModel(settings, OfflineTracker())
+        val viewModel = AppViewModel(settings = settings, offlineStatus = OfflineTracker())
         advanceUntilIdle()
 
-        assertEquals(ThemeMode.Dark, viewModel.themeMode.value)
+        assertEquals(expected = ThemeMode.Dark, actual = viewModel.themeMode.value)
 
         settings.setThemeMode(ThemeMode.Light)
         advanceUntilIdle()
 
-        assertEquals(ThemeMode.Light, viewModel.themeMode.value)
+        assertEquals(expected = ThemeMode.Light, actual = viewModel.themeMode.value)
     }
 
     @Test
     fun followsTheOfflineStatus() = runTest(dispatcher) {
         val tracker = OfflineTracker()
-        val viewModel = AppViewModel(FakeSettingsRepository(), tracker)
+        val viewModel = AppViewModel(settings = FakeSettingsRepository(), offlineStatus = tracker)
 
-        assertEquals(false, viewModel.isOffline.value)
+        assertEquals(expected = false, actual = viewModel.isOffline.value)
 
         tracker.report(true)
-        assertEquals(true, viewModel.isOffline.value)
+        assertEquals(expected = true, actual = viewModel.isOffline.value)
 
         tracker.report(false)
-        assertEquals(false, viewModel.isOffline.value)
+        assertEquals(expected = false, actual = viewModel.isOffline.value)
     }
 }

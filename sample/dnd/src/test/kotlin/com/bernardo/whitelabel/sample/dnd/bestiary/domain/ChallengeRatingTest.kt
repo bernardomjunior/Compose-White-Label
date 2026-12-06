@@ -9,29 +9,29 @@ class ChallengeRatingTest {
 
     @Test
     fun fractionsAreWrittenAsPlayersWriteThem() {
-        assertEquals("0", formatChallengeRating(0.0))
-        assertEquals("1/8", formatChallengeRating(0.125))
-        assertEquals("1/4", formatChallengeRating(0.25))
-        assertEquals("1/2", formatChallengeRating(0.5))
-        assertEquals("1", formatChallengeRating(1.0))
-        assertEquals("30", formatChallengeRating(30.0))
+        assertEquals(expected = "0", actual = formatChallengeRating(0.0))
+        assertEquals(expected = "1/8", actual = formatChallengeRating(0.125))
+        assertEquals(expected = "1/4", actual = formatChallengeRating(0.25))
+        assertEquals(expected = "1/2", actual = formatChallengeRating(0.5))
+        assertEquals(expected = "1", actual = formatChallengeRating(1.0))
+        assertEquals(expected = "30", actual = formatChallengeRating(30.0))
     }
 
     @Test
     fun everyChallengeRatingIsListedInOrder() {
-        assertEquals(34, ChallengeRatings.size)
-        assertEquals(ChallengeRatings.sorted(), ChallengeRatings)
+        assertEquals(expected = 34, actual = ChallengeRatings.size)
+        assertEquals(expected = ChallengeRatings.sorted(), actual = ChallengeRatings)
     }
 
     @Test
     fun abilityModifierRoundsDown() {
-        assertEquals(-5, abilityModifier(1))
-        assertEquals(-1, abilityModifier(8))
-        assertEquals(-1, abilityModifier(9))
-        assertEquals(0, abilityModifier(10))
-        assertEquals(3, abilityModifier(17))
-        assertEquals("+3", formatModifier(3))
-        assertEquals("+0", formatModifier(0))
-        assertEquals("-1", formatModifier(-1))
+        assertEquals(expected = -5, actual = abilityModifier(1))
+        assertEquals(expected = -1, actual = abilityModifier(8))
+        assertEquals(expected = -1, actual = abilityModifier(9))
+        assertEquals(expected = 0, actual = abilityModifier(10))
+        assertEquals(expected = 3, actual = abilityModifier(17))
+        assertEquals(expected = "+3", actual = formatModifier(3))
+        assertEquals(expected = "+0", actual = formatModifier(0))
+        assertEquals(expected = "-1", actual = formatModifier(-1))
     }
 }
