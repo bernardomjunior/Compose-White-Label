@@ -27,42 +27,58 @@ class EncounterViewModel(private val monsters: MonsterRepository) : ViewModel() 
 
     fun onAction(action: EncounterAction) {
         when (action) {
-            is EncounterAction.SetPartySize -> _state.update {
-                it.copy(
-                    party = it.party.copy(
-                        size = action.size.coerceIn(EncounterRules.MIN_PARTY_SIZE, EncounterRules.MAX_PARTY_SIZE),
-                    ),
-                )
+            is EncounterAction.SetPartySize -> {
+                _state.update {
+                    it.copy(
+                        party = it.party.copy(
+                            size = action.size.coerceIn(EncounterRules.MIN_PARTY_SIZE, EncounterRules.MAX_PARTY_SIZE),
+                        ),
+                    )
+                }
             }
 
-            is EncounterAction.SetPartyLevel -> _state.update {
-                it.copy(
-                    party = it.party.copy(
-                        level = action.level.coerceIn(EncounterRules.MIN_LEVEL, EncounterRules.MAX_LEVEL),
-                    ),
-                )
+            is EncounterAction.SetPartyLevel -> {
+                _state.update {
+                    it.copy(
+                        party = it.party.copy(
+                            level = action.level.coerceIn(EncounterRules.MIN_LEVEL, EncounterRules.MAX_LEVEL),
+                        ),
+                    )
+                }
             }
 
-            is EncounterAction.AddMonster -> add(action.index, action.name)
-
-            is EncounterAction.ChangeCount -> _state.update {
-                it.copy(entries = it.entries.changeCount(action.index, action.delta))
+            is EncounterAction.AddMonster -> {
+                add(action.index, action.name)
             }
 
-            is EncounterAction.Remove -> _state.update { state ->
-                state.copy(
-                    entries = state.entries.filterNot {
-                        it.index ==
-                            action.index
-                    },
-                )
+            is EncounterAction.ChangeCount -> {
+                _state.update {
+                    it.copy(entries = it.entries.changeCount(action.index, action.delta))
+                }
             }
 
-            EncounterAction.Clear -> _state.update { it.copy(entries = emptyList(), error = null) }
+            is EncounterAction.Remove -> {
+                _state.update { state ->
+                    state.copy(
+                        entries = state.entries.filterNot {
+                            it.index ==
+                                action.index
+                        },
+                    )
+                }
+            }
 
-            is EncounterAction.SetRecommendation -> _state.update { it.copy(recommendFor = action.difficulty) }
+            EncounterAction.Clear -> {
+                _state.update { it.copy(entries = emptyList(), error = null) }
+            }
 
-            EncounterAction.DismissError -> _state.update { it.copy(error = null) }
+            is EncounterAction.SetRecommendation -> {
+                _state.update { it.copy(recommendFor = action.difficulty) }
+            }
+
+            EncounterAction.DismissError -> {
+                _state.update { it.copy(error = null) }
+            }
         }
     }
 
@@ -84,7 +100,7 @@ class EncounterViewModel(private val monsters: MonsterRepository) : ViewModel() 
                             EncounterEntry(monster.index, monster.name, monster.challengeRating, monster.xp, count = 1)
                         // The same monster may have been added again while this one loaded.
                         val entries = if (withoutLoading.entries.any { it.index == index }) {
-                            withoutLoading.entries.changeCount(index, +1)
+                            withoutLoading.entries.changeCount(index = index, delta = +1)
                         } else {
                             withoutLoading.entries + entry
                         }

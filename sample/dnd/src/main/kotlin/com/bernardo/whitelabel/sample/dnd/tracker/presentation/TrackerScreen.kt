@@ -342,7 +342,7 @@ private fun CombatantDialog(combatant: Combatant, onAction: (TrackerAction) -> U
                         initiative = cleaned
                         // A lone "-" is a number being typed: wait for the digits.
                         if (cleaned.isEmpty() || cleaned.toIntOrNull() != null) {
-                            onAction(TrackerAction.SetInitiative(combatant.id, cleaned.toIntOrNull()))
+                            onAction(TrackerAction.SetInitiative(id = combatant.id, initiative = cleaned.toIntOrNull()))
                         }
                     },
                     label = { Text(stringResource(Res.string.tracker_initiative)) },
@@ -402,11 +402,52 @@ private fun CharacterPickerDialog(characters: List<Character>, onPick: (Long) ->
 
 private fun sampleCombat(): Combat {
     var combat = Combat()
-    combat = combat.add(Combatant(0, "Elara", CombatantKind.Character, 9, 9, 17, 2, 12))
-    combat = combat.add(Combatant(0, "Goblin 1", CombatantKind.Monster, 7, 3, 14, 2, 15))
-    combat = combat.add(Combatant(0, "Goblin 2", CombatantKind.Monster, 7, 0, 9, 2, 15))
-    combat = combat.add(Combatant(0, "Ogre", CombatantKind.Monster, 59, 59, null, -1, 11))
-    return combat.toggleCondition(2, CombatCondition.Poisoned).toggleCondition(2, CombatCondition.Prone)
+    val combats = listOf(
+        Combatant(
+            id = 0,
+            name = "Elara",
+            kind = CombatantKind.Character,
+            maxHitPoints = 9,
+            hitPoints = 9,
+            initiative = 17,
+            dexModifier = 2,
+            armorClass = 12
+        ),
+        Combatant(
+            id = 0,
+            name = "Goblin 1",
+            kind = CombatantKind.Monster,
+            maxHitPoints = 7,
+            hitPoints = 3,
+            initiative = 14,
+            dexModifier = 2,
+            armorClass = 15
+        ),
+        Combatant(
+            id = 0,
+            name = "Goblin 2",
+            kind = CombatantKind.Monster,
+            maxHitPoints = 7,
+            hitPoints = 0,
+            initiative = 9,
+            dexModifier = 2,
+            armorClass = 15
+        ),
+        Combatant(
+            id = 0,
+            name = "Ogre",
+            kind = CombatantKind.Monster,
+            maxHitPoints = 59,
+            hitPoints = 59,
+            initiative = null,
+            dexModifier = -1,
+            armorClass = 11
+        )
+    )
+    combats.forEach {
+        combat = combat.add(it)
+    }
+    return combat.toggleCondition(id = 2, condition = CombatCondition.Poisoned).toggleCondition(2, CombatCondition.Prone)
 }
 
 @PreviewLightDark
@@ -414,7 +455,12 @@ private fun sampleCombat(): Combat {
 private fun TrackerScreenEmptyPreview() {
     PreviewTheme {
         Surface {
-            TrackerScreen(TrackerUiState(isLoaded = true), onAction = {}, onAddMonster = {}, onBack = {})
+            TrackerScreen(
+                state = TrackerUiState(isLoaded = true),
+                onAction = {},
+                onAddMonster = {},
+                onBack = {}
+            )
         }
     }
 }

@@ -185,18 +185,21 @@ class TrackerViewModelTest {
         advanceUntilIdle()
         val first = viewModel.state.value.combat.active!!.id
 
-        viewModel.onAction(TrackerAction.Damage(first, 3))
-        viewModel.onAction(TrackerAction.ToggleCondition(first, CombatCondition.Prone))
+        viewModel.onAction(TrackerAction.Damage(id = first, amount = 3))
+        viewModel.onAction(TrackerAction.ToggleCondition(id = first, condition = CombatCondition.Prone))
         viewModel.onAction(TrackerAction.NextTurn)
         advanceUntilIdle()
 
         val combat = viewModel.state.value.combat
-        assertEquals(4, combat.combatants.first { it.id == first }.hitPoints)
-        assertEquals(setOf(CombatCondition.Prone), combat.combatants.first { it.id == first }.conditions)
+        assertEquals(expected = 4, actual = combat.combatants.first { it.id == first }.hitPoints)
+        assertEquals(
+            expected = setOf(CombatCondition.Prone),
+            actual = combat.combatants.first { it.id == first }.conditions
+        )
         assertTrue(combat.active!!.id != first)
 
-        viewModel.onAction(TrackerAction.Heal(first, 99))
-        viewModel.onAction(TrackerAction.SetInitiative(first, 1))
+        viewModel.onAction(TrackerAction.Heal(id = first, amount = 99))
+        viewModel.onAction(TrackerAction.SetInitiative(id = first, initiative = 1))
         viewModel.onAction(TrackerAction.Remove(combat.active!!.id))
         advanceUntilIdle()
         assertEquals(7, viewModel.state.value.combat.combatants.single().hitPoints)
@@ -217,27 +220,27 @@ class TrackerViewModelTest {
         val viewModel = viewModel(repository)
         advanceUntilIdle()
 
-        viewModel.onAction(TrackerAction.AddMonster("goblin", "Goblin"))
+        viewModel.onAction(TrackerAction.AddMonster(index = "goblin", name = "Goblin"))
         advanceUntilIdle()
-        viewModel.onAction(TrackerAction.Damage(1, 2))
+        viewModel.onAction(TrackerAction.Damage(id = 1, amount = 2))
         advanceUntilIdle()
 
-        assertEquals(2, repository.saves.size)
-        assertEquals(viewModel.state.value.combat, repository.stored)
+        assertEquals(expected = 2, actual = repository.saves.size)
+        assertEquals(expected = viewModel.state.value.combat, actual = repository.stored)
     }
 
     @Test
     fun changesMadeBeforeTheSavedFightLoadedAreAppliedToIt() = runTest(dispatcher) {
         val saved = Combat().add(
             Combatant(
-                0,
-                "Saved",
-                CombatantKind.Monster,
-                5,
-                5,
-                3,
-                0,
-                null,
+                id = 0,
+                name = "Saved",
+                kind = CombatantKind.Monster,
+                maxHitPoints = 5,
+                hitPoints = 5,
+                initiative = 3,
+                dexModifier = 0,
+                armorClass = null,
             ),
         )
         val viewModel = viewModel(FakeCombatRepository(saved))
@@ -246,6 +249,6 @@ class TrackerViewModelTest {
         viewModel.onAction(TrackerAction.Damage(1, 2))
         advanceUntilIdle()
 
-        assertEquals(3, viewModel.state.value.combat.combatants.single().hitPoints)
+        assertEquals(expected = 3, actual = viewModel.state.value.combat.combatants.single().hitPoints)
     }
 }

@@ -18,7 +18,10 @@ import kotlinx.coroutines.sync.withPermit
 private const val MAX_PARALLEL_IMAGES = 4
 
 /** The saved monsters and spells, newest first within each group. */
-class FavoritesViewModel(private val favorites: FavoriteRepository, private val monsters: MonsterRepository) :
+class FavoritesViewModel(
+    private val favorites: FavoriteRepository,
+    private val monsters: MonsterRepository
+) :
     ViewModel() {
 
     private val _state = MutableStateFlow<FavoritesUiState>(FavoritesUiState.Loading)

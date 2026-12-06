@@ -240,13 +240,16 @@ private fun AssessmentCard(assessment: EncounterAssessment) {
                 Column(modifier = Modifier.padding(16.dp)) {
                     if (isEmpty) {
                         Text(
-                            stringResource(Res.string.encounter_difficulty_empty),
+                            text = stringResource(Res.string.encounter_difficulty_empty),
                             style = MaterialTheme.typography.bodyLarge,
                         )
                     } else {
-                        Text(assessment.difficulty.label(), style = MaterialTheme.typography.headlineMediumEmphasized)
                         Text(
-                            stringResource(Res.string.encounter_adjusted_xp, assessment.adjustedXp),
+                            text = assessment.difficulty.label(),
+                            style = MaterialTheme.typography.headlineMediumEmphasized
+                        )
+                        Text(
+                            text = stringResource(Res.string.encounter_adjusted_xp, assessment.adjustedXp),
                             style = MaterialTheme.typography.bodyMedium,
                         )
                     }
@@ -254,19 +257,19 @@ private fun AssessmentCard(assessment: EncounterAssessment) {
             }
             Row(horizontalArrangement = Arrangement.spacedBy(8.dp), modifier = Modifier.fillMaxWidth()) {
                 StatCard(
-                    stringResource(Res.string.encounter_total_xp),
-                    assessment.totalXp.toString(),
-                    Modifier.weight(1f),
+                    label = stringResource(Res.string.encounter_total_xp),
+                    value = assessment.totalXp.toString(),
+                    modifier = Modifier.weight(1f),
                 )
                 StatCard(
-                    stringResource(Res.string.encounter_multiplier),
-                    stringResource(Res.string.encounter_multiplier_value, formatMultiplier(assessment.multiplier)),
-                    Modifier.weight(1f),
+                    label = stringResource(Res.string.encounter_multiplier),
+                    value = stringResource(Res.string.encounter_multiplier_value, formatMultiplier(assessment.multiplier)),
+                    modifier = Modifier.weight(1f),
                 )
                 StatCard(
-                    stringResource(Res.string.encounter_xp_each),
-                    assessment.xpPerCharacter.toString(),
-                    Modifier.weight(1f),
+                    label = stringResource(Res.string.encounter_xp_each),
+                    value = assessment.xpPerCharacter.toString(),
+                    modifier = Modifier.weight(1f),
                 )
             }
             Text(
@@ -276,7 +279,7 @@ private fun AssessmentCard(assessment: EncounterAssessment) {
             )
             val thresholds = assessment.thresholds
             Text(
-                listOf(
+                text = listOf(
                     stringResource(Res.string.encounter_threshold_easy, thresholds.easy),
                     stringResource(Res.string.encounter_threshold_medium, thresholds.medium),
                     stringResource(Res.string.encounter_threshold_hard, thresholds.hard),
@@ -312,13 +315,13 @@ private fun EntryRow(entry: EncounterEntry, onAction: (EncounterAction) -> Unit)
                         ),
                     )
                 }
-                Text("${entry.count}", style = MaterialTheme.typography.titleMedium)
+                Text(text = "${entry.count}", style = MaterialTheme.typography.titleMedium)
                 IconButton(
                     onClick = { onAction(EncounterAction.ChangeCount(entry.index, +1)) },
                     enabled = entry.count < MAX_COPIES,
                 ) {
                     Icon(
-                        painterResource(Res.drawable.ic_add),
+                        painter = painterResource(Res.drawable.ic_add),
                         contentDescription = stringResource(Res.string.encounter_increase, entry.name),
                     )
                 }
@@ -335,7 +338,7 @@ private fun Stepper(label: String, value: Int, canDecrease: Boolean, canIncrease
         Text(label, style = MaterialTheme.typography.bodyLarge, modifier = Modifier.weight(1f))
         IconButton(onClick = { onChange(-1) }, enabled = canDecrease) {
             Icon(
-                painterResource(Res.drawable.ic_remove),
+                painter = painterResource(Res.drawable.ic_remove),
                 contentDescription = stringResource(Res.string.encounter_decrease, label),
             )
         }
@@ -413,7 +416,7 @@ private fun EncounterScreenLoadingAndErrorPreview() {
     PreviewTheme {
         Surface {
             EncounterScreen(
-                EncounterUiState(
+                state = EncounterUiState(
                     party = Party(size = 2, level = 1),
                     entries = previewEntries.take(1),
                     loading = listOf("Ogre"),

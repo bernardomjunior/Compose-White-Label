@@ -28,17 +28,18 @@ class MockEngineFactoryTest {
             mapOf(
                 "users/get-user.json" to mockJson(
                     url = "$BASE/users/{id}",
-                    response = """{ "statusCode": 200, "headers": { "X-Mock": "yes" }, "body": { "id": 1, "name": "Jane" } }""",
+                    response = """{ "statusCode": 200, "headers": { "X-Mock": "yes" }
+                        |, "body": { "id": 1, "name": "Jane" } }""".trimMargin(),
                 ),
             ),
         )
 
         val response = client.get("$BASE/users/1")
 
-        assertEquals(HttpStatusCode.OK, response.status)
-        assertEquals("""{"id":1,"name":"Jane"}""", response.bodyAsText())
-        assertEquals("yes", response.headers["X-Mock"])
-        assertEquals("application/json", response.headers[HttpHeaders.ContentType])
+        assertEquals(expected = HttpStatusCode.OK, actual = response.status)
+        assertEquals(expected = """{"id":1,"name":"Jane"}""", actual = response.bodyAsText())
+        assertEquals(expected = "yes", actual = response.headers["X-Mock"])
+        assertEquals(expected = "application/json", actual = response.headers[HttpHeaders.ContentType])
     }
 
     @Test
