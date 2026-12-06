@@ -9,7 +9,7 @@ import kotlin.test.assertTrue
 class MockRepositoryTest {
 
     private fun repository(files: Map<String, String>, logger: RecordingLogger = RecordingLogger(), strict: Boolean = false) =
-        MockRepository(FakeMockFileSource(files), MockParser(), logger, strict)
+        MockRepository(source = FakeMockFileSource(files), parser = MockParser(), logger = logger, strict = strict)
 
     @Test
     fun loadsMocksFromTheRootAndNestedFoldersAtAnyDepth() = runTest {
@@ -92,7 +92,7 @@ class MockRepositoryTest {
     @Test
     fun filesAreLoadedOnceAndCached() = runTest {
         val source = FakeMockFileSource(mapOf("a.json" to mockJson()))
-        val repository = MockRepository(source, MockParser(), RecordingLogger())
+        val repository = MockRepository(source = source, parser = MockParser(), logger = RecordingLogger())
 
         repository.mocks()
         repository.mocks()

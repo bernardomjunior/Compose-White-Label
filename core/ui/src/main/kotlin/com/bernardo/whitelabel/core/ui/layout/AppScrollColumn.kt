@@ -31,7 +31,7 @@ fun AppScrollColumn(
     Box(modifier = modifier, propagateMinConstraints = true) {
         Column(
             modifier = Modifier
-                .mouseDragScroll(state, Orientation.Vertical)
+                .mouseDragScroll(state = state, orientation = Orientation.Vertical)
                 .verticalScroll(state)
                 .padding(end = scrollbarThickness),
             verticalArrangement = verticalArrangement,
@@ -39,7 +39,10 @@ fun AppScrollColumn(
             content = content,
         )
         Box(modifier = Modifier.matchParentSize()) {
-            VerticalColumnScrollbar(state, Modifier.align(Alignment.CenterEnd).fillMaxHeight())
+            VerticalColumnScrollbar(
+                state = state,
+                modifier = Modifier.align(Alignment.CenterEnd).fillMaxHeight(),
+            )
         }
     }
 }

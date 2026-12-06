@@ -65,8 +65,8 @@ private fun AppNavigationScaffoldPreview() {
     }
     MaterialExpressiveTheme {
         val destinations = listOf(
-            AppDestination(first, "First", { Text("1") }),
-            AppDestination(second, "Second", { Text("2") }),
+            AppDestination(key = first, label = "First", icon = { Text("1") }),
+            AppDestination(key = second, label = "Second", icon = { Text("2") }),
         )
         AppNavigationScaffold(
             destinations = destinations,

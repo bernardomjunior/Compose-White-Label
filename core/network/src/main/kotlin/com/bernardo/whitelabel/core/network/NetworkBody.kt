@@ -23,4 +23,4 @@ sealed interface NetworkBody {
 }
 
 /** Creates a [NetworkBody.Json] using the serializer of [T]. */
-inline fun <reified T> jsonBody(value: T): NetworkBody = NetworkBody.Json(value, serializer<T>())
+inline fun <reified T> jsonBody(value: T): NetworkBody = NetworkBody.Json(value = value, serializer = serializer<T>())

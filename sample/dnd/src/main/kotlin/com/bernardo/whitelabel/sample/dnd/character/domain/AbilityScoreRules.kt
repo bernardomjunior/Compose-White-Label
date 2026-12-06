@@ -47,17 +47,17 @@ object AbilityScoreRules {
 
     /** Whether [ability] can go up by one (point buy and manual only). */
     fun canRaise(method: ScoreMethod, scores: Map<Ability, Int>, ability: Ability): Boolean =
-        method != ScoreMethod.StandardArray && isValid(method, scores.adjust(ability, +1))
+        method != ScoreMethod.StandardArray && isValid(method = method, scores = scores.adjust(ability = ability, delta = +1))
 
     /** Whether [ability] can go down by one (point buy and manual only). */
     fun canLower(method: ScoreMethod, scores: Map<Ability, Int>, ability: Ability): Boolean =
-        method != ScoreMethod.StandardArray && isValid(method, scores.adjust(ability, -1))
+        method != ScoreMethod.StandardArray && isValid(method = method, scores = scores.adjust(ability = ability, delta = -1))
 
     /** [scores] with [ability] changed by [delta], if that keeps them valid; otherwise unchanged. */
     fun adjust(method: ScoreMethod, scores: Map<Ability, Int>, ability: Ability, delta: Int): Map<Ability, Int> {
         if (method == ScoreMethod.StandardArray) return scores
-        val changed = scores.adjust(ability, delta)
-        return if (isValid(method, changed)) changed else scores
+        val changed = scores.adjust(ability = ability, delta = delta)
+        return if (isValid(method = method, scores = changed)) changed else scores
     }
 
     /**

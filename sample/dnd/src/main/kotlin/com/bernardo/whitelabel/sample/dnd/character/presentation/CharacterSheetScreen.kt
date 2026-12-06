@@ -157,19 +157,28 @@ internal fun LazyListScope.characterSheet(character: Character) {
             horizontalArrangement = Arrangement.spacedBy(8.dp),
             verticalArrangement = Arrangement.spacedBy(8.dp),
         ) {
-            StatCard(stringResource(Res.string.sheet_hit_points), character.maxHitPoints.toString())
-            StatCard(stringResource(Res.string.sheet_armor_class), character.armorClass.toString())
-            StatCard(stringResource(Res.string.sheet_speed), stringResource(Res.string.sheet_speed_value, character.speed))
-            StatCard(stringResource(Res.string.sheet_initiative), formatModifier(character.initiative))
-            StatCard(stringResource(Res.string.sheet_proficiency), formatModifier(character.proficiencyBonus))
-            StatCard(stringResource(Res.string.sheet_passive_perception), character.passivePerception.toString())
+            StatCard(label = stringResource(Res.string.sheet_hit_points), value = character.maxHitPoints.toString())
+            StatCard(label = stringResource(Res.string.sheet_armor_class), value = character.armorClass.toString())
+            StatCard(
+                label = stringResource(Res.string.sheet_speed),
+                value = stringResource(Res.string.sheet_speed_value, character.speed),
+            )
+            StatCard(label = stringResource(Res.string.sheet_initiative), value = formatModifier(character.initiative))
+            StatCard(
+                label = stringResource(Res.string.sheet_proficiency),
+                value = formatModifier(character.proficiencyBonus),
+            )
+            StatCard(
+                label = stringResource(Res.string.sheet_passive_perception),
+                value = character.passivePerception.toString(),
+            )
         }
     }
     item(key = "abilities") {
         Column(modifier = section, verticalArrangement = Arrangement.spacedBy(8.dp)) {
             SectionTitle(stringResource(Res.string.sheet_abilities))
             FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                Ability.entries.forEach { ability -> AbilityCard(character, ability) }
+                Ability.entries.forEach { ability -> AbilityCard(character = character, ability = ability) }
             }
         }
     }

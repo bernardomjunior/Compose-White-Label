@@ -93,7 +93,13 @@ private fun FavoritesList(
         contentPadding = PaddingValues(horizontal = 12.dp, vertical = 8.dp),
         verticalArrangement = Arrangement.spacedBy(4.dp),
     ) {
-        section(Res.string.favorites_section_monsters, state.monsters, selectedKey, onFavoriteClick, onRemove) { monster ->
+        section(
+            title = Res.string.favorites_section_monsters,
+            favorites = state.monsters,
+            selectedKey = selectedKey,
+            onFavoriteClick = onFavoriteClick,
+            onRemove = onRemove,
+        ) { monster ->
             // Rows are only composed near the screen, so this loads pictures for what the user sees.
             LaunchedEffect(monster.index) { onMonsterShown(monster.index) }
             AvatarImage(
@@ -101,7 +107,13 @@ private fun FavoritesList(
                 fallback = { Monogram(monster.name.take(1).uppercase()) },
             )
         }
-        section(Res.string.favorites_section_spells, state.spells, selectedKey, onFavoriteClick, onRemove)
+        section(
+            title = Res.string.favorites_section_spells,
+            favorites = state.spells,
+            selectedKey = selectedKey,
+            onFavoriteClick = onFavoriteClick,
+            onRemove = onRemove,
+        )
     }
 }
 
@@ -139,7 +151,10 @@ private fun LazyListScope.section(
 }
 
 private val previewFavorites = FavoritesUiState.Content(
-    monsters = listOf(Favorite(FavoriteKind.Monster, "goblin", "Goblin"), Favorite(FavoriteKind.Monster, "lion", "Lion")),
+    monsters = listOf(
+        Favorite(kind = FavoriteKind.Monster, index = "goblin", name = "Goblin"),
+        Favorite(kind = FavoriteKind.Monster, index = "lion", name = "Lion"),
+    ),
     spells = listOf(Favorite(FavoriteKind.Spell, "fireball", "Fireball", level = 3)),
 )
 

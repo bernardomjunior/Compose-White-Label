@@ -7,10 +7,10 @@ import com.bernardo.whitelabel.sample.dnd.spellbook.domain.SpellSummary
 internal object PreviewSpells {
 
     val summaries = listOf(
-        SpellSummary("fire-bolt", "Fire Bolt", 0),
-        SpellSummary("magic-missile", "Magic Missile", 1),
-        SpellSummary("fireball", "Fireball", 3),
-        SpellSummary("wish", "Wish", 9),
+        SpellSummary(index = "fire-bolt", name = "Fire Bolt", level = 0),
+        SpellSummary(index = "magic-missile", name = "Magic Missile", level = 1),
+        SpellSummary(index = "fireball", name = "Fireball", level = 3),
+        SpellSummary(index = "wish", name = "Wish", level = 9),
     )
 
     val fireball = Spell(

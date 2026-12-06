@@ -15,39 +15,54 @@ import com.bernardo.whitelabel.sample.dnd.common.domain.Ability
 /** Hardcoded sample data for previews and tests (never a ViewModel or Koin). */
 internal object PreviewCharacters {
     val races = listOf(
-        CharacterOption("dwarf", "Dwarf"),
-        CharacterOption("elf", "Elf"),
-        CharacterOption("halfling", "Halfling"),
+        CharacterOption(index = "dwarf", name = "Dwarf"),
+        CharacterOption(index = "elf", name = "Elf"),
+        CharacterOption(index = "halfling", name = "Halfling"),
     )
     val classes = listOf(
-        CharacterOption("fighter", "Fighter"),
-        CharacterOption("wizard", "Wizard"),
+        CharacterOption(index = "fighter", name = "Fighter"),
+        CharacterOption(index = "wizard", name = "Wizard"),
     )
-    val backgrounds = listOf(CharacterOption("acolyte", "Acolyte"))
+    val backgrounds = listOf(CharacterOption(index = "acolyte", name = "Acolyte"))
 
-    val elf = RaceOption(CharacterOption("elf", "Elf"), speed = 30, abilityBonuses = mapOf(Ability.Dexterity to 2))
+    val elf = RaceOption(
+        option = CharacterOption(index = "elf", name = "Elf"),
+        speed = 30,
+        abilityBonuses = mapOf(Ability.Dexterity to 2),
+    )
 
-    val dwarf = RaceOption(CharacterOption("dwarf", "Dwarf"), speed = 25, abilityBonuses = mapOf(Ability.Constitution to 2))
+    val dwarf = RaceOption(
+        option = CharacterOption(index = "dwarf", name = "Dwarf"),
+        speed = 25,
+        abilityBonuses = mapOf(Ability.Constitution to 2),
+    )
 
     /** Dwarf and elf loaded, halfling still loading. */
     val raceDetails: Map<String, Picked<RaceOption>> = mapOf(
-        "dwarf" to Picked.Ready("dwarf", dwarf),
-        "elf" to Picked.Ready("elf", elf),
+        "dwarf" to Picked.Ready(index = "dwarf", value = dwarf),
+        "elf" to Picked.Ready(index = "elf", value = elf),
         "halfling" to Picked.Loading("halfling"),
     )
 
     val wizard = ClassOption(
-        option = CharacterOption("wizard", "Wizard"),
+        option = CharacterOption(index = "wizard", name = "Wizard"),
         hitDie = 6,
         savingThrows = setOf(Ability.Intelligence, Ability.Wisdom),
         skillCount = 2,
-        skillOptions = listOf(Skill.Arcana, Skill.History, Skill.Insight, Skill.Investigation, Skill.Medicine, Skill.Religion),
+        skillOptions = listOf(
+            Skill.Arcana,
+            Skill.History,
+            Skill.Insight,
+            Skill.Investigation,
+            Skill.Medicine,
+            Skill.Religion,
+        ),
         equipment = listOf(EquipmentItem("Spellbook")),
         equipmentChoices = listOf("(a) a quarterstaff or (b) a dagger", "(a) a component pouch or (b) an arcane focus"),
     )
 
     val acolyte = BackgroundOption(
-        option = CharacterOption("acolyte", "Acolyte"),
+        option = CharacterOption(index = "acolyte", name = "Acolyte"),
         skills = setOf(Skill.Insight, Skill.Religion),
         equipment = listOf(EquipmentItem("Clothes, common"), EquipmentItem("Pouch")),
     )
@@ -75,8 +90,8 @@ internal object PreviewCharacters {
     val brom: Character = elara.copy(
         id = 2,
         name = "Brom",
-        race = CharacterOption("dwarf", "Dwarf"),
-        characterClass = CharacterOption("fighter", "Fighter"),
+        race = CharacterOption(index = "dwarf", name = "Dwarf"),
+        characterClass = CharacterOption(index = "fighter", name = "Fighter"),
         hitDie = 10,
         baseScores = AbilityScoreRules.initialScores(ScoreMethod.StandardArray),
     )
@@ -88,8 +103,8 @@ internal object PreviewCharacters {
         classes = OptionList.Ready(classes),
         backgrounds = OptionList.Ready(backgrounds),
         raceDetails = raceDetails,
-        classDetails = mapOf("wizard" to Picked.Ready("wizard", wizard)),
-        backgroundDetails = mapOf("acolyte" to Picked.Ready("acolyte", acolyte)),
+        classDetails = mapOf("wizard" to Picked.Ready(index = "wizard", value = wizard)),
+        backgroundDetails = mapOf("acolyte" to Picked.Ready(index = "acolyte", value = acolyte)),
         selectedRace = "elf",
         selectedClass = "wizard",
         selectedBackground = "acolyte",

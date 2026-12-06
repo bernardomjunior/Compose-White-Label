@@ -40,6 +40,6 @@ internal fun createHttpClient(
 
 private class AppLoggerAdapter(private val logger: AppLogger) : Logger {
     override fun log(message: String) {
-        logger.debug(LOG_TAG, message)
+        logger.debug(tag = LOG_TAG, message = message)
     }
 }

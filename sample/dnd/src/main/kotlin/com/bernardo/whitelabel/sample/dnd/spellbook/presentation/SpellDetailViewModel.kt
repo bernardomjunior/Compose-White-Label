@@ -46,7 +46,15 @@ class SpellDetailViewModel(
             SpellDetailAction.ToggleFavorite -> {
                 val spell = (_state.value as? SpellDetailUiState.Content)?.spell ?: return
                 viewModelScope.launch {
-                    favorites.toggle(Favorite(FavoriteKind.Spell, spell.index, spell.name, spell.level), isFavorite)
+                    favorites.toggle(
+                        favorite = Favorite(
+                            kind = FavoriteKind.Spell,
+                            index = spell.index,
+                            name = spell.name,
+                            level = spell.level,
+                        ),
+                        isFavorite = isFavorite,
+                    )
                 }
             }
             SpellDetailAction.Retry -> load()
@@ -58,7 +66,7 @@ class SpellDetailViewModel(
         loading = viewModelScope.launch {
             _state.value = SpellDetailUiState.Loading
             _state.value = when (val result = repository.spell(index)) {
-                is DataResult.Success -> SpellDetailUiState.Content(result.value, isFavorite)
+                is DataResult.Success -> SpellDetailUiState.Content(spell = result.value, isFavorite = isFavorite)
                 is DataResult.Failure -> SpellDetailUiState.Error(result.error)
             }
         }

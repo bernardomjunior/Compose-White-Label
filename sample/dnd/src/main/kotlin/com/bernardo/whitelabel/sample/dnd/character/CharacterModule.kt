@@ -21,5 +21,5 @@ internal val characterModule = module {
     single<CharacterOptionsRepository> { CharacterOptionsRepositoryImpl(get()) }
     viewModelOf(::CharactersViewModel)
     viewModelOf(::CharacterBuilderViewModel)
-    viewModel { (id: Long) -> CharacterSheetViewModel(id, get()) }
+    viewModel { (id: Long) -> CharacterSheetViewModel(id = id, repository = get()) }
 }

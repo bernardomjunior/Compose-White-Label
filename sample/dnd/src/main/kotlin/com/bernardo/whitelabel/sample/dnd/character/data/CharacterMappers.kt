@@ -10,10 +10,10 @@ import com.bernardo.whitelabel.sample.dnd.common.data.ResourceListDto
 import com.bernardo.whitelabel.sample.dnd.common.domain.Ability
 
 internal fun ResourceListDto.toOptions(): List<CharacterOption> =
-    results.map { CharacterOption(it.index, it.name) }.sortedBy { it.name.lowercase() }
+    results.map { CharacterOption(index = it.index, name = it.name) }.sortedBy { it.name.lowercase() }
 
 internal fun BuilderRaceDto.toRaceOption() = RaceOption(
-    option = CharacterOption(index, name),
+    option = CharacterOption(index = index, name = name),
     speed = speed,
     abilityBonuses = abilityBonuses
         .mapNotNull { bonus -> Ability.fromApiIndex(bonus.abilityScore.index)?.let { it to bonus.bonus } }
@@ -31,7 +31,7 @@ internal fun BuilderClassDto.toClassOption(): ClassOption {
         if (skills.isEmpty()) null else choice.choose to skills.distinct()
     }
     return ClassOption(
-        option = CharacterOption(index, name),
+        option = CharacterOption(index = index, name = name),
         hitDie = hitDie,
         savingThrows = savingThrows.mapNotNull { Ability.fromApiIndex(it.index) }.toSet(),
         skillCount = skillChoice?.first ?: 0,
@@ -42,7 +42,7 @@ internal fun BuilderClassDto.toClassOption(): ClassOption {
 }
 
 internal fun BuilderBackgroundDto.toBackgroundOption() = BackgroundOption(
-    option = CharacterOption(index, name),
+    option = CharacterOption(index = index, name = name),
     skills = startingProficiencies.mapNotNull { Skill.fromApiIndex(it.index) }.toSet(),
     equipment = startingEquipment.map { it.toItem() },
 )

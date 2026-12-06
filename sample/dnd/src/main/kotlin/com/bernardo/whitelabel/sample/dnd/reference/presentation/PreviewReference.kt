@@ -12,9 +12,9 @@ import com.bernardo.whitelabel.sample.dnd.reference.domain.SectionTitle
 internal object PreviewReference {
 
     val classes = listOf(
-        ReferenceEntry("barbarian", "Barbarian"),
-        ReferenceEntry("bard", "Bard"),
-        ReferenceEntry("wizard", "Wizard"),
+        ReferenceEntry(index = "barbarian", name = "Barbarian"),
+        ReferenceEntry(index = "bard", name = "Bard"),
+        ReferenceEntry(index = "wizard", name = "Wizard"),
     )
 
     val wizard = ReferenceDocument(
@@ -22,12 +22,15 @@ internal object PreviewReference {
         index = "wizard",
         name = "Wizard",
         facts = listOf(
-            ReferenceFact(FactLabel.HitDie, "d6"),
-            ReferenceFact(FactLabel.SavingThrows, "INT, WIS"),
-            ReferenceFact(FactLabel.SpellcastingAbility, "INT"),
+            ReferenceFact(label = FactLabel.HitDie, value = "d6"),
+            ReferenceFact(label = FactLabel.SavingThrows, value = "INT, WIS"),
+            ReferenceFact(label = FactLabel.SpellcastingAbility, value = "INT"),
         ),
         sections = listOf(
-            ReferenceSection(SectionTitle.Proficiencies, paragraphs = listOf("Daggers, Darts, Slings, Quarterstaffs")),
+            ReferenceSection(
+                title = SectionTitle.Proficiencies,
+                paragraphs = listOf("Daggers, Darts, Slings, Quarterstaffs"),
+            ),
             ReferenceSection(
                 SectionTitle.StartingEquipment,
                 paragraphs = listOf("1 × Spellbook", "(a) a quarterstaff or (b) a dagger"),

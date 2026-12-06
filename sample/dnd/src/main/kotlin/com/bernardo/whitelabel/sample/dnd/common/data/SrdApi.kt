@@ -45,25 +45,25 @@ internal class SrdApi(
         query: Map<String, String>,
         serializer: KSerializer<T>,
     ): DataResult<T, DataError> {
-        val key = cacheKey(path, query)
+        val key = cacheKey(path = path, query = query)
         val cached = if (config.enabled) cache.get(key) else null
 
         if (cached != null && now() - cached.fetchedAt < config.timeToLive.inWholeMilliseconds) {
-            decode(cached.body, serializer)?.let { return DataResult.Success(it) }
+            decode(body = cached.body, serializer = serializer)?.let { return DataResult.Success(it) }
         }
 
         return when (val result = client.get<String>(baseUrl, path, queryParams = query)) {
             is NetworkResult.Success -> {
                 offline.report(false)
-                val value = decode(result.data, serializer) ?: return DataResult.Failure(DataError.Unexpected)
-                if (config.enabled) cache.put(CachedResponseEntity(key, result.data, now()))
+                val value = decode(body = result.data, serializer = serializer) ?: return DataResult.Failure(DataError.Unexpected)
+                if (config.enabled) cache.put(CachedResponseEntity(cacheKey = key, body = result.data, fetchedAt = now()))
                 DataResult.Success(value)
             }
             is NetworkResult.Failure -> {
                 val error = result.toDataError()
                 // Only a missing connection means "offline"; any answer from the server means we reached it.
                 offline.report(error == DataError.Network)
-                val fallback = cached?.takeIf { error != DataError.NotFound }?.let { decode(it.body, serializer) }
+                val fallback = cached?.takeIf { error != DataError.NotFound }?.let { decode(body = it.body, serializer = serializer) }
                 if (fallback != null) DataResult.Success(fallback) else DataResult.Failure(error)
             }
         }
@@ -83,7 +83,7 @@ internal class SrdApi(
 internal suspend inline fun <reified T> SrdApi.get(
     path: String,
     query: Map<String, String> = emptyMap(),
-): DataResult<T, DataError> = get(path, query, serializer<T>())
+): DataResult<T, DataError> = get(path = path, query = query, serializer = serializer<T>())
 
 /** Stable cache key for a request: the path and its query parameters in alphabetical order. */
 internal fun cacheKey(path: String, query: Map<String, String>): String =

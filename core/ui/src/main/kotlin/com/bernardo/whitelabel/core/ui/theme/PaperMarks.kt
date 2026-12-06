@@ -31,7 +31,7 @@ private const val SEED = 1974
  * so it does not flicker when redrawn. All values are in dp.
  */
 internal fun paperMarks(width: Float, height: Float): PaperMarks {
-    if (width <= 0f || height <= 0f) return PaperMarks(emptyList(), emptyList(), emptyList())
+    if (width <= 0f || height <= 0f) return PaperMarks(stains = emptyList(), fibers = emptyList(), specks = emptyList())
     val random = Random(SEED)
     val area = width * height
     val shortSide = minOf(width, height)
@@ -49,10 +49,10 @@ internal fun paperMarks(width: Float, height: Float): PaperMarks {
         // Mostly horizontal, like the strips of a pressed sheet.
         val angle = (random.nextFloat() - 0.5f) * (PI.toFloat() / 5f)
         val length = 3f + random.nextFloat() * 14f
-        PaperFiber(x, y, x + cos(angle) * length, y + sin(angle) * length)
+        PaperFiber(startX = x, startY = y, endX = x + cos(angle) * length, endY = y + sin(angle) * length)
     }
     val specks = List((area / AREA_PER_SPECK).toInt().coerceAtMost(MAX_SPECKS)) {
-        PaperSpeck(random.nextFloat() * width, random.nextFloat() * height)
+        PaperSpeck(x = random.nextFloat() * width, y = random.nextFloat() * height)
     }
-    return PaperMarks(stains, fibers, specks)
+    return PaperMarks(stains = stains, fibers = fibers, specks = specks)
 }

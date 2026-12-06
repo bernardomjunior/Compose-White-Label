@@ -50,7 +50,18 @@ internal class KtorNetworkClient(
         headers: Map<String, String>,
         timeoutMillis: Long?,
     ): NetworkResult<T> =
-        execute(NetworkRequest(HttpMethod.GET, baseUrl, path, headers, queryParams, null, timeoutMillis), responseType)
+        execute(
+            request = NetworkRequest(
+                method = HttpMethod.GET,
+                baseUrl = baseUrl,
+                path = path,
+                headers = headers,
+                queryParams = queryParams,
+                body = null,
+                timeoutMillis = timeoutMillis,
+            ),
+            responseType = responseType,
+        )
 
     override suspend fun <T> post(
         baseUrl: String,
@@ -61,7 +72,18 @@ internal class KtorNetworkClient(
         headers: Map<String, String>,
         timeoutMillis: Long?,
     ): NetworkResult<T> =
-        execute(NetworkRequest(HttpMethod.POST, baseUrl, path, headers, queryParams, body, timeoutMillis), responseType)
+        execute(
+            request = NetworkRequest(
+                method = HttpMethod.POST,
+                baseUrl = baseUrl,
+                path = path,
+                headers = headers,
+                queryParams = queryParams,
+                body = body,
+                timeoutMillis = timeoutMillis,
+            ),
+            responseType = responseType,
+        )
 
     override suspend fun <T> put(
         baseUrl: String,
@@ -72,7 +94,18 @@ internal class KtorNetworkClient(
         headers: Map<String, String>,
         timeoutMillis: Long?,
     ): NetworkResult<T> =
-        execute(NetworkRequest(HttpMethod.PUT, baseUrl, path, headers, queryParams, body, timeoutMillis), responseType)
+        execute(
+            request = NetworkRequest(
+                method = HttpMethod.PUT,
+                baseUrl = baseUrl,
+                path = path,
+                headers = headers,
+                queryParams = queryParams,
+                body = body,
+                timeoutMillis = timeoutMillis,
+            ),
+            responseType = responseType,
+        )
 
     override suspend fun <T> patch(
         baseUrl: String,
@@ -83,7 +116,18 @@ internal class KtorNetworkClient(
         headers: Map<String, String>,
         timeoutMillis: Long?,
     ): NetworkResult<T> =
-        execute(NetworkRequest(HttpMethod.PATCH, baseUrl, path, headers, queryParams, body, timeoutMillis), responseType)
+        execute(
+            request = NetworkRequest(
+                method = HttpMethod.PATCH,
+                baseUrl = baseUrl,
+                path = path,
+                headers = headers,
+                queryParams = queryParams,
+                body = body,
+                timeoutMillis = timeoutMillis,
+            ),
+            responseType = responseType,
+        )
 
     override suspend fun <T> delete(
         baseUrl: String,
@@ -94,7 +138,18 @@ internal class KtorNetworkClient(
         headers: Map<String, String>,
         timeoutMillis: Long?,
     ): NetworkResult<T> =
-        execute(NetworkRequest(HttpMethod.DELETE, baseUrl, path, headers, queryParams, body, timeoutMillis), responseType)
+        execute(
+            request = NetworkRequest(
+                method = HttpMethod.DELETE,
+                baseUrl = baseUrl,
+                path = path,
+                headers = headers,
+                queryParams = queryParams,
+                body = body,
+                timeoutMillis = timeoutMillis,
+            ),
+            responseType = responseType,
+        )
 
     override suspend fun head(
         baseUrl: String,
@@ -103,7 +158,18 @@ internal class KtorNetworkClient(
         headers: Map<String, String>,
         timeoutMillis: Long?,
     ): NetworkResult<Unit> =
-        execute(NetworkRequest(HttpMethod.HEAD, baseUrl, path, headers, queryParams, null, timeoutMillis), typeOf<Unit>())
+        execute(
+            request = NetworkRequest(
+                method = HttpMethod.HEAD,
+                baseUrl = baseUrl,
+                path = path,
+                headers = headers,
+                queryParams = queryParams,
+                body = null,
+                timeoutMillis = timeoutMillis,
+            ),
+            responseType = typeOf<Unit>(),
+        )
 
     override suspend fun <T> options(
         baseUrl: String,
@@ -113,7 +179,18 @@ internal class KtorNetworkClient(
         headers: Map<String, String>,
         timeoutMillis: Long?,
     ): NetworkResult<T> =
-        execute(NetworkRequest(HttpMethod.OPTIONS, baseUrl, path, headers, queryParams, null, timeoutMillis), responseType)
+        execute(
+            request = NetworkRequest(
+                method = HttpMethod.OPTIONS,
+                baseUrl = baseUrl,
+                path = path,
+                headers = headers,
+                queryParams = queryParams,
+                body = null,
+                timeoutMillis = timeoutMillis,
+            ),
+            responseType = responseType,
+        )
 
     /** Sends [request] after the interceptors ran. Every verb function goes through here. */
     private suspend fun <T> execute(request: NetworkRequest, responseType: KType): NetworkResult<T> =
@@ -147,7 +224,7 @@ internal class KtorNetworkClient(
         }
 
         @Suppress("UNCHECKED_CAST")
-        return NetworkResult.Success(data as T, status.value, responseHeaders)
+        return NetworkResult.Success(data = data as T, statusCode = status.value, headers = responseHeaders)
     }
 
     private suspend fun HttpResponse.decode(responseType: KType): Any? = when (responseType.classifier) {
@@ -159,7 +236,7 @@ internal class KtorNetworkClient(
     private fun HttpRequestBuilder.applyRequest(request: NetworkRequest) {
         method = KtorHttpMethod.parse(request.method.name)
 
-        val fullUrl = resolveUrl(request.baseUrl, request.path)
+        val fullUrl = resolveUrl(baseUrl = request.baseUrl, path = request.path)
         url {
             takeFrom(fullUrl)
             request.queryParams.forEach { (name, value) -> parameters.append(name, value) }

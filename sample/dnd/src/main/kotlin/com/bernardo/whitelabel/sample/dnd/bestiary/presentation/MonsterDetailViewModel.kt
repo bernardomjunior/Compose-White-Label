@@ -46,7 +46,10 @@ class MonsterDetailViewModel(
             MonsterDetailAction.ToggleFavorite -> {
                 val monster = (_state.value as? MonsterDetailUiState.Content)?.monster ?: return
                 viewModelScope.launch {
-                    favorites.toggle(Favorite(FavoriteKind.Monster, monster.index, monster.name), isFavorite)
+                    favorites.toggle(
+                        favorite = Favorite(kind = FavoriteKind.Monster, index = monster.index, name = monster.name),
+                        isFavorite = isFavorite,
+                    )
                 }
             }
             MonsterDetailAction.Retry -> load()
@@ -58,7 +61,7 @@ class MonsterDetailViewModel(
         loading = viewModelScope.launch {
             _state.value = MonsterDetailUiState.Loading
             _state.value = when (val result = repository.monster(index)) {
-                is DataResult.Success -> MonsterDetailUiState.Content(result.value, isFavorite)
+                is DataResult.Success -> MonsterDetailUiState.Content(monster = result.value, isFavorite = isFavorite)
                 is DataResult.Failure -> MonsterDetailUiState.Error(result.error)
             }
         }

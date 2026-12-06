@@ -21,7 +21,7 @@ internal class MonsterRepositoryImpl(private val api: SrdApi) : MonsterRepositor
             if (query.isNotBlank()) put("name", query.trim())
             if (challengeRating != null) put("challenge_rating", challengeRating.toQueryValue())
         }
-        return api.get<ResourceListDto>("/monsters", params).map { it.toMonsterSummaries() }
+        return api.get<ResourceListDto>(path = "/monsters", query = params).map { it.toMonsterSummaries() }
     }
 
     override suspend fun monster(index: String): DataResult<Monster, DataError> =

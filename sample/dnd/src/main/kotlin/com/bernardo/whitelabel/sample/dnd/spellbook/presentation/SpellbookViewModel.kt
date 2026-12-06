@@ -64,7 +64,15 @@ class SpellbookViewModel(
                 val spell = action.spell
                 val isFavorite = spell.index in _state.value.favorites
                 viewModelScope.launch {
-                    favorites.toggle(Favorite(FavoriteKind.Spell, spell.index, spell.name, spell.level), isFavorite)
+                    favorites.toggle(
+                        favorite = Favorite(
+                            kind = FavoriteKind.Spell,
+                            index = spell.index,
+                            name = spell.name,
+                            level = spell.level,
+                        ),
+                        isFavorite = isFavorite,
+                    )
                 }
             }
             SpellbookAction.Retry -> retries.update { it + 1 }
@@ -78,7 +86,7 @@ class SpellbookViewModel(
         combine(debouncedQuery, level, school, retries) { text, lvl, sch, _ -> Triple(text, lvl, sch) }
             .collectLatest { (text, lvl, sch) ->
                 _state.update { it.copy(list = SpellListState.Loading) }
-                val list = when (val result = repository.spells(text, lvl, sch)) {
+                val list = when (val result = repository.spells(query = text, level = lvl, school = sch)) {
                     is DataResult.Success ->
                         if (result.value.isEmpty()) SpellListState.Empty else SpellListState.Content(result.value)
                     is DataResult.Failure -> SpellListState.Error(result.error)

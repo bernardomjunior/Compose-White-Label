@@ -28,7 +28,7 @@ private const val SEED = 1486
  * same hide, so it does not flicker when redrawn. All values are in dp.
  */
 internal fun leatherMarks(width: Float, height: Float): LeatherMarks {
-    if (width <= 0f || height <= 0f) return LeatherMarks(emptyList(), emptyList())
+    if (width <= 0f || height <= 0f) return LeatherMarks(patches = emptyList(), pebbles = emptyList())
     val random = Random(SEED)
     val long = maxOf(width, height)
     val short = minOf(width, height)
@@ -56,5 +56,5 @@ internal fun leatherMarks(width: Float, height: Float): LeatherMarks {
             turn = (random.nextFloat() - 0.5f) * 60f,
         )
     }
-    return LeatherMarks(patches, pebbles)
+    return LeatherMarks(patches = patches, pebbles = pebbles)
 }

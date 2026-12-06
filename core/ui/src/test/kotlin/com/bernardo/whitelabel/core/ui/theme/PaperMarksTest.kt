@@ -8,18 +8,24 @@ class PaperMarksTest {
 
     @Test
     fun theSameSizeAlwaysGivesTheSamePage() {
-        assertEquals(paperMarks(360f, 800f), paperMarks(360f, 800f))
+        assertEquals(paperMarks(width = 360f, height = 800f), paperMarks(width = 360f, height = 800f))
     }
 
     @Test
     fun largeWindowsStopGrowingTheNumberOfMarks() {
-        assertEquals(paperMarks(4000f, 3000f).fibers.size, paperMarks(8000f, 6000f).fibers.size)
-        assertEquals(paperMarks(4000f, 3000f).specks.size, paperMarks(8000f, 6000f).specks.size)
+        assertEquals(
+            paperMarks(width = 4000f, height = 3000f).fibers.size,
+            paperMarks(width = 8000f, height = 6000f).fibers.size,
+        )
+        assertEquals(
+            paperMarks(width = 4000f, height = 3000f).specks.size,
+            paperMarks(width = 8000f, height = 6000f).specks.size,
+        )
     }
 
     @Test
     fun anEmptyPageHasNoMarks() {
-        val marks = paperMarks(0f, 800f)
+        val marks = paperMarks(width = 0f, height = 800f)
 
         assertTrue(marks.stains.isEmpty() && marks.fibers.isEmpty() && marks.specks.isEmpty())
     }

@@ -36,5 +36,5 @@ fun FavoriteRepository.observeIndexes(kind: FavoriteKind): Flow<Set<String>> =
 
 /** Adds [favorite] when [isFavorite] is false, removes it otherwise. */
 suspend fun FavoriteRepository.toggle(favorite: Favorite, isFavorite: Boolean) {
-    if (isFavorite) remove(favorite.kind, favorite.index) else add(favorite)
+    if (isFavorite) remove(kind = favorite.kind, index = favorite.index) else add(favorite)
 }

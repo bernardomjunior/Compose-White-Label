@@ -30,7 +30,7 @@ fun AppLazyColumn(
 ) {
     Box(modifier = modifier, propagateMinConstraints = true) {
         LazyColumn(
-            modifier = Modifier.mouseDragScroll(state, Orientation.Vertical),
+            modifier = Modifier.mouseDragScroll(state = state, orientation = Orientation.Vertical),
             state = state,
             contentPadding = contentPadding,
             verticalArrangement = verticalArrangement,
@@ -38,7 +38,10 @@ fun AppLazyColumn(
             content = content,
         )
         Box(modifier = Modifier.matchParentSize()) {
-            VerticalListScrollbar(state, Modifier.align(Alignment.CenterEnd).fillMaxHeight())
+            VerticalListScrollbar(
+                state = state,
+                modifier = Modifier.align(Alignment.CenterEnd).fillMaxHeight(),
+            )
         }
     }
 }

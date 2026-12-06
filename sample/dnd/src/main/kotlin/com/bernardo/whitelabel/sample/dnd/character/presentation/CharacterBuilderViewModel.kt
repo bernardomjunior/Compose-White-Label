@@ -120,18 +120,34 @@ class CharacterBuilderViewModel(
                 if (state.method != ScoreMethod.StandardArray) {
                     state
                 } else {
-                    state.copy(scores = AbilityScoreRules.assignStandard(state.scores, action.ability, action.value))
+                    state.copy(
+                        scores = AbilityScoreRules.assignStandard(
+                            scores = state.scores,
+                            ability = action.ability,
+                            value = action.value,
+                        ),
+                    )
                 }
             }
             is CharacterBuilderAction.ScoreChanged -> mutableState.update { state ->
-                state.copy(scores = AbilityScoreRules.adjust(state.method, state.scores, action.ability, action.delta))
+                state.copy(
+                    scores = AbilityScoreRules.adjust(
+                        method = state.method,
+                        scores = state.scores,
+                        ability = action.ability,
+                        delta = action.delta,
+                    ),
+                )
             }
             is CharacterBuilderAction.SkillToggled -> mutableState.update { state ->
                 val chosenClass = state.characterClass.valueOrNull() ?: return@update state
                 val skill = action.skill
                 when {
                     skill in state.skills -> state.copy(skills = state.skills - skill)
-                    skill !in SkillRules.choosable(chosenClass, state.background.valueOrNull()) -> state
+                    skill !in SkillRules.choosable(
+                        characterClass = chosenClass,
+                        background = state.background.valueOrNull(),
+                    ) -> state
                     state.skills.size >= state.skillsRequired -> state
                     else -> state.copy(skills = state.skills + skill)
                 }
@@ -150,13 +166,13 @@ class CharacterBuilderViewModel(
     private fun loadLists(onlyFailed: Boolean = false) {
         val state = mutableState.value
         if (!onlyFailed || state.races is OptionList.Failed) {
-            loadList(options::races, raceDetails) { list -> copy(races = list) }
+            loadList(load = options::races, details = raceDetails) { list -> copy(races = list) }
         }
         if (!onlyFailed || state.classes is OptionList.Failed) {
-            loadList(options::classes, classDetails) { list -> copy(classes = list) }
+            loadList(load = options::classes, details = classDetails) { list -> copy(classes = list) }
         }
         if (!onlyFailed || state.backgrounds is OptionList.Failed) {
-            loadList(options::backgrounds, backgroundDetails) { list -> copy(backgrounds = list) }
+            loadList(load = options::backgrounds, details = backgroundDetails) { list -> copy(backgrounds = list) }
         }
     }
 
@@ -227,8 +243,8 @@ class CharacterBuilderViewModel(
             mutableState.update { it.write(read(it) + (index to Picked.Loading(index))) }
             viewModelScope.launch {
                 val picked = when (val result = detailLimit.withPermit { fetch(index) }) {
-                    is DataResult.Success -> Picked.Ready(index, result.value)
-                    is DataResult.Failure -> Picked.Failed(index, result.error)
+                    is DataResult.Success -> Picked.Ready(index = index, value = result.value)
+                    is DataResult.Failure -> Picked.Failed(index = index, error = result.error)
                 }
                 mutableState.update { state ->
                     val updated = state.write(read(state) + (index to picked))

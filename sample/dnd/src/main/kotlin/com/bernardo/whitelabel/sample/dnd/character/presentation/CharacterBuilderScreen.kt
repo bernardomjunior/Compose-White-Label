@@ -151,9 +151,9 @@ fun CharacterBuilderScreen(
                     onRetry = retry,
                     info = { background -> backgroundInfo(background) },
                 )
-                BuilderStep.Abilities -> AbilitiesStep(state, onAction)
-                BuilderStep.Skills -> SkillsStep(state, onAction)
-                BuilderStep.Review -> ReviewStep(state, onAction)
+                BuilderStep.Abilities -> AbilitiesStep(state = state, onAction = onAction)
+                BuilderStep.Skills -> SkillsStep(state = state, onAction = onAction)
+                BuilderStep.Review -> ReviewStep(state = state, onAction = onAction)
             }
             if (state.step == BuilderStep.Review) {
                 SaveButton(
@@ -277,7 +277,7 @@ private fun <T> OptionStep(
                     onClick = { onPick(option.index) },
                     modifier = Modifier.fillMaxWidth(),
                     supportingContent = if (showDetails) {
-                        { PickedDetails(optionDetails, onRetry, info) }
+                        { PickedDetails(picked = optionDetails, onRetry = onRetry, info = info) }
                     } else {
                         null
                     },
@@ -393,11 +393,20 @@ private fun AbilityRow(
     Row(modifier = modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
         Text(label, style = MaterialTheme.typography.titleMedium, modifier = Modifier.width(56.dp))
         if (state.method == ScoreMethod.StandardArray) {
-            StandardValuePicker(ability, label, state.scores, onAction)
+            StandardValuePicker(
+                ability = ability,
+                label = label,
+                scores = state.scores,
+                onAction = onAction,
+            )
         } else {
             FilledTonalIconButton(
-                onClick = { onAction(CharacterBuilderAction.ScoreChanged(ability, -1)) },
-                enabled = AbilityScoreRules.canLower(state.method, state.scores, ability),
+                onClick = { onAction(CharacterBuilderAction.ScoreChanged(ability = ability, delta = -1)) },
+                enabled = AbilityScoreRules.canLower(
+                    method = state.method,
+                    scores = state.scores,
+                    ability = ability,
+                ),
             ) { Icon(painterResource(Res.drawable.ic_remove), contentDescription = stringResource(Res.string.builder_lower, label)) }
             Text(
                 base.toString(),
@@ -405,8 +414,12 @@ private fun AbilityRow(
                 modifier = Modifier.widthIn(min = 40.dp).padding(horizontal = 8.dp),
             )
             FilledTonalIconButton(
-                onClick = { onAction(CharacterBuilderAction.ScoreChanged(ability, +1)) },
-                enabled = AbilityScoreRules.canRaise(state.method, state.scores, ability),
+                onClick = { onAction(CharacterBuilderAction.ScoreChanged(ability = ability, delta = +1)) },
+                enabled = AbilityScoreRules.canRaise(
+                    method = state.method,
+                    scores = state.scores,
+                    ability = ability,
+                ),
             ) { Icon(painterResource(Res.drawable.ic_add), contentDescription = stringResource(Res.string.builder_raise, label)) }
         }
         Spacer(Modifier.weight(1f))
@@ -451,7 +464,7 @@ private fun StandardValuePicker(
                     text = { Text(if (holder == null) "$value" else "$value · ${holder.shortLabel()}") },
                     onClick = {
                         expanded = false
-                        onAction(CharacterBuilderAction.ScoreAssigned(ability, value))
+                        onAction(CharacterBuilderAction.ScoreAssigned(ability = ability, value = value))
                     },
                 )
             }
@@ -463,13 +476,13 @@ private fun StandardValuePicker(
 private fun SkillsStep(state: CharacterBuilderUiState, onAction: (CharacterBuilderAction) -> Unit) {
     val characterClass = state.characterClass.valueOrNull() ?: return
     val background = state.background.valueOrNull()
-    val choosable = SkillRules.choosable(characterClass, background)
+    val choosable = SkillRules.choosable(characterClass = characterClass, background = background)
     val required = state.skillsRequired
     FormColumn {
         if (background != null && background.skills.isNotEmpty()) {
             Text(stringResource(Res.string.builder_skills_from_background), style = MaterialTheme.typography.titleMedium)
             Skill.entries.filter { it in background.skills }.forEach { skill ->
-                SkillCheckRow(skill, checked = true, enabled = false, onToggle = {})
+                SkillCheckRow(skill = skill, checked = true, enabled = false, onToggle = {})
             }
         }
         if (required == 0) {

@@ -52,8 +52,8 @@ class MockResourcesTest {
         file(".hidden.json")
         file(".git/config.json")
         file("folder/.private/secret.json")
-        file("README.md", "notes")
-        file("folder/notes.txt", "notes")
+        file(path = "README.md", content = "notes")
+        file(path = "folder/notes.txt", content = "notes")
         mocks.resolve("empty/inner").mkdirs()
 
         assertEquals(listOf("visible.json"), MockResources.collect(mocks))
@@ -94,12 +94,12 @@ class MockResourcesTest {
 
     @Test
     fun generateCopiesFilesAndWritesTheIndex() {
-        file("users/get-user.json", """{"name":"user"}""")
-        file("a/b/c/deep.json", """{"name":"deep"}""")
-        file("README.md", "notes")
+        file(path = "users/get-user.json", content = """{"name":"user"}""")
+        file(path = "a/b/c/deep.json", content = """{"name":"deep"}""")
+        file(path = "README.md", content = "notes")
         output.resolve("files/mocks/stale.json").apply { parentFile.mkdirs(); writeText("old") }
 
-        val paths = MockResources.generate(mocks, output)
+        val paths = MockResources.generate(mocksDirectory = mocks, outputDirectory = output)
 
         val target = output.resolve("files/mocks")
         assertEquals(listOf("a/b/c/deep.json", "users/get-user.json"), paths)

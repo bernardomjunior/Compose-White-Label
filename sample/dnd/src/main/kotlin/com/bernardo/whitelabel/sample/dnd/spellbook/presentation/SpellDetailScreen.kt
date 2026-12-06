@@ -112,10 +112,13 @@ private fun SpellBody(spell: Spell, modifier: Modifier = Modifier) {
                 horizontalArrangement = Arrangement.spacedBy(8.dp),
                 verticalArrangement = Arrangement.spacedBy(8.dp),
             ) {
-                StatCard(stringResource(Res.string.spell_casting_time), spell.castingTime)
-                StatCard(stringResource(Res.string.spell_range), spell.range)
-                StatCard(stringResource(Res.string.spell_components), spell.components.joinToString())
-                StatCard(stringResource(Res.string.spell_duration), spell.duration)
+                StatCard(label = stringResource(Res.string.spell_casting_time), value = spell.castingTime)
+                StatCard(label = stringResource(Res.string.spell_range), value = spell.range)
+                StatCard(
+                    label = stringResource(Res.string.spell_components),
+                    value = spell.components.joinToString(),
+                )
+                StatCard(label = stringResource(Res.string.spell_duration), value = spell.duration)
             }
         }
         if (spell.concentration || spell.ritual) {
@@ -140,13 +143,17 @@ private fun SpellBody(spell: Spell, modifier: Modifier = Modifier) {
                 )
             }
         }
-        item { Paragraphs(spell.description, section) }
+        item { Paragraphs(paragraphs = spell.description, modifier = section) }
         if (spell.higherLevel.isNotEmpty()) {
-            item { Section(stringResource(Res.string.spell_at_higher_levels), section) { Paragraphs(spell.higherLevel) } }
+            item {
+                Section(title = stringResource(Res.string.spell_at_higher_levels), modifier = section) {
+                    Paragraphs(spell.higherLevel)
+                }
+            }
         }
         if (spell.classes.isNotEmpty()) {
             item {
-                Section(stringResource(Res.string.spell_classes), section) {
+                Section(title = stringResource(Res.string.spell_classes), modifier = section) {
                     Text(spell.classes.joinToString(), style = MaterialTheme.typography.bodyMedium)
                 }
             }

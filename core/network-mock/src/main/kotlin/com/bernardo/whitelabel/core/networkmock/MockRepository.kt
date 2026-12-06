@@ -34,7 +34,7 @@ internal class MockRepository(
 
         val mocks = files.mapNotNull { path ->
             val result = try {
-                parser.parse(path, source.read(path))
+                parser.parse(path = path, content = source.read(path))
             } catch (cancellation: CancellationException) {
                 throw cancellation
             } catch (exception: Exception) {
@@ -51,11 +51,11 @@ internal class MockRepository(
 
         if (errors.isNotEmpty()) {
             if (strict) throw InvalidMockFilesException(errors)
-            errors.forEach { logger.warn(TAG, "Skipped $it") }
+            errors.forEach { logger.warn(tag = TAG, message = "Skipped $it") }
         }
 
         val enabled = mocks.filter { it.definition.enabled }
-        logger.info(TAG, "Loaded ${enabled.size} mock(s) from ${files.size} file(s)")
+        logger.info(tag = TAG, message = "Loaded ${enabled.size} mock(s) from ${files.size} file(s)")
         return enabled
     }
 

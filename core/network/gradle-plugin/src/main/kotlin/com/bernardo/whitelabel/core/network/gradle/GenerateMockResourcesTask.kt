@@ -26,7 +26,10 @@ abstract class GenerateMockResourcesTask : DefaultTask() {
 
     @TaskAction
     fun generate() {
-        val paths = MockResources.generate(mocksDirectory.get().asFile, outputDirectory.get().asFile)
+        val paths = MockResources.generate(
+            mocksDirectory = mocksDirectory.get().asFile,
+            outputDirectory = outputDirectory.get().asFile,
+        )
         logger.info("Packaged ${paths.size} mock file(s) into ${outputDirectory.get().asFile}")
     }
 }

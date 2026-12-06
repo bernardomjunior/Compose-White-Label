@@ -76,7 +76,10 @@ fun Modifier.mouseDragScroll(state: ScrollableState, orientation: Orientation): 
                 val container = this
                 val nested = object : ScrollScope {
                     override fun scrollBy(pixels: Float): Float =
-                        scrollNested(pixels * sign, NestedScrollSource.SideEffect) { container.scrollBy(it) } * sign
+                        scrollNested(
+                            delta = pixels * sign,
+                            source = NestedScrollSource.SideEffect,
+                        ) { container.scrollBy(it) } * sign
                 }
                 left = with(flingBehavior) { nested.performFling(available * sign) } * sign
             }
@@ -118,7 +121,11 @@ fun Modifier.mouseDragScroll(state: ScrollableState, orientation: Orientation): 
                     dragging = true
                     total
                 }
-                scrollNested(moved, NestedScrollSource.UserInput, state::dispatchRawDelta)
+                scrollNested(
+                    delta = moved,
+                    source = NestedScrollSource.UserInput,
+                    scrollBy = state::dispatchRawDelta,
+                )
                 change.consume()
             }
         }

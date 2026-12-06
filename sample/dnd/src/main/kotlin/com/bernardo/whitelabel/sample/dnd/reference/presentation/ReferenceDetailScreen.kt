@@ -90,7 +90,7 @@ private fun DocumentBody(document: ReferenceDocument, modifier: Modifier = Modif
                 }
             }
         }
-        items(document.sections.size) { position -> Section(document.sections[position], section) }
+        items(document.sections.size) { position -> Section(section = document.sections[position], modifier = section) }
     }
 }
 

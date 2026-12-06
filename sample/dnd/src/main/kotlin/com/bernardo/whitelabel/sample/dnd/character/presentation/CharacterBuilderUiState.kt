@@ -86,12 +86,16 @@ data class CharacterBuilderUiState(
         }
 
     val skillsRequired: Int
-        get() = characterClass.valueOrNull()?.let { SkillRules.required(it, background.valueOrNull()) } ?: 0
+        get() = characterClass.valueOrNull()?.let { SkillRules.required(characterClass = it, background = background.valueOrNull()) } ?: 0
 
     val skillsValid: Boolean
         get() {
             val chosenClass = characterClass.valueOrNull() ?: return false
-            return SkillRules.isValid(skills, chosenClass, background.valueOrNull())
+            return SkillRules.isValid(
+                chosen = skills,
+                characterClass = chosenClass,
+                background = background.valueOrNull(),
+            )
         }
 
     /** Whether [step] has what it needs (the review is never "complete": it ends with saving). */
@@ -99,7 +103,7 @@ data class CharacterBuilderUiState(
         BuilderStep.Race -> race is Picked.Ready
         BuilderStep.Class -> characterClass is Picked.Ready
         BuilderStep.Background -> background is Picked.Ready
-        BuilderStep.Abilities -> AbilityScoreRules.isValid(method, scores)
+        BuilderStep.Abilities -> AbilityScoreRules.isValid(method = method, scores = scores)
         BuilderStep.Skills -> skillsValid
         BuilderStep.Review -> false
     }
@@ -113,8 +117,16 @@ data class CharacterBuilderUiState(
             val chosenRace = race.valueOrNull() ?: return null
             val chosenClass = characterClass.valueOrNull() ?: return null
             val chosenBackground = background.valueOrNull() ?: return null
-            if (!AbilityScoreRules.isValid(method, scores) || !skillsValid) return null
-            return buildCharacter(name, chosenRace, chosenClass, chosenBackground, method, scores, skills)
+            if (!AbilityScoreRules.isValid(method = method, scores = scores) || !skillsValid) return null
+            return buildCharacter(
+                name = name,
+                race = chosenRace,
+                characterClass = chosenClass,
+                background = chosenBackground,
+                method = method,
+                baseScores = scores,
+                chosenSkills = skills,
+            )
         }
 
     val canSave: Boolean get() = name.isNotBlank() && !isSaving && savedId == null && preview != null

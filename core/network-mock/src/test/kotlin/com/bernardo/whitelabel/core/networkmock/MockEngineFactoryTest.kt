@@ -18,8 +18,8 @@ import kotlin.test.assertTrue
 class MockEngineFactoryTest {
 
     private fun clientFor(files: Map<String, String>, logger: RecordingLogger = RecordingLogger()): HttpClient {
-        val repository = MockRepository(FakeMockFileSource(files), MockParser(), logger)
-        return HttpClient(MockEngineFactory(repository, logger).create())
+        val repository = MockRepository(source = FakeMockFileSource(files), parser = MockParser(), logger = logger)
+        return HttpClient(MockEngineFactory(repository = repository, logger = logger).create())
     }
 
     @Test
@@ -70,9 +70,9 @@ class MockEngineFactoryTest {
 
         val client = clientFor(
             mapOf(
-                "timeout.json" to failing("/slow", "timeout"),
-                "offline.json" to failing("/offline", "no-connection"),
-                "malformed.json" to failing("/broken", "malformed-response"),
+                "timeout.json" to failing(url = "/slow", type = "timeout"),
+                "offline.json" to failing(url = "/offline", type = "no-connection"),
+                "malformed.json" to failing(url = "/broken", type = "malformed-response"),
             ),
         )
 

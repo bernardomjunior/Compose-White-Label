@@ -49,7 +49,7 @@ fun PageBackground(
 }
 
 private fun Modifier.paperTexture(paper: BrandPaper): Modifier = drawWithCache {
-    val marks = paperMarks(size.width / density, size.height / density)
+    val marks = paperMarks(width = size.width / density, height = size.height / density)
     val stain = Color(paper.stain)
     val grain = Color(paper.grain)
     val edge = Color(paper.edge)

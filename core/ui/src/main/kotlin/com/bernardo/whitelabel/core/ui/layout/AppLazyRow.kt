@@ -28,12 +28,15 @@ fun AppLazyRow(
 ) {
     Column(modifier = modifier.fillMaxWidth()) {
         LazyRow(
-            modifier = Modifier.fillMaxWidth().mouseDragScroll(state, Orientation.Horizontal),
+            modifier = Modifier.fillMaxWidth().mouseDragScroll(state = state, orientation = Orientation.Horizontal),
             state = state,
             contentPadding = contentPadding,
             horizontalArrangement = horizontalArrangement,
             content = content,
         )
-        HorizontalListScrollbar(state, Modifier.fillMaxWidth().padding(horizontal = 16.dp))
+        HorizontalListScrollbar(
+            state = state,
+            modifier = Modifier.fillMaxWidth().padding(horizontal = 16.dp),
+        )
     }
 }

@@ -13,5 +13,5 @@ import org.koin.dsl.module
 internal val referenceModule = module {
     single<ReferenceRepository> { ReferenceRepositoryImpl(get()) }
     viewModelOf(::ReferenceViewModel)
-    viewModel { (kind: ReferenceKind, index: String) -> ReferenceDetailViewModel(kind, index, get()) }
+    viewModel { (kind: ReferenceKind, index: String) -> ReferenceDetailViewModel(kind = kind, index = index, repository = get()) }
 }

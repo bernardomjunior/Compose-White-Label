@@ -29,7 +29,7 @@ internal class MockParser(
         val errors = validate(definition)
         if (errors.isNotEmpty()) return failure(errors.joinToString("; "))
 
-        return DataResult.Success(LoadedMock(path, definition))
+        return DataResult.Success(LoadedMock(path = path, definition = definition))
     }
 
     private fun validate(definition: MockDefinition): List<String> = buildList {

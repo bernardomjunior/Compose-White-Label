@@ -23,7 +23,7 @@ internal class SpellRepositoryImpl(private val api: SrdApi) : SpellRepository {
             if (level != null) put("level", level.toString())
             if (school != null) put("school", school.index)
         }
-        return api.get<ResourceListDto>("/spells", params).map { it.toSpellSummaries() }
+        return api.get<ResourceListDto>(path = "/spells", query = params).map { it.toSpellSummaries() }
     }
 
     override suspend fun spell(index: String): DataResult<Spell, DataError> =

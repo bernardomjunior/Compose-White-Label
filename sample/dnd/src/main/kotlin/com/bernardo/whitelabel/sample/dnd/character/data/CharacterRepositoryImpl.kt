@@ -53,9 +53,9 @@ internal fun Character.toEntity(createdAt: Long) = CharacterEntity(
 internal fun CharacterEntity.toCharacter() = Character(
     id = id,
     name = name,
-    race = CharacterOption(raceIndex, raceName),
-    characterClass = CharacterOption(classIndex, className),
-    background = CharacterOption(backgroundIndex, backgroundName),
+    race = CharacterOption(index = raceIndex, name = raceName),
+    characterClass = CharacterOption(index = classIndex, name = className),
+    background = CharacterOption(index = backgroundIndex, name = backgroundName),
     method = ScoreMethod.entries.firstOrNull { it.name == method } ?: ScoreMethod.Manual,
     baseScores = baseScores.decodeScores(default = 10),
     racialBonuses = racialBonuses.decodeScores(default = 0).filterValues { it != 0 },
@@ -65,7 +65,7 @@ internal fun CharacterEntity.toCharacter() = Character(
     skills = skills.splitList().mapNotNull(Skill::fromApiIndex).toSet(),
     equipment = equipment.lines().filter(String::isNotBlank).map { line ->
         val quantity = line.substringBefore('\t').toIntOrNull()
-        if (quantity == null) EquipmentItem(line) else EquipmentItem(line.substringAfter('\t'), quantity)
+        if (quantity == null) EquipmentItem(line) else EquipmentItem(name = line.substringAfter('\t'), quantity = quantity)
     },
     equipmentChoices = equipmentChoices.lines().filter(String::isNotBlank),
 )

@@ -28,7 +28,7 @@ fun AppDropdownMenu(
     DropdownMenu(
         expanded = expanded,
         onDismissRequest = onDismissRequest,
-        modifier = modifier.heightIn(max = MenuMaxHeight).mouseDragScroll(scrollState, Orientation.Vertical),
+        modifier = modifier.heightIn(max = MenuMaxHeight).mouseDragScroll(state = scrollState, orientation = Orientation.Vertical),
         scrollState = scrollState,
         content = content,
     )

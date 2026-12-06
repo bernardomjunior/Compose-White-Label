@@ -177,8 +177,8 @@ private fun EntryList(
         contentPadding = PaddingValues(horizontal = 12.dp, vertical = 8.dp),
         verticalArrangement = Arrangement.spacedBy(4.dp),
     ) {
-        items(entries, key = { entryKey(kind, it.index) }) { entry ->
-            val key = entryKey(kind, entry.index)
+        items(entries, key = { entryKey(kind = kind, index = it.index) }) { entry ->
+            val key = entryKey(kind = kind, index = entry.index)
             ListItem(
                 colors = pageListItemColors(),
                 selected = key == selectedKey,

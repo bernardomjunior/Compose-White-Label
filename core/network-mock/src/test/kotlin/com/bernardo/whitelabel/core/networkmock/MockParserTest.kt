@@ -16,10 +16,10 @@ class MockParserTest {
     private val parser = MockParser()
 
     private fun parseOk(content: String, path: String = "users/get-user.json"): LoadedMock =
-        assertIs<DataResult.Success<LoadedMock>>(parser.parse(path, content)).value
+        assertIs<DataResult.Success<LoadedMock>>(parser.parse(path = path, content = content)).value
 
     private fun parseError(content: String, path: String = "users/get-user.json"): String =
-        assertIs<DataResult.Failure<String>>(parser.parse(path, content)).error
+        assertIs<DataResult.Failure<String>>(parser.parse(path = path, content = content)).error
 
     @Test
     fun parsesAFullFile() {

@@ -37,8 +37,8 @@ fun createMockEngine(
         override suspend fun listMockFiles(): List<String> = listFiles()
         override suspend fun read(path: String): String = readFile(path)
     }
-    val repository = MockRepository(source, MockParser(), logger, strict)
-    return MockEngineFactory(repository, logger).create()
+    val repository = MockRepository(source = source, parser = MockParser(), logger = logger, strict = strict)
+    return MockEngineFactory(repository = repository, logger = logger).create()
 }
 
 /** Simulated `no-connection` failure. Mapped to `NetworkResult.Failure.Generic`. */
@@ -56,13 +56,16 @@ internal class MockEngineFactory(
         val snapshot = request.toSnapshot()
         val mocks = repository.mocks()
 
-        val match = MockMatcher.match(snapshot, mocks) as? MockMatch.Found ?: return respondMockNotAvailable(request)
+        val match = MockMatcher.match(request = snapshot, mocks = mocks) as? MockMatch.Found ?: return respondMockNotAvailable(request)
         val mock = match.mock
         if (match.tied.isNotEmpty()) {
             val ignored = match.tied.joinToString { it.path }
-            logger.warn(TAG, "Several mocks match $snapshot equally: using ${mock.path}, ignoring $ignored")
+            logger.warn(
+                tag = TAG,
+                message = "Several mocks match $snapshot equally: using ${mock.path}, ignoring $ignored",
+            )
         }
-        logger.debug(TAG, "$snapshot answered by ${mock.path}")
+        logger.debug(tag = TAG, message = "$snapshot answered by ${mock.path}")
 
         val response = mock.definition.response
         if (response != null && response.delayMillis > 0) delay(response.delayMillis)
@@ -97,7 +100,7 @@ internal class MockEngineFactory(
     private fun MockRequestHandleScope.respondMockNotAvailable(request: HttpRequestData): HttpResponseData {
         val message = "Mock not available: no mock file matches ${request.method.value} ${request.url}. " +
             "Add a .json file for this request under mocks/."
-        logger.warn(TAG, message)
+        logger.warn(tag = TAG, message = message)
         val body = buildJsonObject {
             put("error", MOCK_NOT_AVAILABLE_ERROR)
             put("message", message)

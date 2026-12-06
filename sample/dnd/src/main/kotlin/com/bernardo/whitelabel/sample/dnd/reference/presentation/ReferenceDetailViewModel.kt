@@ -37,7 +37,7 @@ class ReferenceDetailViewModel(
         loading?.cancel()
         loading = viewModelScope.launch {
             _state.value = ReferenceDetailUiState.Loading
-            _state.value = when (val result = repository.document(kind, index)) {
+            _state.value = when (val result = repository.document(kind = kind, index = index)) {
                 is DataResult.Success -> ReferenceDetailUiState.Content(result.value)
                 is DataResult.Failure -> ReferenceDetailUiState.Error(result.error)
             }

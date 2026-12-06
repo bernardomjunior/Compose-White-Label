@@ -32,12 +32,12 @@ internal fun sampleBrandFonts(): BrandFonts = BrandFonts(
         Font(Res.font.alegreya_sc_bold, FontWeight.Bold),
     ),
     body = FontFamily(
-        variableFont(Res.font.alegreya, FontWeight.Normal),
-        variableFont(Res.font.alegreya, FontWeight.Medium),
-        variableFont(Res.font.alegreya, FontWeight.SemiBold),
-        variableFont(Res.font.alegreya, FontWeight.Bold),
-        variableFont(Res.font.alegreya_italic, FontWeight.Normal, FontStyle.Italic),
-        variableFont(Res.font.alegreya_italic, FontWeight.Bold, FontStyle.Italic),
+        variableFont(resource = Res.font.alegreya, weight = FontWeight.Normal),
+        variableFont(resource = Res.font.alegreya, weight = FontWeight.Medium),
+        variableFont(resource = Res.font.alegreya, weight = FontWeight.SemiBold),
+        variableFont(resource = Res.font.alegreya, weight = FontWeight.Bold),
+        variableFont(resource = Res.font.alegreya_italic, weight = FontWeight.Normal, style = FontStyle.Italic),
+        variableFont(resource = Res.font.alegreya_italic, weight = FontWeight.Bold, style = FontStyle.Italic),
     ),
     label = FontFamily(
         Font(Res.font.alegreya_sans_regular, FontWeight.Normal),

@@ -9,10 +9,10 @@ import com.bernardo.whitelabel.sample.dnd.bestiary.domain.MonsterTrait
 internal object PreviewMonsters {
 
     val summaries = listOf(
-        MonsterSummary("goblin", "Goblin"),
-        MonsterSummary("lion", "Lion"),
-        MonsterSummary("tarrasque", "Tarrasque"),
-        MonsterSummary("young-red-dragon", "Young Red Dragon"),
+        MonsterSummary(index = "goblin", name = "Goblin"),
+        MonsterSummary(index = "lion", name = "Lion"),
+        MonsterSummary(index = "tarrasque", name = "Tarrasque"),
+        MonsterSummary(index = "young-red-dragon", name = "Young Red Dragon"),
     )
 
     val goblin = Monster(
@@ -26,17 +26,33 @@ internal object PreviewMonsters {
         hitPoints = 7,
         hitDice = "2d6",
         speeds = listOf("walk" to "30 ft."),
-        abilityScores = AbilityScores(8, 14, 10, 10, 8, 8),
+        abilityScores = AbilityScores(
+            strength = 8,
+            dexterity = 14,
+            constitution = 10,
+            intelligence = 10,
+            wisdom = 8,
+            charisma = 8,
+        ),
         challengeRating = 0.25,
         xp = 50,
         senses = listOf("darkvision" to "60 ft.", "passive_perception" to "9"),
         languages = "Common, Goblin",
         specialAbilities = listOf(
-            MonsterTrait("Nimble Escape", "The goblin can take the Disengage or Hide action as a bonus action on each of its turns."),
+            MonsterTrait(
+                name = "Nimble Escape",
+                description = "The goblin can take the Disengage or Hide action as a bonus action on each of its turns.",
+            ),
         ),
         actions = listOf(
-            MonsterTrait("Scimitar", "Melee Weapon Attack: +4 to hit, reach 5 ft., one target. Hit: 5 (1d6 + 2) slashing damage."),
-            MonsterTrait("Shortbow", "Ranged Weapon Attack: +4 to hit, range 80/320 ft., one target. Hit: 5 (1d6 + 2) piercing damage."),
+            MonsterTrait(
+                name = "Scimitar",
+                description = "Melee Weapon Attack: +4 to hit, reach 5 ft., one target. Hit: 5 (1d6 + 2) slashing damage.",
+            ),
+            MonsterTrait(
+                name = "Shortbow",
+                description = "Ranged Weapon Attack: +4 to hit, range 80/320 ft., one target. Hit: 5 (1d6 + 2) piercing damage.",
+            ),
         ),
         legendaryActions = emptyList(),
         reactions = emptyList(),

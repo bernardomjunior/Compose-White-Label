@@ -26,7 +26,7 @@ class NetworkContractTest {
         private fun <T> record(request: NetworkRequest, responseType: KType): NetworkResult<T> {
             lastRequest = request
             lastType = responseType
-            return NetworkResult.Success(Unit as T, statusCode = 204, headers = emptyMap())
+            return NetworkResult.Success(data = Unit as T, statusCode = 204, headers = emptyMap())
         }
 
         override suspend fun <T> get(
@@ -36,8 +36,18 @@ class NetworkContractTest {
             queryParams: Map<String, String>,
             headers: Map<String, String>,
             timeoutMillis: Long?,
-        ): NetworkResult<T> =
-            record(NetworkRequest(HttpMethod.GET, baseUrl, path, headers, queryParams, null, timeoutMillis), responseType)
+        ): NetworkResult<T> = record(
+            request = NetworkRequest(
+                method = HttpMethod.GET,
+                baseUrl = baseUrl,
+                path = path,
+                headers = headers,
+                queryParams = queryParams,
+                body = null,
+                timeoutMillis = timeoutMillis,
+            ),
+            responseType = responseType,
+        )
 
         override suspend fun <T> post(
             baseUrl: String,
@@ -47,8 +57,18 @@ class NetworkContractTest {
             queryParams: Map<String, String>,
             headers: Map<String, String>,
             timeoutMillis: Long?,
-        ): NetworkResult<T> =
-            record(NetworkRequest(HttpMethod.POST, baseUrl, path, headers, queryParams, body, timeoutMillis), responseType)
+        ): NetworkResult<T> = record(
+            request = NetworkRequest(
+                method = HttpMethod.POST,
+                baseUrl = baseUrl,
+                path = path,
+                headers = headers,
+                queryParams = queryParams,
+                body = body,
+                timeoutMillis = timeoutMillis,
+            ),
+            responseType = responseType,
+        )
 
         override suspend fun <T> put(
             baseUrl: String,
@@ -58,8 +78,18 @@ class NetworkContractTest {
             queryParams: Map<String, String>,
             headers: Map<String, String>,
             timeoutMillis: Long?,
-        ): NetworkResult<T> =
-            record(NetworkRequest(HttpMethod.PUT, baseUrl, path, headers, queryParams, body, timeoutMillis), responseType)
+        ): NetworkResult<T> = record(
+            request = NetworkRequest(
+                method = HttpMethod.PUT,
+                baseUrl = baseUrl,
+                path = path,
+                headers = headers,
+                queryParams = queryParams,
+                body = body,
+                timeoutMillis = timeoutMillis,
+            ),
+            responseType = responseType,
+        )
 
         override suspend fun <T> patch(
             baseUrl: String,
@@ -69,8 +99,18 @@ class NetworkContractTest {
             queryParams: Map<String, String>,
             headers: Map<String, String>,
             timeoutMillis: Long?,
-        ): NetworkResult<T> =
-            record(NetworkRequest(HttpMethod.PATCH, baseUrl, path, headers, queryParams, body, timeoutMillis), responseType)
+        ): NetworkResult<T> = record(
+            request = NetworkRequest(
+                method = HttpMethod.PATCH,
+                baseUrl = baseUrl,
+                path = path,
+                headers = headers,
+                queryParams = queryParams,
+                body = body,
+                timeoutMillis = timeoutMillis,
+            ),
+            responseType = responseType,
+        )
 
         override suspend fun <T> delete(
             baseUrl: String,
@@ -80,8 +120,18 @@ class NetworkContractTest {
             queryParams: Map<String, String>,
             headers: Map<String, String>,
             timeoutMillis: Long?,
-        ): NetworkResult<T> =
-            record(NetworkRequest(HttpMethod.DELETE, baseUrl, path, headers, queryParams, body, timeoutMillis), responseType)
+        ): NetworkResult<T> = record(
+            request = NetworkRequest(
+                method = HttpMethod.DELETE,
+                baseUrl = baseUrl,
+                path = path,
+                headers = headers,
+                queryParams = queryParams,
+                body = body,
+                timeoutMillis = timeoutMillis,
+            ),
+            responseType = responseType,
+        )
 
         override suspend fun head(
             baseUrl: String,
@@ -89,8 +139,18 @@ class NetworkContractTest {
             queryParams: Map<String, String>,
             headers: Map<String, String>,
             timeoutMillis: Long?,
-        ): NetworkResult<Unit> =
-            record(NetworkRequest(HttpMethod.HEAD, baseUrl, path, headers, queryParams, null, timeoutMillis), typeOf<Unit>())
+        ): NetworkResult<Unit> = record(
+            request = NetworkRequest(
+                method = HttpMethod.HEAD,
+                baseUrl = baseUrl,
+                path = path,
+                headers = headers,
+                queryParams = queryParams,
+                body = null,
+                timeoutMillis = timeoutMillis,
+            ),
+            responseType = typeOf<Unit>(),
+        )
 
         override suspend fun <T> options(
             baseUrl: String,
@@ -99,17 +159,27 @@ class NetworkContractTest {
             queryParams: Map<String, String>,
             headers: Map<String, String>,
             timeoutMillis: Long?,
-        ): NetworkResult<T> =
-            record(NetworkRequest(HttpMethod.OPTIONS, baseUrl, path, headers, queryParams, null, timeoutMillis), responseType)
+        ): NetworkResult<T> = record(
+            request = NetworkRequest(
+                method = HttpMethod.OPTIONS,
+                baseUrl = baseUrl,
+                path = path,
+                headers = headers,
+                queryParams = queryParams,
+                body = null,
+                timeoutMillis = timeoutMillis,
+            ),
+            responseType = responseType,
+        )
     }
 
     @Test
     fun reifiedHelpersForwardTheResponseType() = runTest {
         val client = RecordingClient()
 
-        client.get<List<User>>(BASE, "/users")
+        client.get<List<User>>(baseUrl = BASE, path = "/users")
 
-        assertEquals(NetworkRequest(HttpMethod.GET, BASE, "/users"), client.lastRequest)
+        assertEquals(NetworkRequest(method = HttpMethod.GET, baseUrl = BASE, path = "/users"), client.lastRequest)
         assertEquals(typeOf<List<User>>(), client.lastType)
     }
 
@@ -123,24 +193,80 @@ class NetworkContractTest {
         suspend fun assertSent(method: HttpMethod, sentBody: NetworkBody?, call: suspend () -> Unit) {
             call()
             assertEquals(
-                NetworkRequest(method, BASE, "/users", headers, query, sentBody, 500),
+                NetworkRequest(
+                    method = method,
+                    baseUrl = BASE,
+                    path = "/users",
+                    headers = headers,
+                    queryParams = query,
+                    body = sentBody,
+                    timeoutMillis = 500,
+                ),
                 client.lastRequest,
             )
             assertEquals(typeOf<Unit>(), client.lastType)
         }
 
-        assertSent(HttpMethod.GET, null) { client.get<Unit>(BASE, "/users", query, headers, 500) }
-        assertSent(HttpMethod.POST, body) { client.post<Unit>(BASE, "/users", body, query, headers, 500) }
-        assertSent(HttpMethod.PUT, body) { client.put<Unit>(BASE, "/users", body, query, headers, 500) }
-        assertSent(HttpMethod.PATCH, body) { client.patch<Unit>(BASE, "/users", body, query, headers, 500) }
-        assertSent(HttpMethod.DELETE, body) { client.delete<Unit>(BASE, "/users", body, query, headers, 500) }
-        assertSent(HttpMethod.HEAD, null) { client.head(BASE, "/users", query, headers, 500) }
-        assertSent(HttpMethod.OPTIONS, null) { client.options<Unit>(BASE, "/users", query, headers, 500) }
+        assertSent(method = HttpMethod.GET, sentBody = null) {
+            client.get<Unit>(baseUrl = BASE, path = "/users", queryParams = query, headers = headers, timeoutMillis = 500)
+        }
+        assertSent(method = HttpMethod.POST, sentBody = body) {
+            client.post<Unit>(
+                baseUrl = BASE,
+                path = "/users",
+                body = body,
+                queryParams = query,
+                headers = headers,
+                timeoutMillis = 500,
+            )
+        }
+        assertSent(method = HttpMethod.PUT, sentBody = body) {
+            client.put<Unit>(
+                baseUrl = BASE,
+                path = "/users",
+                body = body,
+                queryParams = query,
+                headers = headers,
+                timeoutMillis = 500,
+            )
+        }
+        assertSent(method = HttpMethod.PATCH, sentBody = body) {
+            client.patch<Unit>(
+                baseUrl = BASE,
+                path = "/users",
+                body = body,
+                queryParams = query,
+                headers = headers,
+                timeoutMillis = 500,
+            )
+        }
+        assertSent(method = HttpMethod.DELETE, sentBody = body) {
+            client.delete<Unit>(
+                baseUrl = BASE,
+                path = "/users",
+                body = body,
+                queryParams = query,
+                headers = headers,
+                timeoutMillis = 500,
+            )
+        }
+        assertSent(method = HttpMethod.HEAD, sentBody = null) {
+            client.head(baseUrl = BASE, path = "/users", queryParams = query, headers = headers, timeoutMillis = 500)
+        }
+        assertSent(method = HttpMethod.OPTIONS, sentBody = null) {
+            client.options<Unit>(
+                baseUrl = BASE,
+                path = "/users",
+                queryParams = query,
+                headers = headers,
+                timeoutMillis = 500,
+            )
+        }
     }
 
     @Test
     fun requestDefaultsAreEmpty() {
-        val request = NetworkRequest(HttpMethod.GET, BASE, "/health")
+        val request = NetworkRequest(method = HttpMethod.GET, baseUrl = BASE, path = "/health")
 
         assertEquals(emptyMap(), request.headers)
         assertEquals(emptyMap(), request.queryParams)

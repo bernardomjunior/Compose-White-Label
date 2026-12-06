@@ -30,7 +30,7 @@ internal class FavoriteRepositoryImpl(
     }
 
     override suspend fun remove(kind: FavoriteKind, index: String) {
-        dao.delete(kind.name, index)
+        dao.delete(kind = kind.name, apiIndex = index)
     }
 }
 

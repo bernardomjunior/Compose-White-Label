@@ -12,5 +12,5 @@ import org.koin.dsl.module
 internal val bestiaryModule = module {
     single<MonsterRepository> { MonsterRepositoryImpl(get()) }
     viewModelOf(::BestiaryViewModel)
-    viewModel { (index: String) -> MonsterDetailViewModel(index, get(), get()) }
+    viewModel { (index: String) -> MonsterDetailViewModel(index = index, repository = get(), favorites = get()) }
 }

@@ -17,22 +17,24 @@ internal fun ClassDto.toDocument(): ReferenceDocument = ReferenceDocument(
     index = index,
     name = name,
     facts = listOfNotNull(
-        ReferenceFact(FactLabel.HitDie, "d$hitDie").takeIf { hitDie > 0 },
-        savingThrows.names().takeIf { it.isNotEmpty() }?.let { ReferenceFact(FactLabel.SavingThrows, it) },
-        spellcasting?.ability?.let { ReferenceFact(FactLabel.SpellcastingAbility, it.name) },
+        ReferenceFact(label = FactLabel.HitDie, value = "d$hitDie").takeIf { hitDie > 0 },
+        savingThrows.names().takeIf { it.isNotEmpty() }
+            ?.let { ReferenceFact(label = FactLabel.SavingThrows, value = it) },
+        spellcasting?.ability?.let { ReferenceFact(label = FactLabel.SpellcastingAbility, value = it.name) },
     ),
     sections = buildList {
-        section(SectionTitle.Proficiencies, proficiencies.names())
-        section(SectionTitle.SkillChoices, proficiencyChoices.map { it.desc })
+        section(title = SectionTitle.Proficiencies, value = proficiencies.names())
+        section(title = SectionTitle.SkillChoices, paragraphs = proficiencyChoices.map { it.desc })
         section(
-            SectionTitle.StartingEquipment,
-            startingEquipment.map { "${it.quantity} × ${it.equipment.name}" } + startingEquipmentOptions.map { it.desc },
+            title = SectionTitle.StartingEquipment,
+            paragraphs = startingEquipment.map { "${it.quantity} × ${it.equipment.name}" } +
+                startingEquipmentOptions.map { it.desc },
         )
         // Each spellcasting rule keeps the heading the API gives it ("Cantrips", "Spellbook", ...).
         spellcasting?.info?.forEach { info ->
             add(ReferenceSection(heading = info.name, paragraphs = info.desc))
         }
-        section(SectionTitle.Subclasses, subclasses.names())
+        section(title = SectionTitle.Subclasses, value = subclasses.names())
     },
 )
 
@@ -41,21 +43,22 @@ internal fun RaceDto.toDocument(): ReferenceDocument = ReferenceDocument(
     index = index,
     name = name,
     facts = listOfNotNull(
-        ReferenceFact(FactLabel.Speed, "$speed ft.").takeIf { speed > 0 },
-        size?.let { ReferenceFact(FactLabel.Size, it) },
+        ReferenceFact(label = FactLabel.Speed, value = "$speed ft.").takeIf { speed > 0 },
+        size?.let { ReferenceFact(label = FactLabel.Size, value = it) },
         abilityBonuses
             .joinToString { "${it.abilityScore.name} ${formatBonus(it.bonus)}" }
             .takeIf { it.isNotEmpty() }
-            ?.let { ReferenceFact(FactLabel.AbilityBonuses, it) },
-        languages.names().takeIf { it.isNotEmpty() }?.let { ReferenceFact(FactLabel.Languages, it) },
+            ?.let { ReferenceFact(label = FactLabel.AbilityBonuses, value = it) },
+        languages.names().takeIf { it.isNotEmpty() }
+            ?.let { ReferenceFact(label = FactLabel.Languages, value = it) },
     ),
     sections = buildList {
-        section(SectionTitle.Age, listOfNotNull(age))
-        section(SectionTitle.Alignment, listOfNotNull(alignment))
-        section(SectionTitle.SizeDetails, listOfNotNull(sizeDescription))
-        section(SectionTitle.LanguageDetails, listOfNotNull(languageDescription))
-        section(SectionTitle.Traits, traits.names())
-        section(SectionTitle.Subraces, subraces.names())
+        section(title = SectionTitle.Age, paragraphs = listOfNotNull(age))
+        section(title = SectionTitle.Alignment, paragraphs = listOfNotNull(alignment))
+        section(title = SectionTitle.SizeDetails, paragraphs = listOfNotNull(sizeDescription))
+        section(title = SectionTitle.LanguageDetails, paragraphs = listOfNotNull(languageDescription))
+        section(title = SectionTitle.Traits, value = traits.names())
+        section(title = SectionTitle.Subraces, value = subraces.names())
     },
 )
 
@@ -64,19 +67,24 @@ internal fun EquipmentDto.toDocument(): ReferenceDocument = ReferenceDocument(
     index = index,
     name = name,
     facts = listOfNotNull(
-        category?.let { ReferenceFact(FactLabel.Category, it.name) },
-        categoryRange?.let { ReferenceFact(FactLabel.WeaponType, it) },
-        cost?.let { ReferenceFact(FactLabel.Cost, "${formatNumber(it.quantity)} ${it.unit}") },
-        weight?.takeIf { it > 0 }?.let { ReferenceFact(FactLabel.Weight, "${formatNumber(it)} lb") },
-        damage?.let { ReferenceFact(FactLabel.Damage, it.describe()) },
-        twoHandedDamage?.let { ReferenceFact(FactLabel.TwoHandedDamage, it.describe()) },
-        range?.describe()?.let { ReferenceFact(FactLabel.Range, it) },
-        armorClass?.let { ReferenceFact(FactLabel.ArmorClass, it.describe()) },
-        properties.names().takeIf { it.isNotEmpty() }?.let { ReferenceFact(FactLabel.Properties, it) },
+        category?.let { ReferenceFact(label = FactLabel.Category, value = it.name) },
+        categoryRange?.let { ReferenceFact(label = FactLabel.WeaponType, value = it) },
+        cost?.let {
+            ReferenceFact(label = FactLabel.Cost, value = "${formatNumber(it.quantity)} ${it.unit}")
+        },
+        weight?.takeIf { it > 0 }?.let {
+            ReferenceFact(label = FactLabel.Weight, value = "${formatNumber(it)} lb")
+        },
+        damage?.let { ReferenceFact(label = FactLabel.Damage, value = it.describe()) },
+        twoHandedDamage?.let { ReferenceFact(label = FactLabel.TwoHandedDamage, value = it.describe()) },
+        range?.describe()?.let { ReferenceFact(label = FactLabel.Range, value = it) },
+        armorClass?.let { ReferenceFact(label = FactLabel.ArmorClass, value = it.describe()) },
+        properties.names().takeIf { it.isNotEmpty() }
+            ?.let { ReferenceFact(label = FactLabel.Properties, value = it) },
     ),
     sections = buildList {
-        section(SectionTitle.Description, desc)
-        section(SectionTitle.Contents, contents.map { "${it.quantity} × ${it.item.name}" })
+        section(title = SectionTitle.Description, paragraphs = desc)
+        section(title = SectionTitle.Contents, paragraphs = contents.map { "${it.quantity} × ${it.item.name}" })
     },
 )
 
@@ -85,7 +93,9 @@ internal fun ConditionDto.toDocument(): ReferenceDocument = ReferenceDocument(
     index = index,
     name = name,
     // The API writes each effect as a "- " bullet.
-    sections = buildList { section(SectionTitle.Description, desc.map { "• " + it.removePrefix("- ") }) },
+    sections = buildList {
+        section(title = SectionTitle.Description, paragraphs = desc.map { "• " + it.removePrefix("- ") })
+    },
 )
 
 internal fun RuleDto.toDocument(): ReferenceDocument = ReferenceDocument(
@@ -96,10 +106,10 @@ internal fun RuleDto.toDocument(): ReferenceDocument = ReferenceDocument(
     sections = buildList {
         // Paragraphs are split on blank lines, and the API's markdown bold marks are dropped.
         section(
-            SectionTitle.Description,
-            desc.orEmpty().split("\n\n").map { it.replace("**", "").trim() },
+            title = SectionTitle.Description,
+            paragraphs = desc.orEmpty().split("\n\n").map { it.replace("**", "").trim() },
         )
-        section(SectionTitle.SubRules, children.names())
+        section(title = SectionTitle.SubRules, value = children.names())
     },
 )
 
@@ -114,7 +124,7 @@ private fun MutableList<ReferenceSection>.section(title: SectionTitle, paragraph
 
 /** A single-line value as one paragraph: skipped when empty. */
 private fun MutableList<ReferenceSection>.section(title: SectionTitle, value: String) {
-    if (value.isNotBlank()) section(title, listOf(value))
+    if (value.isNotBlank()) section(title = title, paragraphs = listOf(value))
 }
 
 private fun DamageDto.describe(): String = listOfNotNull(dice, type?.name).joinToString(" ")

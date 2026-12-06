@@ -49,7 +49,7 @@ class FavoritesViewModel(
     fun onAction(action: FavoritesAction) {
         when (action) {
             is FavoritesAction.Remove -> viewModelScope.launch {
-                favorites.remove(action.favorite.kind, action.favorite.index)
+                favorites.remove(kind = action.favorite.kind, index = action.favorite.index)
             }
             is FavoritesAction.MonsterShown -> loadImage(action.index)
         }

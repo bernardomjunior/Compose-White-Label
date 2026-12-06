@@ -36,14 +36,14 @@ class NetworkPlugin : Plugin<Project> {
                 .orElse(false),
         )
 
-        ReleaseGuard.register(project, extension)
+        ReleaseGuard.register(project = project, extension = extension)
 
         project.pluginManager.withPlugin("com.android.application") {
             ReleaseGuard.wireAndroidApplication(project)
         }
         project.pluginManager.withPlugin("org.jetbrains.compose") {
             ReleaseGuard.wireDesktopApplication(project)
-            configureMockResources(project, extension)
+            configureMockResources(project = project, extension = extension)
         }
     }
 

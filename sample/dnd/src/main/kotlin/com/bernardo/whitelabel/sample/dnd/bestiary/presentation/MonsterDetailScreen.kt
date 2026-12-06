@@ -133,13 +133,17 @@ private fun StatBlock(monster: Monster, modifier: Modifier = Modifier) {
         if (monster.imageUrl != null) {
             item { HeroImage(imageUrl = monster.imageUrl, contentDescription = monster.name) }
         }
-        item { CoreStats(monster, section) }
-        item { AbilityScoresRow(monster, section) }
-        item { Details(monster, section) }
-        traitSection(Res.string.monster_traits, monster.specialAbilities, section)
-        traitSection(Res.string.monster_actions, monster.actions, section)
-        traitSection(Res.string.monster_legendary_actions, monster.legendaryActions, section)
-        traitSection(Res.string.monster_reactions, monster.reactions, section)
+        item { CoreStats(monster = monster, modifier = section) }
+        item { AbilityScoresRow(monster = monster, modifier = section) }
+        item { Details(monster = monster, modifier = section) }
+        traitSection(title = Res.string.monster_traits, traits = monster.specialAbilities, modifier = section)
+        traitSection(title = Res.string.monster_actions, traits = monster.actions, modifier = section)
+        traitSection(
+            title = Res.string.monster_legendary_actions,
+            traits = monster.legendaryActions,
+            modifier = section,
+        )
+        traitSection(title = Res.string.monster_reactions, traits = monster.reactions, modifier = section)
     }
 }
 

@@ -73,7 +73,10 @@ class BestiaryViewModel(
                 val monster = action.monster
                 val isFavorite = monster.index in _state.value.favorites
                 viewModelScope.launch {
-                    favorites.toggle(Favorite(FavoriteKind.Monster, monster.index, monster.name), isFavorite)
+                    favorites.toggle(
+                        favorite = Favorite(kind = FavoriteKind.Monster, index = monster.index, name = monster.name),
+                        isFavorite = isFavorite,
+                    )
                 }
             }
             is BestiaryAction.RowShown -> loadBrief(action.index)
@@ -112,7 +115,9 @@ class BestiaryViewModel(
     ): DataResult<List<MonsterSummary>, DataError> {
         val found = mutableListOf<MonsterSummary>()
         for (group in ratings.chunked(MAX_PARALLEL_BRIEFS)) {
-            val results = coroutineScope { group.map { async { repository.monsters(text, it) } }.awaitAll() }
+            val results = coroutineScope {
+                group.map { async { repository.monsters(query = text, challengeRating = it) } }.awaitAll()
+            }
             for (result in results) {
                 when (result) {
                     is DataResult.Success -> found += result.value
@@ -127,10 +132,16 @@ class BestiaryViewModel(
     private suspend fun loadOnChanges() {
         // Clearing the search applies at once; typing waits for a pause.
         val debouncedQuery = query.debounce { if (it.isBlank()) 0L else SEARCH_DEBOUNCE_MILLIS }
-        combine(debouncedQuery, challengeRating, onlyRatings, retries) { text, rating, only, retry -> Request(text, rating, only, retry) }
+        combine(debouncedQuery, challengeRating, onlyRatings, retries) { text, rating, only, retry ->
+            Request(text = text, rating = rating, only = only, retry = retry)
+        }
             .collectLatest { (text, rating, only) ->
                 _state.update { it.copy(list = MonsterListState.Loading) }
-                val result = if (only == null) repository.monsters(text, rating) else monstersOfRatings(text, only)
+                val result = if (only == null) {
+                    repository.monsters(query = text, challengeRating = rating)
+                } else {
+                    monstersOfRatings(text = text, ratings = only)
+                }
                 val list = when (result) {
                     is DataResult.Success ->
                         if (result.value.isEmpty()) MonsterListState.Empty else MonsterListState.Content(result.value)

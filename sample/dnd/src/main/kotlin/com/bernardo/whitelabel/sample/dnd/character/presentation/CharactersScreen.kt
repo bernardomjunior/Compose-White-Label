@@ -80,7 +80,11 @@ fun CharactersScreen(
                     title = stringResource(Res.string.characters_empty_title),
                     message = stringResource(Res.string.characters_empty_message),
                 )
-                is CharactersUiState.Content -> CharacterList(state.characters, selectedKey, onCharacterClick)
+                is CharactersUiState.Content -> CharacterList(
+                    characters = state.characters,
+                    selectedKey = selectedKey,
+                    onCharacterClick = onCharacterClick,
+                )
             }
             ExtendedFloatingActionButton(
                 onClick = onNewCharacter,
