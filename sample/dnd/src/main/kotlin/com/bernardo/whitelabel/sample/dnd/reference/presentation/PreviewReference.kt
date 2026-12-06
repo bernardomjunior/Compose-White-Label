@@ -32,7 +32,7 @@ internal object PreviewReference {
                 paragraphs = listOf("Daggers, Darts, Slings, Quarterstaffs"),
             ),
             ReferenceSection(
-                SectionTitle.StartingEquipment,
+                title = SectionTitle.StartingEquipment,
                 paragraphs = listOf("1 × Spellbook", "(a) a quarterstaff or (b) a dagger"),
             ),
             ReferenceSection(

@@ -28,15 +28,15 @@ private fun themedStyle(): ScrollbarStyle {
 
 @Composable
 internal actual fun VerticalListScrollbar(state: LazyListState, modifier: Modifier) {
-    VerticalScrollbar(rememberScrollbarAdapter(state), modifier, style = themedStyle())
+    VerticalScrollbar(adapter = rememberScrollbarAdapter(state), modifier = modifier, style = themedStyle())
 }
 
 @Composable
 internal actual fun VerticalColumnScrollbar(state: ScrollState, modifier: Modifier) {
-    VerticalScrollbar(rememberScrollbarAdapter(state), modifier, style = themedStyle())
+    VerticalScrollbar(adapter = rememberScrollbarAdapter(state), modifier = modifier, style = themedStyle())
 }
 
 @Composable
 internal actual fun HorizontalListScrollbar(state: LazyListState, modifier: Modifier) {
-    HorizontalScrollbar(rememberScrollbarAdapter(state), modifier, style = themedStyle())
+    HorizontalScrollbar(adapter = rememberScrollbarAdapter(state), modifier = modifier, style = themedStyle())
 }

@@ -107,7 +107,7 @@ internal fun RuleDto.toDocument(): ReferenceDocument = ReferenceDocument(
         // Paragraphs are split on blank lines, and the API's markdown bold marks are dropped.
         section(
             title = SectionTitle.Description,
-            paragraphs = desc.orEmpty().split("\n\n").map { it.replace("**", "").trim() },
+            paragraphs = desc.orEmpty().split("\n\n").map { it.replace(oldValue = "**", newValue = "").trim() },
         )
         section(title = SectionTitle.SubRules, value = children.names())
     },

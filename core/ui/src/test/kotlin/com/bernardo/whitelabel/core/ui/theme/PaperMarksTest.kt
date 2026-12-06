@@ -8,18 +8,21 @@ class PaperMarksTest {
 
     @Test
     fun theSameSizeAlwaysGivesTheSamePage() {
-        assertEquals(paperMarks(width = 360f, height = 800f), paperMarks(width = 360f, height = 800f))
+        assertEquals(
+            expected = paperMarks(width = 360f, height = 800f),
+            actual = paperMarks(width = 360f, height = 800f),
+        )
     }
 
     @Test
     fun largeWindowsStopGrowingTheNumberOfMarks() {
         assertEquals(
-            paperMarks(width = 4000f, height = 3000f).fibers.size,
-            paperMarks(width = 8000f, height = 6000f).fibers.size,
+            expected = paperMarks(width = 4000f, height = 3000f).fibers.size,
+            actual = paperMarks(width = 8000f, height = 6000f).fibers.size,
         )
         assertEquals(
-            paperMarks(width = 4000f, height = 3000f).specks.size,
-            paperMarks(width = 8000f, height = 6000f).specks.size,
+            expected = paperMarks(width = 4000f, height = 3000f).specks.size,
+            actual = paperMarks(width = 8000f, height = 6000f).specks.size,
         )
     }
 

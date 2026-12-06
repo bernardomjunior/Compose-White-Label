@@ -51,39 +51,43 @@ private fun Modifier.paperTexture(paper: BrandPaper): Modifier = drawWithCache {
     val grain = Color(paper.grain)
     val edge = Color(paper.edge)
     val stains = marks.stains.map { mark ->
-        val center = Offset(mark.x * density, mark.y * density)
+        val center = Offset(x = mark.x * density, y = mark.y * density)
         val radius = mark.radius * density
         val color = stain.copy(alpha = stain.alpha * mark.strength)
         Triple(
-            Brush.radialGradient(listOf(color, color.copy(alpha = 0f)), center = center, radius = radius),
-            center,
-            radius,
+            first = Brush.radialGradient(
+                colors = listOf(color, color.copy(alpha = 0f)),
+                center = center,
+                radius = radius,
+            ),
+            second = center,
+            third = radius,
         )
     }
     val fibers = Path().apply {
         marks.fibers.forEach {
-            moveTo(it.startX * density, it.startY * density)
-            lineTo(it.endX * density, it.endY * density)
+            moveTo(x = it.startX * density, y = it.startY * density)
+            lineTo(x = it.endX * density, y = it.endY * density)
         }
     }
-    val specks = marks.specks.map { Offset(it.x * density, it.y * density) }
+    val specks = marks.specks.map { Offset(x = it.x * density, y = it.y * density) }
     val vignette = Brush.radialGradient(
         0.55f to edge.copy(alpha = 0f),
         1f to edge,
         center = size.center(),
-        radius = (hypot(size.width, size.height) / 2f).coerceAtLeast(1f),
+        radius = (hypot(x = size.width, y = size.height) / 2f).coerceAtLeast(1f),
     )
     val fiberStroke = Stroke(width = 0.6.dp.toPx(), cap = StrokeCap.Round)
     val speckSize = 1.2.dp.toPx()
     onDrawBehind {
-        stains.forEach { (brush, center, radius) -> drawCircle(brush, radius, center) }
-        drawPath(fibers, grain, style = fiberStroke)
-        drawPoints(specks, PointMode.Points, grain, strokeWidth = speckSize, cap = StrokeCap.Round)
+        stains.forEach { (brush, center, radius) -> drawCircle(brush = brush, radius = radius, center = center) }
+        drawPath(path = fibers, color = grain, style = fiberStroke)
+        drawPoints(points = specks, pointMode = PointMode.Points, color = grain, strokeWidth = speckSize, cap = StrokeCap.Round)
         drawRect(vignette)
     }
 }
 
-private fun androidx.compose.ui.geometry.Size.center() = Offset(width / 2f, height / 2f)
+private fun androidx.compose.ui.geometry.Size.center() = Offset(x = width / 2f, y = height / 2f)
 
 @PreviewLightDark
 @Composable
@@ -97,7 +101,7 @@ private fun PageBackgroundPreview() {
         )
         CompositionLocalProvider(LocalPaper provides sample) {
             PageBackground(modifier = Modifier.fillMaxSize()) {
-                Text("Page", color = colors.onSurface, modifier = Modifier.padding(16.dp))
+                Text(text = "Page", color = colors.onSurface, modifier = Modifier.padding(16.dp))
             }
         }
     }

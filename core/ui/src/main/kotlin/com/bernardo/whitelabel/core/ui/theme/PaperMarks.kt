@@ -34,7 +34,7 @@ internal fun paperMarks(width: Float, height: Float): PaperMarks {
     if (width <= 0f || height <= 0f) return PaperMarks(stains = emptyList(), fibers = emptyList(), specks = emptyList())
     val random = Random(SEED)
     val area = width * height
-    val shortSide = minOf(width, height)
+    val shortSide = minOf(a = width, b = height)
     val stains = List(STAINS) {
         PaperStain(
             x = random.nextFloat() * width,

@@ -61,14 +61,14 @@ class TrackerViewModelTest {
     fun readsTheSavedFightOnStart() = runTest(dispatcher) {
         val saved = Combat().add(
             Combatant(
-                0,
-                "Saved",
-                CombatantKind.Monster,
-                5,
-                5,
-                3,
-                0,
-                null,
+                id = 0,
+                name = "Saved",
+                kind = CombatantKind.Monster,
+                maxHitPoints = 5,
+                hitPoints = 5,
+                initiative = 3,
+                dexModifier = 0,
+                armorClass = null,
             ),
         )
         val viewModel = viewModel(FakeCombatRepository(saved))
@@ -194,7 +194,7 @@ class TrackerViewModelTest {
         assertEquals(expected = 4, actual = combat.combatants.first { it.id == first }.hitPoints)
         assertEquals(
             expected = setOf(CombatCondition.Prone),
-            actual = combat.combatants.first { it.id == first }.conditions
+            actual = combat.combatants.first { it.id == first }.conditions,
         )
         assertTrue(combat.active!!.id != first)
 

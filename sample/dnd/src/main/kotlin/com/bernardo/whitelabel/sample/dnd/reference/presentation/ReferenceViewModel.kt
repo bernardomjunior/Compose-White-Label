@@ -28,18 +28,22 @@ class ReferenceViewModel(private val repository: ReferenceRepository) : ViewMode
     private val retries = MutableStateFlow(0)
     private val loaded = MutableStateFlow<Loaded>(Loaded.Loading)
 
-    val state: StateFlow<ReferenceUiState> = combine(kind, query, searchOpen, loaded) {
+    val state: StateFlow<ReferenceUiState> = combine(flow = kind, flow2 = query, flow3 = searchOpen, flow4 = loaded) {
             selectedKind,
             text,
             open,
             load,
         ->
         ReferenceUiState(kind = selectedKind, query = text, isSearchOpen = open, list = load.toListState(text))
-    }.stateIn(viewModelScope, SharingStarted.Eagerly, ReferenceUiState())
+    }.stateIn(
+        scope = viewModelScope,
+        started = SharingStarted.Eagerly,
+        initialValue = ReferenceUiState(),
+    )
 
     init {
         viewModelScope.launch {
-            combine(kind, retries) { selectedKind, _ -> selectedKind }.collectLatest { selectedKind ->
+            combine(flow = kind, flow2 = retries) { selectedKind, _ -> selectedKind }.collectLatest { selectedKind ->
                 loaded.value = Loaded.Loading
                 loaded.value = when (val result = repository.entries(selectedKind)) {
                     is DataResult.Success -> Loaded.Ready(result.value)
@@ -82,7 +86,7 @@ class ReferenceViewModel(private val repository: ReferenceRepository) : ViewMode
             is Failed -> ReferenceListState.Error(error)
 
             is Ready -> {
-                val matches = entries.filter { it.name.contains(query.trim(), ignoreCase = true) }
+                val matches = entries.filter { it.name.contains(other = query.trim(), ignoreCase = true) }
                 if (matches.isEmpty()) ReferenceListState.Empty else ReferenceListState.Content(matches)
             }
         }

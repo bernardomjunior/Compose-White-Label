@@ -91,14 +91,14 @@ fun ReferenceScreen(
             if (state.isSearchOpen) {
                 IconButton(onClick = { onAction(ReferenceAction.SearchClosed) }) {
                     Icon(
-                        painterResource(Res.drawable.ic_close),
+                        painter = painterResource(Res.drawable.ic_close),
                         contentDescription = stringResource(Res.string.action_close_search),
                     )
                 }
             } else {
                 IconButton(onClick = { onAction(ReferenceAction.SearchOpened) }) {
                     Icon(
-                        painterResource(Res.drawable.ic_search),
+                        painter = painterResource(Res.drawable.ic_search),
                         contentDescription = stringResource(Res.string.action_search),
                     )
                 }
@@ -182,7 +182,7 @@ private fun EntryList(
         contentPadding = PaddingValues(horizontal = 12.dp, vertical = 8.dp),
         verticalArrangement = Arrangement.spacedBy(4.dp),
     ) {
-        items(entries, key = { entryKey(kind = kind, index = it.index) }) { entry ->
+        items(items = entries, key = { entryKey(kind = kind, index = it.index) }) { entry ->
             val key = entryKey(kind = kind, index = entry.index)
             ListItem(
                 colors = pageListItemColors(),
@@ -190,7 +190,7 @@ private fun EntryList(
                 onClick = { onEntryClick(key) },
                 modifier = Modifier.fillMaxWidth(),
             ) {
-                Text(entry.name, style = MaterialTheme.typography.titleMedium)
+                Text(text = entry.name, style = MaterialTheme.typography.titleMedium)
             }
         }
     }
@@ -199,7 +199,7 @@ private fun EntryList(
 @PreviewLightDark
 @Composable
 private fun ReferenceScreenLoadingPreview() {
-    PreviewTheme { Surface { ReferenceScreen(ReferenceUiState(), onAction = {}, onEntryClick = {}) } }
+    PreviewTheme { Surface { ReferenceScreen(state = ReferenceUiState(), onAction = {}, onEntryClick = {}) } }
 }
 
 @PreviewLightDark

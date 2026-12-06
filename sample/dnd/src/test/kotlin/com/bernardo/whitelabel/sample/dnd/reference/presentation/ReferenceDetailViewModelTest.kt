@@ -29,13 +29,20 @@ class ReferenceDetailViewModelTest {
     @Test
     fun loadsTheEntryForItsKindAndIndex() = runTest(dispatcher) {
         val repository = FakeReferenceRepository()
-        val viewModel = ReferenceDetailViewModel(ReferenceKind.Classes, "wizard", repository)
+        val viewModel = ReferenceDetailViewModel(
+            kind = ReferenceKind.Classes,
+            index = "wizard",
+            repository = repository,
+        )
 
         viewModel.state.test {
-            assertEquals(ReferenceDetailUiState.Loading, awaitItem())
-            assertEquals(ReferenceDetailUiState.Content(PreviewReference.wizard), awaitItem())
+            assertEquals(expected = ReferenceDetailUiState.Loading, actual = awaitItem())
+            assertEquals(
+                expected = ReferenceDetailUiState.Content(PreviewReference.wizard),
+                actual = awaitItem(),
+            )
         }
-        assertEquals(listOf(ReferenceKind.Classes to "wizard"), repository.detailCalls)
+        assertEquals(expected = listOf(ReferenceKind.Classes to "wizard"), actual = repository.detailCalls)
     }
 
     @Test
@@ -43,16 +50,23 @@ class ReferenceDetailViewModelTest {
         val repository = FakeReferenceRepository(
             detailResults = listOf(DataResult.Failure(DataError.NotFound), DataResult.Success(PreviewReference.wizard)),
         )
-        val viewModel = ReferenceDetailViewModel(ReferenceKind.Classes, "wizard", repository)
+        val viewModel = ReferenceDetailViewModel(
+            kind = ReferenceKind.Classes,
+            index = "wizard",
+            repository = repository,
+        )
 
         viewModel.state.test {
-            assertEquals(ReferenceDetailUiState.Loading, awaitItem())
-            assertEquals(ReferenceDetailUiState.Error(DataError.NotFound), awaitItem())
+            assertEquals(expected = ReferenceDetailUiState.Loading, actual = awaitItem())
+            assertEquals(expected = ReferenceDetailUiState.Error(DataError.NotFound), actual = awaitItem())
 
             viewModel.onAction(ReferenceDetailAction.Retry)
 
-            assertEquals(ReferenceDetailUiState.Loading, awaitItem())
-            assertEquals(ReferenceDetailUiState.Content(PreviewReference.wizard), awaitItem())
+            assertEquals(expected = ReferenceDetailUiState.Loading, actual = awaitItem())
+            assertEquals(
+                expected = ReferenceDetailUiState.Content(PreviewReference.wizard),
+                actual = awaitItem(),
+            )
         }
     }
 }

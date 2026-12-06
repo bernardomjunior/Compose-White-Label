@@ -102,13 +102,13 @@ private fun Section(section: ReferenceSection, modifier: Modifier = Modifier) {
         val heading = section.title?.label() ?: section.heading
         if (heading != null) {
             Text(
-                heading,
+                text = heading,
                 style = MaterialTheme.typography.titleLargeEmphasized,
                 color = MaterialTheme.colorScheme.primary,
                 modifier = Modifier.heading(),
             )
         }
-        section.paragraphs.forEach { Text(it, style = MaterialTheme.typography.bodyLarge) }
+        section.paragraphs.forEach { Text(text = it, style = MaterialTheme.typography.bodyLarge) }
     }
 }
 
@@ -116,7 +116,7 @@ private fun Section(section: ReferenceSection, modifier: Modifier = Modifier) {
 @Composable
 private fun ReferenceDetailScreenLoadingPreview() {
     PreviewTheme {
-        Surface { ReferenceDetailScreen(ReferenceDetailUiState.Loading, onAction = {}, onBack = {}) }
+        Surface { ReferenceDetailScreen(state = ReferenceDetailUiState.Loading, onAction = {}, onBack = {}) }
     }
 }
 
@@ -139,7 +139,11 @@ private fun ReferenceDetailScreenContentPreview() {
 private fun ReferenceDetailScreenErrorPreview() {
     PreviewTheme {
         Surface {
-            ReferenceDetailScreen(ReferenceDetailUiState.Error(DataError.NotFound), onAction = {}, onBack = {})
+            ReferenceDetailScreen(
+                state = ReferenceDetailUiState.Error(DataError.NotFound),
+                onAction = {},
+                onBack = {},
+            )
         }
     }
 }

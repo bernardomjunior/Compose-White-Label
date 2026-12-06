@@ -29,14 +29,14 @@ internal fun SearchField(
         singleLine = true,
         shape = MaterialTheme.shapes.extraLarge,
         placeholder = { Text(placeholder) },
-        leadingIcon = { Icon(painterResource(Res.drawable.ic_search), contentDescription = null) },
+        leadingIcon = { Icon(painter = painterResource(Res.drawable.ic_search), contentDescription = null) },
         trailingIcon = if (query.isEmpty()) {
             null
         } else {
             {
                 IconButton(onClick = { onQueryChange("") }) {
                     Icon(
-                        painterResource(Res.drawable.ic_close),
+                        painter = painterResource(Res.drawable.ic_close),
                         contentDescription = stringResource(Res.string.action_clear_search),
                     )
                 }
