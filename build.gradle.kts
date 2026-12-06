@@ -10,6 +10,8 @@ plugins {
     alias(libs.plugins.compose.multiplatform) apply false
     alias(libs.plugins.ksp) apply false
     alias(libs.plugins.room) apply false
+    // Puts core/buildSrc (androidLibraryTarget, AndroidSdk, ...) on every module's build script classpath.
+    id("whitelabel.build-src") apply false
 }
 
 // Source folders of the multiplatform modules drop the "Main" suffix. Only the folders change:

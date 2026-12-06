@@ -1,3 +1,5 @@
+import com.bernardo.whitelabel.buildsrc.androidLibraryTarget
+
 plugins {
     alias(libs.plugins.kotlin.multiplatform)
     alias(libs.plugins.android.kotlin.multiplatform.library)
@@ -11,19 +13,11 @@ plugins {
 }
 
 kotlin {
-    android {
-        namespace = "com.bernardo.whitelabel.sample.dnd"
-        compileSdk {
-            version = release(37) { minorApiLevel = 1 }
-        }
-        minSdk = 30
-
+    androidLibraryTarget(namespace = "com.bernardo.whitelabel.sample.dnd") {
         // Needed by Compose resources (strings, drawables and fonts, and the mock files in mock builds).
         androidResources {
             enable = true
         }
-
-        withHostTest { }
     }
 
     jvm()

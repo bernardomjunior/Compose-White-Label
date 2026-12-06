@@ -72,6 +72,9 @@ kermit = { group = "co.touchlab", name = "kermit", version.ref = "kermit" }
 
 # Gradle plugins used as libraries (by the network library's Gradle plugin, core/network/gradle-plugin)
 compose-gradle-plugin = { group = "org.jetbrains.compose", name = "compose-gradle-plugin", version.ref = "compose-multiplatform" }
+# Used by the shared build logic (core/buildSrc)
+kotlin-gradle-plugin = { group = "org.jetbrains.kotlin", name = "kotlin-gradle-plugin", version.ref = "kotlin" }
+android-gradle-plugin = { group = "com.android.tools.build", name = "gradle", version.ref = "agp" }
 
 # Testing
 kotlin-test = { group = "org.jetbrains.kotlin", name = "kotlin-test", version.ref = "kotlin" }

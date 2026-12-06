@@ -1,3 +1,5 @@
+import com.bernardo.whitelabel.buildsrc.androidLibraryTarget
+
 plugins {
     alias(libs.plugins.kotlin.multiplatform)
     alias(libs.plugins.android.kotlin.multiplatform.library)
@@ -7,15 +9,7 @@ plugins {
 // Mock engine for :core:network. It is a dependency of :core:network only when USE_MOCK_NETWORK=true,
 // so default and release builds contain none of this code. It must never depend on :core:network.
 kotlin {
-    android {
-        namespace = "com.bernardo.whitelabel.core.networkmock"
-        compileSdk {
-            version = release(37) { minorApiLevel = 1 }
-        }
-        minSdk = 30
-
-        withHostTest { }
-    }
+    androidLibraryTarget(namespace = "com.bernardo.whitelabel.core.networkmock")
 
     jvm()
 

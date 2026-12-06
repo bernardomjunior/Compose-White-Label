@@ -3,6 +3,11 @@ pluginManagement {
     includeBuild("core/network/gradle-plugin") {
         name = "network-gradle-plugin"
     }
+    // Shared build logic (extensions and SDK constants for the build scripts). Gradle reserves the
+    // name "buildSrc", so the included build gets another one.
+    includeBuild("core/buildSrc") {
+        name = "core-build-src"
+    }
     repositories {
         google {
             content {

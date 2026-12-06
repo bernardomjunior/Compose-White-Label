@@ -1,3 +1,5 @@
+import com.bernardo.whitelabel.buildsrc.AndroidSdk
+
 plugins {
     alias(libs.plugins.android.application)
     alias(libs.plugins.kotlin.compose)
@@ -9,16 +11,15 @@ plugins {
 android {
     namespace = "com.bernardo.whitelabel"
     compileSdk {
-        // Compose 1.13 requires API 37.1 or later.
-        version = release(37) {
-            minorApiLevel = 1
+        version = release(AndroidSdk.COMPILE_SDK) {
+            minorApiLevel = AndroidSdk.COMPILE_SDK_MINOR
         }
     }
 
     defaultConfig {
         applicationId = "com.bernardo.whitelabel"
-        minSdk = 30
-        targetSdk = 37
+        minSdk = AndroidSdk.MIN_SDK
+        targetSdk = AndroidSdk.TARGET_SDK
         versionCode = 1
         versionName = "1.0"
     }
