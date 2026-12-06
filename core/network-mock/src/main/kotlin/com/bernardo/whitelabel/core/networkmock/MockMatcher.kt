@@ -33,7 +33,7 @@ internal object MockMatcher {
     }
 
     internal fun matches(request: MockRequestSnapshot, mock: MockDefinition): Boolean =
-        mock.method.equals(request.method, ignoreCase = true) &&
+        mock.method.equals(other = request.method, ignoreCase = true) &&
             urlMatches(request = request, expected = mock) &&
             queryMatches(actual = request.queryParams, expected = mock.queryParams)
 

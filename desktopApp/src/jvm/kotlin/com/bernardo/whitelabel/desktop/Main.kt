@@ -13,10 +13,10 @@ import com.bernardo.whitelabel.sample.dnd.di.initKoin
 import java.awt.Dimension
 
 /** The size the window opens with: wide enough for the list and the detail side by side. */
-private val InitialSize = DpSize(1200.dp, 800.dp)
+private val InitialSize = DpSize(width = 1200.dp, height = 800.dp)
 
 /** The smallest the window can be made: a small phone, below which the layout would break. */
-private val MinimumSize = DpSize(400.dp, 600.dp)
+private val MinimumSize = DpSize(width = 400.dp, height = 600.dp)
 
 /**
  * Desktop (Windows and Linux) entry point. Kept thin: all UI and setup live in `:sample:dnd`.

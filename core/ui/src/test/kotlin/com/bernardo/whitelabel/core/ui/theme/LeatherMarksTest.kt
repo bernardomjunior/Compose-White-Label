@@ -8,7 +8,10 @@ class LeatherMarksTest {
 
     @Test
     fun theSameSizeAlwaysGivesTheSameHide() {
-        assertEquals(leatherMarks(width = 360f, height = 100f), leatherMarks(width = 360f, height = 100f))
+        assertEquals(
+            expected = leatherMarks(width = 360f, height = 100f),
+            actual = leatherMarks(width = 360f, height = 100f),
+        )
     }
 
     @Test

@@ -137,7 +137,7 @@ private fun LazyListScope.section(
             modifier = Modifier.padding(horizontal = 16.dp, vertical = 8.dp).heading(),
         )
     }
-    items(favorites, key = { it.key() }) { favorite ->
+    items(items = favorites, key = { it.key() }) { favorite ->
         ListItem(
             colors = pageListItemColors(),
             selected = favorite.key() == selectedKey,
@@ -147,7 +147,7 @@ private fun LazyListScope.section(
             supportingContent = favorite.level?.let { level -> { Text(spellLevelLabel(level)) } },
             trailingContent = { FavoriteToggle(isFavorite = true, onToggle = { onRemove(favorite) }) },
         ) {
-            Text(favorite.name, style = MaterialTheme.typography.titleMedium)
+            Text(text = favorite.name, style = MaterialTheme.typography.titleMedium)
         }
     }
 }
@@ -157,13 +157,15 @@ private val previewFavorites = FavoritesUiState.Content(
         Favorite(kind = FavoriteKind.Monster, index = "goblin", name = "Goblin"),
         Favorite(kind = FavoriteKind.Monster, index = "lion", name = "Lion"),
     ),
-    spells = listOf(Favorite(FavoriteKind.Spell, "fireball", "Fireball", level = 3)),
+    spells = listOf(Favorite(kind = FavoriteKind.Spell, index = "fireball", name = "Fireball", level = 3)),
 )
 
 @PreviewLightDark
 @Composable
 private fun FavoritesScreenLoadingPreview() {
-    PreviewTheme { Surface { FavoritesScreen(FavoritesUiState.Loading, onAction = {}, onFavoriteClick = {}) } }
+    PreviewTheme {
+        Surface { FavoritesScreen(state = FavoritesUiState.Loading, onAction = {}, onFavoriteClick = {}) }
+    }
 }
 
 @PreviewLightDark
@@ -184,5 +186,7 @@ private fun FavoritesScreenContentPreview() {
 @PreviewLightDark
 @Composable
 private fun FavoritesScreenEmptyPreview() {
-    PreviewTheme { Surface { FavoritesScreen(FavoritesUiState.Empty, onAction = {}, onFavoriteClick = {}) } }
+    PreviewTheme {
+        Surface { FavoritesScreen(state = FavoritesUiState.Empty, onAction = {}, onFavoriteClick = {}) }
+    }
 }

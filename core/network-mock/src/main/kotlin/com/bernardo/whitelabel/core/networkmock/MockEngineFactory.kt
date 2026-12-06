@@ -70,14 +70,14 @@ internal class MockEngineFactory(private val repository: MockRepository, private
         if (response != null && response.delayMillis > 0) delay(response.delayMillis)
 
         when (mock.definition.failure) {
-            MockFailure.TIMEOUT -> throw HttpRequestTimeoutException(request.url.toString(), null)
+            MockFailure.TIMEOUT -> throw HttpRequestTimeoutException(url = request.url.toString(), timeoutMillis = null)
 
             MockFailure.NO_CONNECTION -> throw MockNoConnectionException("Simulated no connection for $snapshot")
 
             MockFailure.MALFORMED_RESPONSE -> return respond(
                 content = MALFORMED_BODY,
                 status = HttpStatusCode.fromValue(response?.statusCode ?: HttpStatusCode.OK.value),
-                headers = headersOf(HttpHeaders.ContentType, JSON_CONTENT_TYPE),
+                headers = headersOf(name = HttpHeaders.ContentType, value = JSON_CONTENT_TYPE),
             )
 
             null -> Unit
@@ -87,14 +87,14 @@ internal class MockEngineFactory(private val repository: MockRepository, private
         val definedResponse = checkNotNull(response) { "Mock ${mock.path} has no response" }
         val (content, defaultContentType) = bodyOf(definedResponse)
         val headers = definedResponse.headers.mapValues { listOf(it.value) }.toMutableMap()
-        if (defaultContentType != null && headers.keys.none { it.equals(HttpHeaders.ContentType, ignoreCase = true) }) {
+        if (defaultContentType != null && headers.keys.none { it.equals(other = HttpHeaders.ContentType, ignoreCase = true) }) {
             headers[HttpHeaders.ContentType] = listOf(defaultContentType)
         }
 
         return respond(
             content = content,
             status = HttpStatusCode.fromValue(definedResponse.statusCode),
-            headers = io.ktor.http.headers { headers.forEach { (name, values) -> appendAll(name, values) } },
+            headers = io.ktor.http.headers { headers.forEach { (name, values) -> appendAll(name = name, values = values) } },
         )
     }
 
@@ -104,13 +104,13 @@ internal class MockEngineFactory(private val repository: MockRepository, private
             "Add a .json file for this request under mocks/."
         logger.warn(tag = TAG, message = message)
         val body = buildJsonObject {
-            put("error", MOCK_NOT_AVAILABLE_ERROR)
-            put("message", message)
+            put(key = "error", value = MOCK_NOT_AVAILABLE_ERROR)
+            put(key = "message", value = message)
         }
         return respond(
-            content = Json.encodeToString(JsonElement.serializer(), body),
+            content = Json.encodeToString(serializer = JsonElement.serializer(), value = body),
             status = HttpStatusCode.NotImplemented,
-            headers = headersOf(HttpHeaders.ContentType, JSON_CONTENT_TYPE),
+            headers = headersOf(name = HttpHeaders.ContentType, value = JSON_CONTENT_TYPE),
         )
     }
 
@@ -118,7 +118,8 @@ internal class MockEngineFactory(private val repository: MockRepository, private
     private fun bodyOf(response: MockResponse): Pair<String, String?> = when (val body = response.body) {
         null -> "" to null
         is JsonPrimitive if body.isString -> body.content to TEXT_CONTENT_TYPE
-        is JsonObject, is JsonArray -> Json.encodeToString(JsonElement.serializer(), body) to JSON_CONTENT_TYPE
+        is JsonObject, is JsonArray ->
+            Json.encodeToString(serializer = JsonElement.serializer(), value = body) to JSON_CONTENT_TYPE
         else -> body.toString() to JSON_CONTENT_TYPE
     }
 

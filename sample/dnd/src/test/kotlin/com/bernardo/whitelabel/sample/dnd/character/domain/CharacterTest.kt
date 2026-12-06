@@ -12,33 +12,33 @@ class CharacterTest {
 
     @Test
     fun scoresIncludeRacialBonuses() {
-        assertEquals(16, elara.score(Ability.Dexterity))
-        assertEquals(3, elara.modifier(Ability.Dexterity))
-        assertEquals(-1, elara.modifier(Ability.Strength))
+        assertEquals(expected = 16, actual = elara.score(Ability.Dexterity))
+        assertEquals(expected = 3, actual = elara.modifier(Ability.Dexterity))
+        assertEquals(expected = -1, actual = elara.modifier(Ability.Strength))
     }
 
     @Test
     fun levelOneNumbers() {
-        assertEquals(7, elara.maxHitPoints) // d6 + CON +1
-        assertEquals(13, elara.armorClass) // 10 + DEX +3
-        assertEquals(3, elara.initiative)
-        assertEquals(2, elara.proficiencyBonus)
-        assertEquals(11, elara.passivePerception) // 10 + WIS +1, not proficient
+        assertEquals(expected = 7, actual = elara.maxHitPoints) // d6 + CON +1
+        assertEquals(expected = 13, actual = elara.armorClass) // 10 + DEX +3
+        assertEquals(expected = 3, actual = elara.initiative)
+        assertEquals(expected = 2, actual = elara.proficiencyBonus)
+        assertEquals(expected = 11, actual = elara.passivePerception) // 10 + WIS +1, not proficient
     }
 
     @Test
     fun proficiencyAddsToSavesAndSkills() {
-        assertEquals(4, elara.savingThrow(Ability.Intelligence))
-        assertEquals(-1, elara.savingThrow(Ability.Strength))
-        assertEquals(4, elara.skillBonus(Skill.Arcana))
-        assertEquals(3, elara.skillBonus(Skill.Insight)) // from the background
-        assertEquals(3, elara.skillBonus(Skill.Stealth)) // DEX, not proficient
+        assertEquals(expected = 4, actual = elara.savingThrow(Ability.Intelligence))
+        assertEquals(expected = -1, actual = elara.savingThrow(Ability.Strength))
+        assertEquals(expected = 4, actual = elara.skillBonus(Skill.Arcana))
+        assertEquals(expected = 3, actual = elara.skillBonus(Skill.Insight)) // from the background
+        assertEquals(expected = 3, actual = elara.skillBonus(Skill.Stealth)) // DEX, not proficient
     }
 
     @Test
     fun hitPointsAreAtLeastOne() {
         val frail = elara.copy(baseScores = elara.baseScores + (Ability.Constitution to 1))
-        assertEquals(1, frail.maxHitPoints)
+        assertEquals(expected = 1, actual = frail.maxHitPoints)
     }
 
     @Test
@@ -53,11 +53,17 @@ class CharacterTest {
             chosenSkills = setOf(Skill.Arcana, Skill.History),
         )
 
-        assertEquals("Elara", built.name)
-        assertEquals(setOf(Skill.Arcana, Skill.History, Skill.Insight, Skill.Religion), built.skills)
-        assertEquals(listOf("Spellbook", "Clothes, common", "Pouch"), built.equipment.map { it.name })
-        assertEquals(30, built.speed)
-        assertEquals(6, built.hitDie)
+        assertEquals(expected = "Elara", actual = built.name)
+        assertEquals(
+            expected = setOf(Skill.Arcana, Skill.History, Skill.Insight, Skill.Religion),
+            actual = built.skills,
+        )
+        assertEquals(
+            expected = listOf("Spellbook", "Clothes, common", "Pouch"),
+            actual = built.equipment.map { it.name },
+        )
+        assertEquals(expected = 30, actual = built.speed)
+        assertEquals(expected = 6, actual = built.hitDie)
     }
 
     @Test
@@ -66,20 +72,47 @@ class CharacterTest {
         val acolyte = PreviewCharacters.acolyte
 
         assertEquals(
-            listOf(Skill.Arcana, Skill.History, Skill.Investigation, Skill.Medicine),
-            SkillRules.choosable(wizard, acolyte),
+            expected = listOf(Skill.Arcana, Skill.History, Skill.Investigation, Skill.Medicine),
+            actual = SkillRules.choosable(characterClass = wizard, background = acolyte),
         )
-        assertEquals(2, SkillRules.required(wizard, acolyte))
-        assertEquals(true, SkillRules.isValid(setOf(Skill.Arcana, Skill.Medicine), wizard, acolyte))
-        assertEquals(false, SkillRules.isValid(setOf(Skill.Arcana, Skill.Insight), wizard, acolyte))
-        assertEquals(false, SkillRules.isValid(setOf(Skill.Arcana), wizard, acolyte))
+        assertEquals(expected = 2, actual = SkillRules.required(characterClass = wizard, background = acolyte))
+        assertEquals(
+            expected = true,
+            actual = SkillRules.isValid(
+                chosen = setOf(Skill.Arcana, Skill.Medicine),
+                characterClass = wizard,
+                background = acolyte,
+            ),
+        )
+        assertEquals(
+            expected = false,
+            actual = SkillRules.isValid(
+                chosen = setOf(Skill.Arcana, Skill.Insight),
+                characterClass = wizard,
+                background = acolyte,
+            ),
+        )
+        assertEquals(
+            expected = false,
+            actual = SkillRules.isValid(chosen = setOf(Skill.Arcana), characterClass = wizard, background = acolyte),
+        )
     }
 
     @Test
     fun fewerOpenSkillsThanTheCountLowersWhatIsRequired() {
         val narrow = PreviewCharacters.wizard.copy(skillOptions = listOf(Skill.Insight, Skill.Religion, Skill.Arcana))
 
-        assertEquals(1, SkillRules.required(narrow, PreviewCharacters.acolyte))
-        assertEquals(true, SkillRules.isValid(setOf(Skill.Arcana), narrow, PreviewCharacters.acolyte))
+        assertEquals(
+            expected = 1,
+            actual = SkillRules.required(characterClass = narrow, background = PreviewCharacters.acolyte),
+        )
+        assertEquals(
+            expected = true,
+            actual = SkillRules.isValid(
+                chosen = setOf(Skill.Arcana),
+                characterClass = narrow,
+                background = PreviewCharacters.acolyte,
+            ),
+        )
     }
 }

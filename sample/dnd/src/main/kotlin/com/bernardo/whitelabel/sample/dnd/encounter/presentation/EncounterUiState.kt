@@ -24,10 +24,10 @@ data class EncounterUiState(
      * monsters already chosen. Null when nothing is recommended for.
      */
     val recommendedRatings: List<Double>?
-        get() = recommendFor?.let { fittingChallengeRatings(party, entries, it) }
+        get() = recommendFor?.let { fittingChallengeRatings(party = party, entries = entries, target = it) }
 
     /** Worked out from the party and the monsters, never stored. */
-    val assessment: EncounterAssessment get() = assessEncounter(party, entries)
+    val assessment: EncounterAssessment get() = assessEncounter(party = party, entries = entries)
 }
 
 sealed interface EncounterAction {

@@ -27,8 +27,8 @@ private const val SEED = 1486
 internal fun leatherMarks(width: Float, height: Float): LeatherMarks {
     if (width <= 0f || height <= 0f) return LeatherMarks(patches = emptyList(), pebbles = emptyList())
     val random = Random(SEED)
-    val long = maxOf(width, height)
-    val short = minOf(width, height)
+    val long = maxOf(a = width, b = height)
+    val short = minOf(a = width, b = height)
     val patches = List(PATCHES) { index ->
         LeatherPatch(
             x = random.nextFloat() * width,
@@ -39,7 +39,7 @@ internal fun leatherMarks(width: Float, height: Float): LeatherMarks {
         )
     }
     // A jittered grid covers the hide evenly; very large pieces get a coarser grain instead of more work.
-    val spacing = maxOf(PEBBLE_SPACING, sqrt(width * height / MAX_PEBBLES))
+    val spacing = maxOf(a = PEBBLE_SPACING, b = sqrt(width * height / MAX_PEBBLES))
     val columns = ceil(width / spacing).toInt()
     val rows = ceil(height / spacing).toInt()
     val pebbles = List(columns * rows) { index ->

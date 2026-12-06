@@ -50,7 +50,7 @@ class KtorNetworkClientTest {
         override fun error(tag: String, message: String, throwable: Throwable?) = Unit
     }
 
-    private val jsonHeaders = headersOf(HttpHeaders.ContentType, "application/json")
+    private val jsonHeaders = headersOf(name = HttpHeaders.ContentType, value = "application/json")
 
     /** Every call names its server; the trailing slash checks that joining it with a path is safe. */
     private val base = "https://api.example.com/v1/"
@@ -69,25 +69,27 @@ class KtorNetworkClientTest {
 
     @Test
     fun successDecodesTheBodyAndKeepsStatusAndHeaders() = runTest {
-        val client = clientFor { respond("""{"id":1,"name":"Jane","extra":true}""", HttpStatusCode.OK, jsonHeaders) }
+        val client = clientFor {
+            respond(content = """{"id":1,"name":"Jane","extra":true}""", status = HttpStatusCode.OK, headers = jsonHeaders)
+        }
 
         val result = client.get<User>(baseUrl = base, path = "users/1")
 
         val success = assertIs<NetworkResult.Success<User>>(result)
-        assertEquals(User(id = 1, name = "Jane"), success.data)
-        assertEquals(200, success.statusCode)
-        assertEquals(listOf("application/json"), success.headers[HttpHeaders.ContentType])
+        assertEquals(expected = User(id = 1, name = "Jane"), actual = success.data)
+        assertEquals(expected = 200, actual = success.statusCode)
+        assertEquals(expected = listOf("application/json"), actual = success.headers[HttpHeaders.ContentType])
     }
 
     @Test
     fun unitAndStringResponseTypesSkipJsonDecoding() = runTest {
-        val client = clientFor { respond("plain text", HttpStatusCode.OK) }
+        val client = clientFor { respond(content = "plain text", status = HttpStatusCode.OK) }
 
         val unit = client.delete<Unit>(baseUrl = base, path = "users/1")
         val text = client.get<String>(baseUrl = base, path = "users/1")
 
-        assertEquals(Unit, assertIs<NetworkResult.Success<Unit>>(unit).data)
-        assertEquals("plain text", assertIs<NetworkResult.Success<String>>(text).data)
+        assertEquals(expected = Unit, actual = assertIs<NetworkResult.Success<Unit>>(unit).data)
+        assertEquals(expected = "plain text", actual = assertIs<NetworkResult.Success<String>>(text).data)
     }
 
     @Test
@@ -95,13 +97,16 @@ class KtorNetworkClientTest {
         val urls = mutableListOf<String>()
         val client = clientFor { request ->
             urls += request.url.toString()
-            respond("{}", HttpStatusCode.OK)
+            respond(content = "{}", status = HttpStatusCode.OK)
         }
 
         client.get<String>(baseUrl = base, path = "/users")
         client.get<String>(baseUrl = "https://other.example.org", path = "/ping")
 
-        assertEquals(listOf("https://api.example.com/v1/users", "https://other.example.org/ping"), urls)
+        assertEquals(
+            expected = listOf("https://api.example.com/v1/users", "https://other.example.org/ping"),
+            actual = urls,
+        )
     }
 
     @Test
@@ -110,7 +115,7 @@ class KtorNetworkClientTest {
         val config = TestConfig(defaultHeaders = mapOf("X-Brand" to "default", "Accept-Language" to "en"))
         val client = clientFor(config) { request ->
             captured = request
-            respond("{}", HttpStatusCode.OK)
+            respond(content = "{}", status = HttpStatusCode.OK)
         }
 
         client.get<String>(
@@ -120,10 +125,10 @@ class KtorNetworkClientTest {
             queryParams = mapOf("page" to "2", "q" to "a b"),
         )
 
-        assertEquals("2", captured.url.parameters["page"])
-        assertEquals("a b", captured.url.parameters["q"])
-        assertEquals(listOf("request"), captured.headers.getAll("X-Brand"))
-        assertEquals("en", captured.headers["Accept-Language"])
+        assertEquals(expected = "2", actual = captured.url.parameters["page"])
+        assertEquals(expected = "a b", actual = captured.url.parameters["q"])
+        assertEquals(expected = listOf("request"), actual = captured.headers.getAll("X-Brand"))
+        assertEquals(expected = "en", actual = captured.headers["Accept-Language"])
     }
 
     @Test
@@ -131,7 +136,7 @@ class KtorNetworkClientTest {
         val bodies = mutableListOf<TextContent>()
         val client = clientFor { request ->
             bodies += request.body as TextContent
-            respond("{}", HttpStatusCode.OK)
+            respond(content = "{}", status = HttpStatusCode.OK)
         }
 
         client.post<String>(baseUrl = base, path = "users", body = jsonBody(User(id = 1, name = "Jane")))
@@ -141,10 +146,10 @@ class KtorNetworkClientTest {
             body = NetworkBody.Text(content = "hello", contentType = "text/markdown"),
         )
 
-        assertEquals("""{"id":1,"name":"Jane"}""", bodies[0].text)
-        assertEquals("application/json", bodies[0].contentType.toString())
-        assertEquals("hello", bodies[1].text)
-        assertEquals("text/markdown", bodies[1].contentType.toString())
+        assertEquals(expected = """{"id":1,"name":"Jane"}""", actual = bodies[0].text)
+        assertEquals(expected = "application/json", actual = bodies[0].contentType.toString())
+        assertEquals(expected = "hello", actual = bodies[1].text)
+        assertEquals(expected = "text/markdown", actual = bodies[1].contentType.toString())
     }
 
     @Test
@@ -154,28 +159,30 @@ class KtorNetworkClientTest {
         val second = RequestInterceptor { it.copy(headers = it.headers + ("X-Step" to "${it.headers["X-Step"]}2")) }
         val client = clientFor(interceptors = listOf(first, second)) { request ->
             captured = request
-            respond("{}", HttpStatusCode.OK)
+            respond(content = "{}", status = HttpStatusCode.OK)
         }
 
         client.get<String>(baseUrl = base, path = "users")
 
-        assertEquals("12", captured.headers["X-Step"])
+        assertEquals(expected = "12", actual = captured.headers["X-Step"])
     }
 
     @Test
     fun nonSuccessStatusBecomesAnHttpFailureWithTheBody() = runTest {
-        val client = clientFor { respondError(HttpStatusCode.NotFound, """{"error":"missing"}""", jsonHeaders) }
+        val client = clientFor {
+            respondError(status = HttpStatusCode.NotFound, content = """{"error":"missing"}""", headers = jsonHeaders)
+        }
 
         val result = client.get<User>(baseUrl = base, path = "users/9")
 
         val failure = assertIs<NetworkResult.Failure.Http>(result)
-        assertEquals(404, failure.statusCode)
-        assertEquals("""{"error":"missing"}""", failure.body)
+        assertEquals(expected = 404, actual = failure.statusCode)
+        assertEquals(expected = """{"error":"missing"}""", actual = failure.body)
     }
 
     @Test
     fun invalidJsonBecomesASerializationFailure() = runTest {
-        val client = clientFor { respond("not json", HttpStatusCode.OK, jsonHeaders) }
+        val client = clientFor { respond(content = "not json", status = HttpStatusCode.OK, headers = jsonHeaders) }
 
         val result = client.get<User>(baseUrl = base, path = "users/1")
 
@@ -184,7 +191,7 @@ class KtorNetworkClientTest {
 
     @Test
     fun timeoutExceptionsBecomeTimeoutFailures() = runTest {
-        val requestTimeout = clientFor { throw HttpRequestTimeoutException("https://api.example.com", 1_000) }
+        val requestTimeout = clientFor { throw HttpRequestTimeoutException(url = "https://api.example.com", timeoutMillis = 1_000) }
         val connectTimeout = clientFor { throw ConnectTimeoutException("connect timed out") }
 
         assertIs<NetworkResult.Failure.Timeout>(requestTimeout.get<String>(baseUrl = base, path = "a"))
@@ -214,7 +221,7 @@ class KtorNetworkClientTest {
         val methods = mutableListOf<String>()
         val client = clientFor { request ->
             methods += request.method.value
-            respond("", HttpStatusCode.OK)
+            respond(content = "", status = HttpStatusCode.OK)
         }
 
         client.get<Unit>(baseUrl = base, path = "a")
@@ -225,13 +232,13 @@ class KtorNetworkClientTest {
         client.head(baseUrl = base, path = "a")
         client.options<Unit>(baseUrl = base, path = "a")
 
-        assertEquals(HttpMethod.entries.map { it.name }, methods)
+        assertEquals(expected = HttpMethod.entries.map { it.name }, actual = methods)
     }
 
     @Test
     fun resolveUrlHandlesSlashesAndEmptyPaths() {
-        assertEquals("https://a.test/v1/x", resolveUrl(baseUrl = "https://a.test/v1", path = "x"))
-        assertEquals("https://a.test/v1/x", resolveUrl(baseUrl = "https://a.test/v1/", path = "/x"))
-        assertEquals("https://a.test/v1", resolveUrl(baseUrl = "https://a.test/v1", path = ""))
+        assertEquals(expected = "https://a.test/v1/x", actual = resolveUrl(baseUrl = "https://a.test/v1", path = "x"))
+        assertEquals(expected = "https://a.test/v1/x", actual = resolveUrl(baseUrl = "https://a.test/v1/", path = "/x"))
+        assertEquals(expected = "https://a.test/v1", actual = resolveUrl(baseUrl = "https://a.test/v1", path = ""))
     }
 }

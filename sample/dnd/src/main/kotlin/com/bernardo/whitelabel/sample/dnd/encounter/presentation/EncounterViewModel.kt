@@ -31,7 +31,10 @@ class EncounterViewModel(private val monsters: MonsterRepository) : ViewModel() 
                 _state.update {
                     it.copy(
                         party = it.party.copy(
-                            size = action.size.coerceIn(EncounterRules.MIN_PARTY_SIZE, EncounterRules.MAX_PARTY_SIZE),
+                            size = action.size.coerceIn(
+                                minimumValue = EncounterRules.MIN_PARTY_SIZE,
+                                maximumValue = EncounterRules.MAX_PARTY_SIZE,
+                            ),
                         ),
                     )
                 }
@@ -41,19 +44,22 @@ class EncounterViewModel(private val monsters: MonsterRepository) : ViewModel() 
                 _state.update {
                     it.copy(
                         party = it.party.copy(
-                            level = action.level.coerceIn(EncounterRules.MIN_LEVEL, EncounterRules.MAX_LEVEL),
+                            level = action.level.coerceIn(
+                                minimumValue = EncounterRules.MIN_LEVEL,
+                                maximumValue = EncounterRules.MAX_LEVEL,
+                            ),
                         ),
                     )
                 }
             }
 
             is EncounterAction.AddMonster -> {
-                add(action.index, action.name)
+                add(index = action.index, name = action.name)
             }
 
             is EncounterAction.ChangeCount -> {
                 _state.update {
-                    it.copy(entries = it.entries.changeCount(action.index, action.delta))
+                    it.copy(entries = it.entries.changeCount(index = action.index, delta = action.delta))
                 }
             }
 
@@ -85,7 +91,7 @@ class EncounterViewModel(private val monsters: MonsterRepository) : ViewModel() 
     private fun add(index: String, name: String) {
         val known = _state.value.entries.any { it.index == index }
         if (known) {
-            _state.update { it.copy(entries = it.entries.changeCount(index, +1)) }
+            _state.update { it.copy(entries = it.entries.changeCount(index = index, delta = +1)) }
             return
         }
         _state.update { it.copy(loading = it.loading + name, error = null) }
@@ -97,7 +103,13 @@ class EncounterViewModel(private val monsters: MonsterRepository) : ViewModel() 
                     is DataResult.Success -> {
                         val monster = result.value
                         val entry =
-                            EncounterEntry(monster.index, monster.name, monster.challengeRating, monster.xp, count = 1)
+                            EncounterEntry(
+                                index = monster.index,
+                                name = monster.name,
+                                challengeRating = monster.challengeRating,
+                                xp = monster.xp,
+                                count = 1,
+                            )
                         // The same monster may have been added again while this one loaded.
                         val entries = if (withoutLoading.entries.any { it.index == index }) {
                             withoutLoading.entries.changeCount(index = index, delta = +1)

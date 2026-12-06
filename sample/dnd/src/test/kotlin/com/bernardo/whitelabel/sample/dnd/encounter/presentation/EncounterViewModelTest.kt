@@ -31,15 +31,15 @@ class EncounterViewModelTest {
     @AfterTest
     fun tearDown() = Dispatchers.resetMain()
 
-    private val goblin = EncounterEntry("goblin", "Goblin", 0.25, 50, count = 1)
+    private val goblin = EncounterEntry(index = "goblin", name = "Goblin", challengeRating = 0.25, xp = 50, count = 1)
 
     @Test
     fun startsWithAPartyOfFourFirstLevelCharactersAndNoMonsters() {
         val state = EncounterViewModel(FakeMonsterRepository()).state.value
 
-        assertEquals(Party(size = 4, level = 1), state.party)
-        assertEquals(emptyList(), state.entries)
-        assertEquals(Difficulty.Trivial, state.assessment.difficulty)
+        assertEquals(expected = Party(size = 4, level = 1), actual = state.party)
+        assertEquals(expected = emptyList(), actual = state.entries)
+        assertEquals(expected = Difficulty.Trivial, actual = state.assessment.difficulty)
     }
 
     @Test
@@ -48,50 +48,50 @@ class EncounterViewModelTest {
 
         viewModel.onAction(EncounterAction.SetPartySize(0))
         viewModel.onAction(EncounterAction.SetPartyLevel(99))
-        assertEquals(Party(size = 1, level = 20), viewModel.state.value.party)
+        assertEquals(expected = Party(size = 1, level = 20), actual = viewModel.state.value.party)
 
         viewModel.onAction(EncounterAction.SetPartySize(99))
         viewModel.onAction(EncounterAction.SetPartyLevel(-3))
-        assertEquals(Party(size = 10, level = 1), viewModel.state.value.party)
+        assertEquals(expected = Party(size = 10, level = 1), actual = viewModel.state.value.party)
     }
 
     @Test
     fun addingAMonsterLoadsItsXpAndShowsItWhileLoading() = runTest(dispatcher) {
         val viewModel = EncounterViewModel(FakeMonsterRepository())
 
-        viewModel.onAction(EncounterAction.AddMonster("goblin", "Goblin"))
-        assertEquals(listOf("Goblin"), viewModel.state.value.loading)
+        viewModel.onAction(EncounterAction.AddMonster(index = "goblin", name = "Goblin"))
+        assertEquals(expected = listOf("Goblin"), actual = viewModel.state.value.loading)
         advanceUntilIdle()
 
-        assertEquals(emptyList(), viewModel.state.value.loading)
-        assertEquals(listOf(goblin), viewModel.state.value.entries)
-        assertEquals(50, viewModel.state.value.assessment.totalXp)
+        assertEquals(expected = emptyList(), actual = viewModel.state.value.loading)
+        assertEquals(expected = listOf(goblin), actual = viewModel.state.value.entries)
+        assertEquals(expected = 50, actual = viewModel.state.value.assessment.totalXp)
     }
 
     @Test
     fun addingTheSameMonsterAgainAddsACopyWithoutAnotherRequest() = runTest(dispatcher) {
         val repository = FakeMonsterRepository()
         val viewModel = EncounterViewModel(repository)
-        viewModel.onAction(EncounterAction.AddMonster("goblin", "Goblin"))
+        viewModel.onAction(EncounterAction.AddMonster(index = "goblin", name = "Goblin"))
         advanceUntilIdle()
 
-        viewModel.onAction(EncounterAction.AddMonster("goblin", "Goblin"))
+        viewModel.onAction(EncounterAction.AddMonster(index = "goblin", name = "Goblin"))
         advanceUntilIdle()
 
-        assertEquals(listOf(goblin.copy(count = 2)), viewModel.state.value.entries)
-        assertEquals(listOf("goblin"), repository.detailCalls)
+        assertEquals(expected = listOf(goblin.copy(count = 2)), actual = viewModel.state.value.entries)
+        assertEquals(expected = listOf("goblin"), actual = repository.detailCalls)
     }
 
     @Test
     fun addingTheSameMonsterTwiceWhileItLoadsKeepsBothCopies() = runTest(dispatcher) {
         val viewModel = EncounterViewModel(FakeMonsterRepository())
 
-        viewModel.onAction(EncounterAction.AddMonster("goblin", "Goblin"))
-        viewModel.onAction(EncounterAction.AddMonster("goblin", "Goblin"))
+        viewModel.onAction(EncounterAction.AddMonster(index = "goblin", name = "Goblin"))
+        viewModel.onAction(EncounterAction.AddMonster(index = "goblin", name = "Goblin"))
         advanceUntilIdle()
 
-        assertEquals(listOf(goblin.copy(count = 2)), viewModel.state.value.entries)
-        assertEquals(emptyList(), viewModel.state.value.loading)
+        assertEquals(expected = listOf(goblin.copy(count = 2)), actual = viewModel.state.value.entries)
+        assertEquals(expected = emptyList(), actual = viewModel.state.value.loading)
     }
 
     @Test
@@ -99,12 +99,12 @@ class EncounterViewModelTest {
         val repository = FakeMonsterRepository(detailResults = listOf(DataResult.Failure(DataError.Network)))
         val viewModel = EncounterViewModel(repository)
 
-        viewModel.onAction(EncounterAction.AddMonster("goblin", "Goblin"))
+        viewModel.onAction(EncounterAction.AddMonster(index = "goblin", name = "Goblin"))
         advanceUntilIdle()
 
-        assertEquals(DataError.Network, viewModel.state.value.error)
-        assertEquals(emptyList(), viewModel.state.value.entries)
-        assertEquals(emptyList(), viewModel.state.value.loading)
+        assertEquals(expected = DataError.Network, actual = viewModel.state.value.error)
+        assertEquals(expected = emptyList(), actual = viewModel.state.value.entries)
+        assertEquals(expected = emptyList(), actual = viewModel.state.value.loading)
 
         viewModel.onAction(EncounterAction.DismissError)
         assertNull(viewModel.state.value.error)
@@ -113,44 +113,44 @@ class EncounterViewModelTest {
     @Test
     fun countsChangeAndReachingZeroRemovesTheMonster() = runTest(dispatcher) {
         val viewModel = EncounterViewModel(FakeMonsterRepository())
-        viewModel.onAction(EncounterAction.AddMonster("goblin", "Goblin"))
+        viewModel.onAction(EncounterAction.AddMonster(index = "goblin", name = "Goblin"))
         advanceUntilIdle()
 
-        viewModel.onAction(EncounterAction.ChangeCount("goblin", +3))
-        assertEquals(4, viewModel.state.value.entries.single().count)
+        viewModel.onAction(EncounterAction.ChangeCount(index = "goblin", delta = +3))
+        assertEquals(expected = 4, actual = viewModel.state.value.entries.single().count)
 
-        viewModel.onAction(EncounterAction.ChangeCount("goblin", -3))
-        assertEquals(1, viewModel.state.value.entries.single().count)
+        viewModel.onAction(EncounterAction.ChangeCount(index = "goblin", delta = -3))
+        assertEquals(expected = 1, actual = viewModel.state.value.entries.single().count)
 
-        viewModel.onAction(EncounterAction.ChangeCount("goblin", -1))
-        assertEquals(emptyList(), viewModel.state.value.entries)
+        viewModel.onAction(EncounterAction.ChangeCount(index = "goblin", delta = -1))
+        assertEquals(expected = emptyList(), actual = viewModel.state.value.entries)
     }
 
     @Test
     fun countsStopAtTheLimit() = runTest(dispatcher) {
         val viewModel = EncounterViewModel(FakeMonsterRepository())
-        viewModel.onAction(EncounterAction.AddMonster("goblin", "Goblin"))
+        viewModel.onAction(EncounterAction.AddMonster(index = "goblin", name = "Goblin"))
         advanceUntilIdle()
 
-        viewModel.onAction(EncounterAction.ChangeCount("goblin", +100))
+        viewModel.onAction(EncounterAction.ChangeCount(index = "goblin", delta = +100))
 
-        assertEquals(MAX_COPIES, viewModel.state.value.entries.single().count)
+        assertEquals(expected = MAX_COPIES, actual = viewModel.state.value.entries.single().count)
     }
 
     @Test
     fun removeAndClearEmptyTheEncounter() = runTest(dispatcher) {
         val viewModel = EncounterViewModel(FakeMonsterRepository())
-        viewModel.onAction(EncounterAction.AddMonster("goblin", "Goblin"))
+        viewModel.onAction(EncounterAction.AddMonster(index = "goblin", name = "Goblin"))
         advanceUntilIdle()
-        viewModel.onAction(EncounterAction.ChangeCount("goblin", +2))
+        viewModel.onAction(EncounterAction.ChangeCount(index = "goblin", delta = +2))
 
         viewModel.onAction(EncounterAction.Remove("goblin"))
-        assertEquals(emptyList(), viewModel.state.value.entries)
+        assertEquals(expected = emptyList(), actual = viewModel.state.value.entries)
 
-        viewModel.onAction(EncounterAction.AddMonster("goblin", "Goblin"))
+        viewModel.onAction(EncounterAction.AddMonster(index = "goblin", name = "Goblin"))
         advanceUntilIdle()
         viewModel.onAction(EncounterAction.Clear)
-        assertEquals(emptyList(), viewModel.state.value.entries)
+        assertEquals(expected = emptyList(), actual = viewModel.state.value.entries)
     }
 
     @Test
@@ -159,11 +159,14 @@ class EncounterViewModelTest {
         assertNull(viewModel.state.value.recommendedRatings)
 
         viewModel.onAction(EncounterAction.SetRecommendation(Difficulty.Easy))
-        assertEquals(listOf(0.0, 0.125, 0.25, 0.5), viewModel.state.value.recommendedRatings)
+        assertEquals(
+            expected = listOf(0.0, 0.125, 0.25, 0.5),
+            actual = viewModel.state.value.recommendedRatings,
+        )
 
-        viewModel.onAction(EncounterAction.AddMonster("goblin", "Goblin"))
+        viewModel.onAction(EncounterAction.AddMonster(index = "goblin", name = "Goblin"))
         advanceUntilIdle()
-        assertEquals(listOf(0.0, 0.125, 0.25), viewModel.state.value.recommendedRatings)
+        assertEquals(expected = listOf(0.0, 0.125, 0.25), actual = viewModel.state.value.recommendedRatings)
 
         viewModel.onAction(EncounterAction.SetRecommendation(null))
         assertNull(viewModel.state.value.recommendedRatings)
@@ -172,15 +175,15 @@ class EncounterViewModelTest {
     @Test
     fun theAssessmentFollowsThePartyAndTheMonsters() = runTest(dispatcher) {
         val viewModel = EncounterViewModel(FakeMonsterRepository())
-        viewModel.onAction(EncounterAction.AddMonster("goblin", "Goblin"))
+        viewModel.onAction(EncounterAction.AddMonster(index = "goblin", name = "Goblin"))
         advanceUntilIdle()
-        viewModel.onAction(EncounterAction.ChangeCount("goblin", +3))
+        viewModel.onAction(EncounterAction.ChangeCount(index = "goblin", delta = +3))
 
         // Four goblins (200 XP, x2) against four first level characters.
-        assertEquals(Difficulty.Deadly, viewModel.state.value.assessment.difficulty)
+        assertEquals(expected = Difficulty.Deadly, actual = viewModel.state.value.assessment.difficulty)
 
         viewModel.onAction(EncounterAction.SetPartyLevel(5))
-        assertEquals(Difficulty.Trivial, viewModel.state.value.assessment.difficulty)
-        assertEquals(PreviewMonsters.goblin.xp * 4, viewModel.state.value.assessment.totalXp)
+        assertEquals(expected = Difficulty.Trivial, actual = viewModel.state.value.assessment.difficulty)
+        assertEquals(expected = PreviewMonsters.goblin.xp * 4, actual = viewModel.state.value.assessment.totalXp)
     }
 }

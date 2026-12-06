@@ -28,35 +28,41 @@ class CharactersViewModelTest {
     fun theListFollowsTheRepository() = runTest(dispatcher) {
         val repository = FakeCharacterRepository()
         val viewModel = CharactersViewModel(repository)
-        assertEquals(CharactersUiState.Loading, viewModel.state.value)
+        assertEquals(expected = CharactersUiState.Loading, actual = viewModel.state.value)
 
         advanceUntilIdle()
-        assertEquals(CharactersUiState.Empty, viewModel.state.value)
+        assertEquals(expected = CharactersUiState.Empty, actual = viewModel.state.value)
 
         repository.characters.value = listOf(PreviewCharacters.elara)
         advanceUntilIdle()
-        assertEquals(CharactersUiState.Content(listOf(PreviewCharacters.elara)), viewModel.state.value)
+        assertEquals(
+            expected = CharactersUiState.Content(listOf(PreviewCharacters.elara)),
+            actual = viewModel.state.value,
+        )
     }
 
     @Test
     fun aSheetShowsItsCharacterUntilDeleted() = runTest(dispatcher) {
         val repository = FakeCharacterRepository(listOf(PreviewCharacters.elara, PreviewCharacters.brom))
-        val viewModel = CharacterSheetViewModel(PreviewCharacters.elara.id, repository)
+        val viewModel = CharacterSheetViewModel(id = PreviewCharacters.elara.id, repository = repository)
         advanceUntilIdle()
-        assertEquals(CharacterSheetUiState.Content(PreviewCharacters.elara), viewModel.state.value)
+        assertEquals(
+            expected = CharacterSheetUiState.Content(PreviewCharacters.elara),
+            actual = viewModel.state.value,
+        )
 
         viewModel.onAction(CharacterSheetAction.Delete)
         advanceUntilIdle()
 
-        assertEquals(CharacterSheetUiState.Missing, viewModel.state.value)
-        assertEquals(listOf(PreviewCharacters.brom), repository.characters.value)
+        assertEquals(expected = CharacterSheetUiState.Missing, actual = viewModel.state.value)
+        assertEquals(expected = listOf(PreviewCharacters.brom), actual = repository.characters.value)
     }
 
     @Test
     fun detailKeysRoundTrip() {
-        assertEquals(42L, CharacterKeys.characterId(CharacterKeys.character(42)))
+        assertEquals(expected = 42L, actual = CharacterKeys.characterId(CharacterKeys.character(42)))
         assertNull(CharacterKeys.characterId(CharacterKeys.builder(3)))
-        assertEquals(true, CharacterKeys.isBuilder(CharacterKeys.builder(3)))
+        assertEquals(expected = true, actual = CharacterKeys.isBuilder(CharacterKeys.builder(3)))
         assertNull(CharacterKeys.characterId("character/abc"))
     }
 }

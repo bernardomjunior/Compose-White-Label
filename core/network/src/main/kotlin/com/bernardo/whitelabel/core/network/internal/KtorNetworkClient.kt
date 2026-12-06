@@ -222,7 +222,10 @@ internal class KtorNetworkClient(
     private suspend fun HttpResponse.decode(responseType: KType): Any? = when (responseType.classifier) {
         Unit::class -> Unit
         String::class -> bodyAsText()
-        else -> json.decodeFromString(json.serializersModule.serializer(responseType), bodyAsText())
+        else -> json.decodeFromString(
+            deserializer = json.serializersModule.serializer(responseType),
+            string = bodyAsText(),
+        )
     }
 
     private fun HttpRequestBuilder.applyRequest(request: NetworkRequest) {
@@ -231,26 +234,30 @@ internal class KtorNetworkClient(
         val fullUrl = resolveUrl(baseUrl = request.baseUrl, path = request.path)
         url {
             takeFrom(fullUrl)
-            request.queryParams.forEach { (name, value) -> parameters.append(name, value) }
+            request.queryParams.forEach { (name, value) -> parameters.append(name = name, value = value) }
         }
 
         // Per-request headers win over default headers, ignoring case.
         val defaults = config.defaultHeaders.filterKeys { name ->
-            request.headers.keys.none { it.equals(name, ignoreCase = true) }
+            request.headers.keys.none { it.equals(other = name, ignoreCase = true) }
         }
-        (defaults + request.headers).forEach { (name, value) -> header(name, value) }
+        (defaults + request.headers).forEach { (name, value) -> header(key = name, value = value) }
 
         request.timeoutMillis?.let { millis -> timeout { requestTimeoutMillis = millis } }
 
         when (val body = request.body) {
             null, NetworkBody.Empty -> Unit
-            is NetworkBody.Text -> setBody(TextContent(body.content, ContentType.parse(body.contentType)))
-            is NetworkBody.Json<*> -> setBody(TextContent(body.encode(json), ContentType.Application.Json))
+            is NetworkBody.Text -> setBody(
+                TextContent(text = body.content, contentType = ContentType.parse(body.contentType)),
+            )
+            is NetworkBody.Json<*> -> setBody(
+                TextContent(text = body.encode(json), contentType = ContentType.Application.Json),
+            )
         }
     }
 }
 
-private fun <T> NetworkBody.Json<T>.encode(json: Json): String = json.encodeToString(serializer, value)
+private fun <T> NetworkBody.Json<T>.encode(json: Json): String = json.encodeToString(serializer = serializer, value = value)
 
 /** Joins [baseUrl] and [path] with exactly one slash between them. An empty [path] gives [baseUrl]. */
 internal fun resolveUrl(baseUrl: String, path: String): String = when {

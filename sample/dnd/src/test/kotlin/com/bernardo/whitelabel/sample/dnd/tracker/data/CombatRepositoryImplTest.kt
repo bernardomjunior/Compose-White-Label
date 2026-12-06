@@ -20,14 +20,37 @@ class CombatRepositoryImplTest {
     private val key = stringPreferencesKey("combat")
 
     private fun sample(): Combat = Combat()
-        .add(Combatant(0, "Elara", CombatantKind.Character, 9, 4, 17, 2, 12))
-        .add(Combatant(0, "Goblin", CombatantKind.Monster, 7, 7, null, -1, null, setOf(CombatCondition.Prone)))
+        .add(
+            Combatant(
+                id = 0,
+                name = "Elara",
+                kind = CombatantKind.Character,
+                maxHitPoints = 9,
+                hitPoints = 4,
+                initiative = 17,
+                dexModifier = 2,
+                armorClass = 12,
+            ),
+        )
+        .add(
+            Combatant(
+                id = 0,
+                name = "Goblin",
+                kind = CombatantKind.Monster,
+                maxHitPoints = 7,
+                hitPoints = 7,
+                initiative = null,
+                dexModifier = -1,
+                armorClass = null,
+                conditions = setOf(CombatCondition.Prone),
+            ),
+        )
         .start()
         .nextTurn()
 
     @Test
     fun nothingSavedGivesAnEmptyFight() = runTest {
-        assertEquals(Combat(), CombatRepositoryImpl(InMemoryPreferences()).load())
+        assertEquals(expected = Combat(), actual = CombatRepositoryImpl(InMemoryPreferences()).load())
     }
 
     @Test
@@ -37,7 +60,7 @@ class CombatRepositoryImplTest {
 
         CombatRepositoryImpl(store).save(combat)
 
-        assertEquals(combat, CombatRepositoryImpl(store).load())
+        assertEquals(expected = combat, actual = CombatRepositoryImpl(store).load())
     }
 
     @Test
@@ -45,7 +68,7 @@ class CombatRepositoryImplTest {
         val store = InMemoryPreferences()
         store.edit { it[key] = "{not json" }
 
-        assertEquals(Combat(), CombatRepositoryImpl(store).load())
+        assertEquals(expected = Combat(), actual = CombatRepositoryImpl(store).load())
     }
 
     @Test
@@ -62,14 +85,14 @@ class CombatRepositoryImplTest {
         val combat = CombatRepositoryImpl(store).load()
 
         val odd = combat.combatants.single()
-        assertEquals(CombatantKind.Monster, odd.kind)
-        assertEquals(10, odd.hitPoints)
-        assertEquals(setOf(CombatCondition.Prone), odd.conditions)
+        assertEquals(expected = CombatantKind.Monster, actual = odd.kind)
+        assertEquals(expected = 10, actual = odd.hitPoints)
+        assertEquals(expected = setOf(CombatCondition.Prone), actual = odd.conditions)
         // The active id points at nobody, so the fight is not started; the next id cannot collide with 5.
-        assertEquals(false, combat.started)
-        assertEquals(null, combat.activeId)
-        assertEquals(1, combat.round)
-        assertEquals(6, combat.nextId)
+        assertEquals(expected = false, actual = combat.started)
+        assertEquals(expected = null, actual = combat.activeId)
+        assertEquals(expected = 1, actual = combat.round)
+        assertEquals(expected = 6, actual = combat.nextId)
     }
 }
 

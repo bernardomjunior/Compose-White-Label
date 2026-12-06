@@ -42,7 +42,7 @@ fun ListDetailLayout(
     val replace: (String?) -> Unit = { key ->
         scope.launch {
             navigator.navigateBack()
-            if (key != null) navigator.navigateTo(ListDetailPaneScaffoldRole.Detail, key)
+            if (key != null) navigator.navigateTo(pane = ListDetailPaneScaffoldRole.Detail, contentKey = key)
         }
     }
 
@@ -60,7 +60,7 @@ fun ListDetailLayout(
         modifier = modifier,
         listPane = {
             list(selectedKey) { key ->
-                scope.launch { navigator.navigateTo(ListDetailPaneScaffoldRole.Detail, key) }
+                scope.launch { navigator.navigateTo(pane = ListDetailPaneScaffoldRole.Detail, contentKey = key) }
             }
         },
         detailPane = {

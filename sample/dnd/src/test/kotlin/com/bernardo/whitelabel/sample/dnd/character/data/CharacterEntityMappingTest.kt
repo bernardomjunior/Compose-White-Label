@@ -12,21 +12,21 @@ class CharacterEntityMappingTest {
     @Test
     fun aCharacterSurvivesTheRoundTrip() {
         val character = PreviewCharacters.elara.copy(
-            equipment = listOf(EquipmentItem("Arrow", 20), EquipmentItem("Spellbook")),
+            equipment = listOf(EquipmentItem(name = "Arrow", quantity = 20), EquipmentItem(name = "Spellbook")),
         )
 
-        assertEquals(character, character.toEntity(createdAt = 5).toCharacter())
+        assertEquals(expected = character, actual = character.toEntity(createdAt = 5).toCharacter())
     }
 
     @Test
     fun theTextColumnsAreReadable() {
         val entity = PreviewCharacters.elara.toEntity(createdAt = 5)
 
-        assertEquals("8,14,13,15,12,10", entity.baseScores)
-        assertEquals("0,2,0,0,0,0", entity.racialBonuses)
-        assertEquals("int,wis", entity.savingThrows)
-        assertEquals("skill-arcana,skill-history,skill-insight,skill-religion", entity.skills)
-        assertEquals("1\tSpellbook\n1\tClothes, common\n1\tPouch", entity.equipment)
+        assertEquals(expected = "8,14,13,15,12,10", actual = entity.baseScores)
+        assertEquals(expected = "0,2,0,0,0,0", actual = entity.racialBonuses)
+        assertEquals(expected = "int,wis", actual = entity.savingThrows)
+        assertEquals(expected = "skill-arcana,skill-history,skill-insight,skill-religion", actual = entity.skills)
+        assertEquals(expected = "1\tSpellbook\n1\tClothes, common\n1\tPouch", actual = entity.equipment)
     }
 
     @Test
@@ -41,11 +41,14 @@ class CharacterEntityMappingTest {
 
         val character = damaged.toCharacter()
 
-        assertEquals(ScoreMethod.Manual, character.method)
-        assertEquals(15, character.baseScores[Ability.Strength])
-        assertEquals(10, character.baseScores[Ability.Dexterity])
-        assertEquals(setOf(Ability.Intelligence), character.savingThrows)
-        assertEquals(1, character.skills.size)
-        assertEquals(listOf(EquipmentItem("Rope"), EquipmentItem("Torch", 2)), character.equipment)
+        assertEquals(expected = ScoreMethod.Manual, actual = character.method)
+        assertEquals(expected = 15, actual = character.baseScores[Ability.Strength])
+        assertEquals(expected = 10, actual = character.baseScores[Ability.Dexterity])
+        assertEquals(expected = setOf(Ability.Intelligence), actual = character.savingThrows)
+        assertEquals(expected = 1, actual = character.skills.size)
+        assertEquals(
+            expected = listOf(EquipmentItem(name = "Rope"), EquipmentItem(name = "Torch", quantity = 2)),
+            actual = character.equipment,
+        )
     }
 }

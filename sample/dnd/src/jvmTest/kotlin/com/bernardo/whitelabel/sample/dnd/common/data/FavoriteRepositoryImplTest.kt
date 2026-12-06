@@ -22,17 +22,17 @@ class FavoriteRepositoryImplTest {
         .build()
 
     private var clock = 0L
-    private val repository = FavoriteRepositoryImpl(database.favoriteDao(), now = { ++clock })
+    private val repository = FavoriteRepositoryImpl(dao = database.favoriteDao(), now = { ++clock })
 
-    private val goblin = Favorite(FavoriteKind.Monster, "goblin", "Goblin")
-    private val fireball = Favorite(FavoriteKind.Spell, "fireball", "Fireball", level = 3)
+    private val goblin = Favorite(kind = FavoriteKind.Monster, index = "goblin", name = "Goblin")
+    private val fireball = Favorite(kind = FavoriteKind.Spell, index = "fireball", name = "Fireball", level = 3)
 
     @AfterTest
     fun tearDown() = database.close()
 
     @Test
     fun startsEmpty() = runTest {
-        assertEquals(emptyList(), repository.observeAll().first())
+        assertEquals(expected = emptyList(), actual = repository.observeAll().first())
     }
 
     @Test
@@ -40,7 +40,7 @@ class FavoriteRepositoryImplTest {
         repository.add(goblin)
         repository.add(fireball)
 
-        assertEquals(listOf(fireball, goblin), repository.observeAll().first())
+        assertEquals(expected = listOf(fireball, goblin), actual = repository.observeAll().first())
     }
 
     @Test
@@ -48,19 +48,19 @@ class FavoriteRepositoryImplTest {
         repository.add(goblin)
         repository.add(goblin)
 
-        assertEquals(listOf(goblin), repository.observeAll().first())
+        assertEquals(expected = listOf(goblin), actual = repository.observeAll().first())
     }
 
     @Test
     fun aMonsterAndASpellWithTheSameIndexAreDifferentFavorites() = runTest {
-        val monster = Favorite(FavoriteKind.Monster, "wish", "Wish Monster")
-        val spell = Favorite(FavoriteKind.Spell, "wish", "Wish", level = 9)
+        val monster = Favorite(kind = FavoriteKind.Monster, index = "wish", name = "Wish Monster")
+        val spell = Favorite(kind = FavoriteKind.Spell, index = "wish", name = "Wish", level = 9)
         repository.add(monster)
         repository.add(spell)
 
-        repository.remove(FavoriteKind.Monster, "wish")
+        repository.remove(kind = FavoriteKind.Monster, index = "wish")
 
-        assertEquals(listOf(spell), repository.observeAll().first())
+        assertEquals(expected = listOf(spell), actual = repository.observeAll().first())
     }
 
     @Test
@@ -68,11 +68,11 @@ class FavoriteRepositoryImplTest {
         repository.add(goblin)
         repository.add(fireball)
 
-        assertEquals(setOf("goblin"), repository.observeIndexes(FavoriteKind.Monster).first())
+        assertEquals(expected = setOf("goblin"), actual = repository.observeIndexes(FavoriteKind.Monster).first())
 
-        repository.remove(FavoriteKind.Monster, "goblin")
+        repository.remove(kind = FavoriteKind.Monster, index = "goblin")
 
-        assertEquals(listOf(fireball), repository.observeAll().first())
-        assertEquals(emptySet(), repository.observeIndexes(FavoriteKind.Monster).first())
+        assertEquals(expected = listOf(fireball), actual = repository.observeAll().first())
+        assertEquals(expected = emptySet(), actual = repository.observeIndexes(FavoriteKind.Monster).first())
     }
 }

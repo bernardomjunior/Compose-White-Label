@@ -31,7 +31,7 @@ internal fun createHttpClient(engine: HttpClientEngine, config: NetworkConfig, l
         install(Logging) {
             this.logger = AppLoggerAdapter(logger)
             level = if (config.loggingEnabled) LogLevel.ALL else LogLevel.NONE
-            sanitizeHeader { header -> header.equals(HttpHeaders.Authorization, ignoreCase = true) }
+            sanitizeHeader { header -> header.equals(other = HttpHeaders.Authorization, ignoreCase = true) }
         }
     }
 

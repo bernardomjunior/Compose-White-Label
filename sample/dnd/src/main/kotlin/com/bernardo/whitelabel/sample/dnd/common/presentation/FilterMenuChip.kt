@@ -35,7 +35,9 @@ internal fun <T : Any> FilterMenuChip(
             selected = selected != null,
             onClick = { expanded = true },
             label = { Text(if (selected == null) anyLabel else optionLabel(selected)) },
-            trailingIcon = { Icon(painterResource(Res.drawable.ic_arrow_drop_down), contentDescription = null) },
+            trailingIcon = {
+                Icon(painter = painterResource(Res.drawable.ic_arrow_drop_down), contentDescription = null)
+            },
         )
         AppDropdownMenu(expanded = expanded, onDismissRequest = { expanded = false }) {
             DropdownMenuItem(

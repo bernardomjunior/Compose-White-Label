@@ -22,7 +22,7 @@ class CharacterRepositoryImplTest {
         .build()
 
     private var clock = 0L
-    private val repository = CharacterRepositoryImpl(database.characterDao(), now = { ++clock })
+    private val repository = CharacterRepositoryImpl(dao = database.characterDao(), now = { ++clock })
 
     @AfterTest
     fun tearDown() = database.close()
@@ -32,7 +32,7 @@ class CharacterRepositoryImplTest {
         val id = repository.save(PreviewCharacters.elara.copy(id = 0))
 
         assertTrue(id > 0)
-        assertEquals(PreviewCharacters.elara.copy(id = id), repository.observe(id).first())
+        assertEquals(expected = PreviewCharacters.elara.copy(id = id), actual = repository.observe(id).first())
     }
 
     @Test
@@ -40,7 +40,7 @@ class CharacterRepositoryImplTest {
         val first = repository.save(PreviewCharacters.elara.copy(id = 0))
         val second = repository.save(PreviewCharacters.brom.copy(id = 0))
 
-        assertEquals(listOf(second, first), repository.observeAll().first().map { it.id })
+        assertEquals(expected = listOf(second, first), actual = repository.observeAll().first().map { it.id })
     }
 
     @Test
@@ -51,6 +51,6 @@ class CharacterRepositoryImplTest {
         repository.delete(first)
 
         assertNull(repository.observe(first).first())
-        assertEquals(listOf(second), repository.observeAll().first().map { it.id })
+        assertEquals(expected = listOf(second), actual = repository.observeAll().first().map { it.id })
     }
 }
