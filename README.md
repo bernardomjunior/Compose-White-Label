@@ -15,7 +15,7 @@ A white-label baseline for apps: Compose Multiplatform (Android and Desktop toda
 | `:core:network` | Network library: contract, Ktor implementation, Koin module. See `core/network/README.md`. |
 | `:core:network-mock` | Mock engine, used only by `:core:network` and only in mock builds. |
 | `core/network/gradle-plugin` | Included build with the `whitelabel.network` Gradle plugin: packages the project's mock files and keeps them out of release builds. Part of the network library. |
-| `core/buildSrc` | Included build with shared build logic for the `build.gradle.kts` files: `AndroidSdk` (compile/target/min SDK) and extensions such as `kotlin { androidLibraryTarget(namespace = "...") }`. Declared once in the root build file (`whitelabel.build-src`, `apply false`), so every module can import it. |
+| `core/buildSrc` | Included build with shared build logic for the `build.gradle.kts` files: `BuildVersion` (compile/target/min SDK) and extensions such as `kotlin { androidLibraryTarget(namespace = "...") }`. Declared once in the root build file (`whitelabel.build-src`, `apply false`), so every module can import it. |
 
 ## Source folders
 

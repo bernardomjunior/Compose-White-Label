@@ -1,4 +1,4 @@
-import com.bernardo.whitelabel.buildsrc.AndroidSdk
+import com.bernardo.whitelabel.buildsrc.BuildVersion
 
 plugins {
     alias(libs.plugins.android.application)
@@ -11,17 +11,17 @@ plugins {
 android {
     namespace = "com.bernardo.whitelabel"
     compileSdk {
-        version = release(AndroidSdk.COMPILE_SDK) {
-            minorApiLevel = AndroidSdk.COMPILE_SDK_MINOR
+        version = release(BuildVersion.COMPILE_SDK) {
+            minorApiLevel = BuildVersion.COMPILE_SDK_MINOR
         }
     }
 
     defaultConfig {
         applicationId = "com.bernardo.whitelabel"
-        minSdk = AndroidSdk.MIN_SDK
-        targetSdk = AndroidSdk.TARGET_SDK
-        versionCode = 1
-        versionName = "1.0"
+        minSdk = BuildVersion.MIN_SDK
+        targetSdk = BuildVersion.TARGET_SDK
+        versionCode = BuildVersion.VERSION_CODE
+        versionName = BuildVersion.VERSION_NAME
     }
 
     buildTypes {

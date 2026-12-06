@@ -5,7 +5,7 @@ import org.gradle.api.Project
 
 /**
  * Does nothing by itself. Declaring it in the root build.gradle.kts (`apply false`) puts this build's
- * classes on the build script classpath of every module, so they can use [AndroidSdk] and the extension
+ * classes on the build script classpath of every module, so they can use [BuildVersion] and the extension
  * functions (for example [androidLibraryTarget]) without applying anything.
  */
 class BuildSrcPlugin : Plugin<Project> {

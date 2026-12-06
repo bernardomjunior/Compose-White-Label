@@ -2,7 +2,6 @@ package com.bernardo.whitelabel.buildsrc
 
 import com.android.build.api.dsl.KotlinMultiplatformAndroidLibraryTarget
 import org.gradle.api.plugins.ExtensionAware
-import org.gradle.kotlin.dsl.configure
 import org.jetbrains.kotlin.gradle.dsl.KotlinMultiplatformExtension
 
 /**
@@ -24,9 +23,9 @@ import org.jetbrains.kotlin.gradle.dsl.KotlinMultiplatformExtension
  */
 fun KotlinMultiplatformExtension.androidLibraryTarget(
     namespace: String,
-    minSdk: Int = AndroidSdk.MIN_SDK,
-    compileSdkVersion: Int = AndroidSdk.COMPILE_SDK,
-    compileSdkMinorVersion: Int = AndroidSdk.COMPILE_SDK_MINOR,
+    minSdk: Int = BuildVersion.MIN_SDK,
+    compileSdkVersion: Int = BuildVersion.COMPILE_SDK,
+    compileSdkMinorVersion: Int = BuildVersion.COMPILE_SDK_MINOR,
     hostTests: Boolean = true,
     configure: KotlinMultiplatformAndroidLibraryTarget.() -> Unit = {},
 ) {
