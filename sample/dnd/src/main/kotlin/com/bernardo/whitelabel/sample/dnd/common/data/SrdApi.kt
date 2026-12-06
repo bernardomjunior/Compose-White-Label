@@ -15,7 +15,7 @@ import kotlinx.serialization.serializer
 
 /**
  * Access to the D&D 5e API, shared by every feature, with a response cache. Paths are relative to
- * the brand's API base URL (which already contains the ruleset path, for example `/api/2014`).
+ * [baseUrl], the brand's API base URL (which already contains the ruleset path, for example `/api/2014`).
  *
  * How a GET is answered:
  * 1. A cached response younger than the time to live is used without touching the network.
@@ -25,6 +25,7 @@ import kotlinx.serialization.serializer
  *
  * Every outcome is reported to [offline], so the UI can show one "offline" banner.
  *
+ * @property baseUrl the API's base URL, sent with every call.
  * @property origin scheme and host of the API (`https://host`), for resources the API serves
  * outside its versioned path, such as images.
  */
@@ -32,10 +33,11 @@ internal class SrdApi(
     private val client: NetworkClient,
     private val cache: CachedResponseDao,
     private val offline: OfflineTracker,
-    val origin: String,
+    private val baseUrl: String,
     private val config: DndCacheConfig,
     private val now: () -> Long,
 ) {
+    val origin: String = originOf(baseUrl)
     private val json = Json { ignoreUnknownKeys = true }
 
     suspend fun <T> get(
@@ -50,7 +52,7 @@ internal class SrdApi(
             decode(cached.body, serializer)?.let { return DataResult.Success(it) }
         }
 
-        return when (val result = client.get<String>(path, queryParams = query)) {
+        return when (val result = client.get<String>(baseUrl, path, queryParams = query)) {
             is NetworkResult.Success -> {
                 offline.report(false)
                 val value = decode(result.data, serializer) ?: return DataResult.Failure(DataError.Unexpected)

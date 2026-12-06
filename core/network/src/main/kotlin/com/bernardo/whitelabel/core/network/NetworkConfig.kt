@@ -2,12 +2,10 @@ package com.bernardo.whitelabel.core.network
 
 /**
  * Network settings. Implemented by the brand configuration layer so this module
- * never hardcodes URLs, headers or keys.
+ * never hardcodes headers or keys. The server a call goes to is not here: every call passes its own
+ * `baseUrl` (see [NetworkClient]).
  */
 interface NetworkConfig {
-    /** Base URL that relative [NetworkRequest.path] values are resolved against. */
-    val baseUrl: String
-
     /** Headers added to every request. Per-request headers win on conflict. */
     val defaultHeaders: Map<String, String>
 

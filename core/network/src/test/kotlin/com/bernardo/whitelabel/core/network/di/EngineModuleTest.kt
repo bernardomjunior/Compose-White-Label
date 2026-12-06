@@ -18,7 +18,6 @@ class EngineModuleTest {
     private val supporting = module {
         single<NetworkConfig> {
             object : NetworkConfig {
-                override val baseUrl = "https://api.example.com"
                 override val defaultHeaders = emptyMap<String, String>()
                 override val connectTimeoutMillis = 1_000L
                 override val requestTimeoutMillis = 1_000L

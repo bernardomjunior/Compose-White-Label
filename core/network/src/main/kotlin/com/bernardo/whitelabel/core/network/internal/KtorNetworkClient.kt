@@ -10,7 +10,9 @@ import com.bernardo.whitelabel.core.network.RequestInterceptor
 import io.ktor.client.HttpClient
 import io.ktor.client.plugins.timeout
 import io.ktor.client.request.HttpRequestBuilder
+import io.ktor.client.request.get
 import io.ktor.client.request.header
+import io.ktor.client.request.options
 import io.ktor.client.request.request
 import io.ktor.client.request.setBody
 import io.ktor.client.request.url
@@ -41,15 +43,17 @@ internal class KtorNetworkClient(
 ) : NetworkClient {
 
     override suspend fun <T> get(
+        baseUrl: String,
         path: String,
         responseType: KType,
         queryParams: Map<String, String>,
         headers: Map<String, String>,
         timeoutMillis: Long?,
     ): NetworkResult<T> =
-        execute(NetworkRequest(HttpMethod.GET, path, headers, queryParams, null, timeoutMillis), responseType)
+        execute(NetworkRequest(HttpMethod.GET, baseUrl, path, headers, queryParams, null, timeoutMillis), responseType)
 
     override suspend fun <T> post(
+        baseUrl: String,
         path: String,
         responseType: KType,
         body: NetworkBody?,
@@ -57,9 +61,10 @@ internal class KtorNetworkClient(
         headers: Map<String, String>,
         timeoutMillis: Long?,
     ): NetworkResult<T> =
-        execute(NetworkRequest(HttpMethod.POST, path, headers, queryParams, body, timeoutMillis), responseType)
+        execute(NetworkRequest(HttpMethod.POST, baseUrl, path, headers, queryParams, body, timeoutMillis), responseType)
 
     override suspend fun <T> put(
+        baseUrl: String,
         path: String,
         responseType: KType,
         body: NetworkBody?,
@@ -67,9 +72,10 @@ internal class KtorNetworkClient(
         headers: Map<String, String>,
         timeoutMillis: Long?,
     ): NetworkResult<T> =
-        execute(NetworkRequest(HttpMethod.PUT, path, headers, queryParams, body, timeoutMillis), responseType)
+        execute(NetworkRequest(HttpMethod.PUT, baseUrl, path, headers, queryParams, body, timeoutMillis), responseType)
 
     override suspend fun <T> patch(
+        baseUrl: String,
         path: String,
         responseType: KType,
         body: NetworkBody?,
@@ -77,9 +83,10 @@ internal class KtorNetworkClient(
         headers: Map<String, String>,
         timeoutMillis: Long?,
     ): NetworkResult<T> =
-        execute(NetworkRequest(HttpMethod.PATCH, path, headers, queryParams, body, timeoutMillis), responseType)
+        execute(NetworkRequest(HttpMethod.PATCH, baseUrl, path, headers, queryParams, body, timeoutMillis), responseType)
 
     override suspend fun <T> delete(
+        baseUrl: String,
         path: String,
         responseType: KType,
         body: NetworkBody?,
@@ -87,24 +94,26 @@ internal class KtorNetworkClient(
         headers: Map<String, String>,
         timeoutMillis: Long?,
     ): NetworkResult<T> =
-        execute(NetworkRequest(HttpMethod.DELETE, path, headers, queryParams, body, timeoutMillis), responseType)
+        execute(NetworkRequest(HttpMethod.DELETE, baseUrl, path, headers, queryParams, body, timeoutMillis), responseType)
 
     override suspend fun head(
+        baseUrl: String,
         path: String,
         queryParams: Map<String, String>,
         headers: Map<String, String>,
         timeoutMillis: Long?,
     ): NetworkResult<Unit> =
-        execute(NetworkRequest(HttpMethod.HEAD, path, headers, queryParams, null, timeoutMillis), typeOf<Unit>())
+        execute(NetworkRequest(HttpMethod.HEAD, baseUrl, path, headers, queryParams, null, timeoutMillis), typeOf<Unit>())
 
     override suspend fun <T> options(
+        baseUrl: String,
         path: String,
         responseType: KType,
         queryParams: Map<String, String>,
         headers: Map<String, String>,
         timeoutMillis: Long?,
     ): NetworkResult<T> =
-        execute(NetworkRequest(HttpMethod.OPTIONS, path, headers, queryParams, null, timeoutMillis), responseType)
+        execute(NetworkRequest(HttpMethod.OPTIONS, baseUrl, path, headers, queryParams, null, timeoutMillis), responseType)
 
     /** Sends [request] after the interceptors ran. Every verb function goes through here. */
     private suspend fun <T> execute(request: NetworkRequest, responseType: KType): NetworkResult<T> =
@@ -150,7 +159,7 @@ internal class KtorNetworkClient(
     private fun HttpRequestBuilder.applyRequest(request: NetworkRequest) {
         method = KtorHttpMethod.parse(request.method.name)
 
-        val fullUrl = resolveUrl(config.baseUrl, request.path)
+        val fullUrl = resolveUrl(request.baseUrl, request.path)
         url {
             takeFrom(fullUrl)
             request.queryParams.forEach { (name, value) -> parameters.append(name, value) }
@@ -174,9 +183,8 @@ internal class KtorNetworkClient(
 
 private fun <T> NetworkBody.Json<T>.encode(json: Json): String = json.encodeToString(serializer, value)
 
-/** Joins [baseUrl] and [path] unless [path] is already an absolute URL. */
+/** Joins [baseUrl] and [path] with exactly one slash between them. An empty [path] gives [baseUrl]. */
 internal fun resolveUrl(baseUrl: String, path: String): String = when {
-    path.startsWith("http://", ignoreCase = true) || path.startsWith("https://", ignoreCase = true) -> path
     path.isEmpty() -> baseUrl
     else -> baseUrl.trimEnd('/') + "/" + path.trimStart('/')
 }

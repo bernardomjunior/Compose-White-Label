@@ -7,8 +7,9 @@ Kotlin Multiplatform network module (targets: `android`, `jvm`). It wraps Ktor C
 Package `com.bernardo.whitelabel.core.network`, pure Kotlin, no Ktor or Android types.
 
 ```kotlin
-val result = networkClient.get<User>("/users/1")
-val created = networkClient.post<User>("/users", body = jsonBody(newUser))
+// Every call names its server (baseUrl) and a path; the config holds no URL.
+val result = networkClient.get<User>(baseUrl, "/users/1")
+val created = networkClient.post<User>(baseUrl, "/users", body = jsonBody(newUser))
 
 when (result) {
     is NetworkResult.Success -> result.data
@@ -22,10 +23,10 @@ when (result) {
 | Type | Purpose |
 |---|---|
 | `NetworkClient` | One function per HTTP verb (`get`, `post`, `put`, `patch`, `delete`, `head`, `options`), each with an inline `<T>` helper (`head` has no response type and returns `NetworkResult<Unit>`). `post`, `put`, `patch` and `delete` take a `body`. An implementation provides all seven (`KtorNetworkClient` funnels them into a private `execute`) |
-| `NetworkRequest` | `method`, `path` (relative to the base URL, or absolute), `headers`, `queryParams`, `body`, `timeoutMillis` |
+| `NetworkRequest` | `method`, `baseUrl` (the server of this call), `path` (always a path, joined to `baseUrl`), `headers`, `queryParams`, `body`, `timeoutMillis` |
 | `NetworkBody` | `Json` (value + serializer), `Text`, `Empty`. Use `jsonBody(value)` to build a JSON body |
 | `NetworkResult` | `Success` or one of `Failure.Http`, `Generic`, `Timeout`, `Serialization`. Failures are returned, never thrown (except `CancellationException`) |
-| `NetworkConfig` | `baseUrl`, `defaultHeaders`, timeouts, `loggingEnabled`. Implemented by the app or brand layer |
+| `NetworkConfig` | `defaultHeaders`, timeouts, `loggingEnabled`. Implemented by the app or brand layer. It has no base URL: every call passes its own |
 | `RequestInterceptor` | Changes a request before it is sent. Every interceptor bound in Koin runs, in registration order |
 
 `Unit` and `String` response types skip decoding. Other types are decoded with kotlinx.serialization (unknown keys are ignored in responses).

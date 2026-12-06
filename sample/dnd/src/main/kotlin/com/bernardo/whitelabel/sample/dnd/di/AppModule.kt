@@ -11,7 +11,7 @@ import org.koin.dsl.module
 /** Koin bindings of the app's startup: the brand, the network configuration built from it, and the mock files. */
 internal val appModule = module {
     single<BrandConfig> { SampleBrand }
-    single<NetworkConfig> { BrandNetworkConfig(get()) }
+    single<NetworkConfig> { BrandNetworkConfig() }
     // This project's mocks/ folder, packaged by the whitelabel.network plugin. Only read in mock builds.
     single<MockFileSource> { packagedMockFileSource(Res::readBytes) }
 }

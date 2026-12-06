@@ -1,6 +1,6 @@
 package com.bernardo.whitelabel.sample.dnd
 
-import com.bernardo.whitelabel.core.network.NetworkConfig
+import com.bernardo.whitelabel.core.brand.BrandConfig
 import com.bernardo.whitelabel.sample.dnd.bestiary.bestiaryModule
 import com.bernardo.whitelabel.sample.dnd.character.characterModule
 import com.bernardo.whitelabel.sample.dnd.common.data.FavoriteRepositoryImpl
@@ -11,7 +11,6 @@ import com.bernardo.whitelabel.sample.dnd.common.data.cache.OfflineTracker
 import com.bernardo.whitelabel.sample.dnd.common.data.db.DndDatabase
 import com.bernardo.whitelabel.sample.dnd.common.data.db.FavoriteDao
 import com.bernardo.whitelabel.sample.dnd.common.data.db.platformStorageModule
-import com.bernardo.whitelabel.sample.dnd.common.data.originOf
 import com.bernardo.whitelabel.sample.dnd.common.domain.FavoriteRepository
 import com.bernardo.whitelabel.sample.dnd.common.domain.OfflineStatus
 import com.bernardo.whitelabel.sample.dnd.common.domain.SettingsRepository
@@ -28,8 +27,8 @@ import kotlin.time.Clock
 
 /**
  * Koin bindings of the D&D sample app. Loaded by `initKoin`; it
- * includes each feature's own module and the platform storage. Needs a `NetworkClient` and a
- * `NetworkConfig` (from `:core:network`), and on Android an application context (`androidContext`).
+ * includes each feature's own module and the platform storage. Needs a `NetworkClient` (from
+ * `:core:network`), a `BrandConfig`, and on Android an application context (`androidContext`).
  *
  * @param cache how API responses are cached (turn it off in mock builds).
  */
@@ -43,7 +42,7 @@ fun dndModule(cache: DndCacheConfig = DndCacheConfig()): Module = module {
             client = get(),
             cache = get(),
             offline = get(),
-            origin = originOf(get<NetworkConfig>().baseUrl),
+            baseUrl = get<BrandConfig>().apiBaseUrl,
             config = cache,
             now = { Clock.System.now().toEpochMilliseconds() },
         )

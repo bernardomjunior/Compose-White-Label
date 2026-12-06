@@ -1,5 +1,6 @@
 package com.bernardo.whitelabel.sample.dnd.di
 
+import com.bernardo.whitelabel.core.brand.BrandConfig
 import com.bernardo.whitelabel.core.network.NetworkClient
 import com.bernardo.whitelabel.core.network.NetworkMode
 import com.bernardo.whitelabel.core.network.NetworkResult
@@ -25,7 +26,16 @@ class MockNetworkEndToEndTest {
     @AfterTest
     fun tearDown() = stopKoin()
 
-    private fun client(): NetworkClient = initKoin().koin.get()
+    /** The started app's client, with the brand's API base URL every call has to name. */
+    private class Api(private val client: NetworkClient, private val baseUrl: String) {
+        suspend fun get(path: String, query: Map<String, String> = emptyMap()): NetworkResult<String> =
+            client.get<String>(baseUrl, path, query)
+    }
+
+    private fun api(): Api {
+        val koin = initKoin().koin
+        return Api(koin.get(), koin.get<BrandConfig>().apiBaseUrl)
+    }
 
     @Test
     fun networkModeFollowsTheBuildEnvironment() {
@@ -38,7 +48,7 @@ class MockNetworkEndToEndTest {
     fun requestsWithoutAMockGetTheDefaultError() = runTest {
         if (!mockBuild) return@runTest
 
-        val failure = assertIs<NetworkResult.Failure.Http>(client().get<String>("/magic-items"))
+        val failure = assertIs<NetworkResult.Failure.Http>(api().get("/magic-items"))
 
         assertEquals(501, failure.statusCode)
         assertTrue("Mock not available" in failure.body.orEmpty())
@@ -47,11 +57,11 @@ class MockNetworkEndToEndTest {
     @Test
     fun dndMonsterListAndFilteredList() = runTest {
         if (!mockBuild) return@runTest
-        val client = client()
+        val api = api()
 
-        val all = assertIs<NetworkResult.Success<String>>(client.get<String>("/monsters")).data
+        val all = assertIs<NetworkResult.Success<String>>(api.get("/monsters")).data
         val cr1 = assertIs<NetworkResult.Success<String>>(
-            client.get<String>("/monsters", mapOf("challenge_rating" to "1")),
+            api.get("/monsters", mapOf("challenge_rating" to "1")),
         ).data
 
         assertTrue("goblin" in all && "unknown-horror" in all)
@@ -61,26 +71,26 @@ class MockNetworkEndToEndTest {
     @Test
     fun dndSpellListsAndDetails() = runTest {
         if (!mockBuild) return@runTest
-        val client = client()
+        val api = api()
 
-        val all = assertIs<NetworkResult.Success<String>>(client.get<String>("/spells")).data
+        val all = assertIs<NetworkResult.Success<String>>(api.get("/spells")).data
         val level3 = assertIs<NetworkResult.Success<String>>(
-            client.get<String>("/spells", mapOf("level" to "3")),
+            api.get("/spells", mapOf("level" to "3")),
         ).data
 
         assertTrue("fire-bolt" in all && "forgotten-spell" in all)
         assertTrue("fireball" in level3 && "fire-bolt" !in level3)
-        assertTrue("bat guano" in assertIs<NetworkResult.Success<String>>(client.get<String>("/spells/fireball")).data)
-        assertTrue("cantrip" !in assertIs<NetworkResult.Success<String>>(client.get<String>("/spells/fire-bolt")).data)
-        assertEquals(404, assertIs<NetworkResult.Failure.Http>(client.get<String>("/spells/forgotten-spell")).statusCode)
+        assertTrue("bat guano" in assertIs<NetworkResult.Success<String>>(api.get("/spells/fireball")).data)
+        assertTrue("cantrip" !in assertIs<NetworkResult.Success<String>>(api.get("/spells/fire-bolt")).data)
+        assertEquals(404, assertIs<NetworkResult.Failure.Http>(api.get("/spells/forgotten-spell")).statusCode)
     }
 
     @Test
     fun dndReferenceListsAndDetailsForEveryKind() = runTest {
         if (!mockBuild) return@runTest
-        val client = client()
+        val api = api()
 
-        suspend fun body(path: String) = assertIs<NetworkResult.Success<String>>(client.get<String>(path)).data
+        suspend fun body(path: String) = assertIs<NetworkResult.Success<String>>(api.get(path)).data
 
         assertTrue("wizard" in body("/classes") && "Spellbook" in body("/classes/wizard"))
         assertTrue("halfling" in body("/races") && "Fey Ancestry" in body("/races/elf"))
@@ -89,32 +99,32 @@ class MockNetworkEndToEndTest {
         assertTrue("traps" in body("/rules") && "between-adventures" in body("/rules/adventuring"))
         assertTrue("**minutes**" in body("/rules/time"))
         listOf("/classes/bard", "/races/dwarf", "/equipment/dagger", "/conditions/prone", "/rules/traps").forEach { path ->
-            assertEquals(404, assertIs<NetworkResult.Failure.Http>(client.get<String>(path)).statusCode, path)
+            assertEquals(404, assertIs<NetworkResult.Failure.Http>(api.get(path)).statusCode, path)
         }
     }
 
     @Test
     fun dndCharacterBuilderOptions() = runTest {
         if (!mockBuild) return@runTest
-        val client = client()
+        val api = api()
 
-        suspend fun body(path: String) = assertIs<NetworkResult.Success<String>>(client.get<String>(path)).data
+        suspend fun body(path: String) = assertIs<NetworkResult.Success<String>>(api.get(path)).data
 
         assertTrue("acolyte" in body("/backgrounds"))
         assertTrue("skill-religion" in body("/backgrounds/acolyte"))
         assertTrue("skill-investigation" in body("/classes/wizard"))
         assertTrue("ability_bonuses" in body("/races/elf"))
-        assertEquals(404, assertIs<NetworkResult.Failure.Http>(client.get<String>("/backgrounds/sage")).statusCode)
+        assertEquals(404, assertIs<NetworkResult.Failure.Http>(api.get("/backgrounds/sage")).statusCode)
     }
 
     @Test
     fun dndMonsterDetailsNotFoundAndTimeout() = runTest {
         if (!mockBuild) return@runTest
-        val client = client()
+        val api = api()
 
-        assertTrue("Pack Tactics" in assertIs<NetworkResult.Success<String>>(client.get<String>("/monsters/lion")).data)
-        assertTrue("goblinoid" in assertIs<NetworkResult.Success<String>>(client.get<String>("/monsters/goblin")).data)
-        assertEquals(404, assertIs<NetworkResult.Failure.Http>(client.get<String>("/monsters/unknown-horror")).statusCode)
-        assertIs<NetworkResult.Failure.Timeout>(client.get<String>("/monsters/tarrasque"))
+        assertTrue("Pack Tactics" in assertIs<NetworkResult.Success<String>>(api.get("/monsters/lion")).data)
+        assertTrue("goblinoid" in assertIs<NetworkResult.Success<String>>(api.get("/monsters/goblin")).data)
+        assertEquals(404, assertIs<NetworkResult.Failure.Http>(api.get("/monsters/unknown-horror")).statusCode)
+        assertIs<NetworkResult.Failure.Timeout>(api.get("/monsters/tarrasque"))
     }
 }

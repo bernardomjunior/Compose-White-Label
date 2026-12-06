@@ -41,7 +41,7 @@ internal fun testSrdApi(
     offline: OfflineTracker = OfflineTracker(),
     config: DndCacheConfig = DndCacheConfig(),
     now: () -> Long = { 0L },
-) = SrdApi(client = client, cache = cache, offline = offline, origin = TEST_ORIGIN, config = config, now = now)
+) = SrdApi(client = client, cache = cache, offline = offline, baseUrl = TEST_ORIGIN, config = config, now = now)
 
 internal sealed interface FakeResponse {
     data class Ok(val body: String) : FakeResponse
@@ -59,15 +59,17 @@ internal class FakeNetworkClient(private val respond: (NetworkRequest) -> FakeRe
     private val json = Json { ignoreUnknownKeys = true }
 
     override suspend fun <T> get(
+        baseUrl: String,
         path: String,
         responseType: KType,
         queryParams: Map<String, String>,
         headers: Map<String, String>,
         timeoutMillis: Long?,
     ): NetworkResult<T> =
-        answer(NetworkRequest(HttpMethod.GET, path, headers, queryParams, null, timeoutMillis), responseType)
+        answer(NetworkRequest(HttpMethod.GET, baseUrl, path, headers, queryParams, null, timeoutMillis), responseType)
 
     override suspend fun <T> post(
+        baseUrl: String,
         path: String,
         responseType: KType,
         body: NetworkBody?,
@@ -75,9 +77,10 @@ internal class FakeNetworkClient(private val respond: (NetworkRequest) -> FakeRe
         headers: Map<String, String>,
         timeoutMillis: Long?,
     ): NetworkResult<T> =
-        answer(NetworkRequest(HttpMethod.POST, path, headers, queryParams, body, timeoutMillis), responseType)
+        answer(NetworkRequest(HttpMethod.POST, baseUrl, path, headers, queryParams, body, timeoutMillis), responseType)
 
     override suspend fun <T> put(
+        baseUrl: String,
         path: String,
         responseType: KType,
         body: NetworkBody?,
@@ -85,9 +88,10 @@ internal class FakeNetworkClient(private val respond: (NetworkRequest) -> FakeRe
         headers: Map<String, String>,
         timeoutMillis: Long?,
     ): NetworkResult<T> =
-        answer(NetworkRequest(HttpMethod.PUT, path, headers, queryParams, body, timeoutMillis), responseType)
+        answer(NetworkRequest(HttpMethod.PUT, baseUrl, path, headers, queryParams, body, timeoutMillis), responseType)
 
     override suspend fun <T> patch(
+        baseUrl: String,
         path: String,
         responseType: KType,
         body: NetworkBody?,
@@ -95,9 +99,10 @@ internal class FakeNetworkClient(private val respond: (NetworkRequest) -> FakeRe
         headers: Map<String, String>,
         timeoutMillis: Long?,
     ): NetworkResult<T> =
-        answer(NetworkRequest(HttpMethod.PATCH, path, headers, queryParams, body, timeoutMillis), responseType)
+        answer(NetworkRequest(HttpMethod.PATCH, baseUrl, path, headers, queryParams, body, timeoutMillis), responseType)
 
     override suspend fun <T> delete(
+        baseUrl: String,
         path: String,
         responseType: KType,
         body: NetworkBody?,
@@ -105,24 +110,26 @@ internal class FakeNetworkClient(private val respond: (NetworkRequest) -> FakeRe
         headers: Map<String, String>,
         timeoutMillis: Long?,
     ): NetworkResult<T> =
-        answer(NetworkRequest(HttpMethod.DELETE, path, headers, queryParams, body, timeoutMillis), responseType)
+        answer(NetworkRequest(HttpMethod.DELETE, baseUrl, path, headers, queryParams, body, timeoutMillis), responseType)
 
     override suspend fun head(
+        baseUrl: String,
         path: String,
         queryParams: Map<String, String>,
         headers: Map<String, String>,
         timeoutMillis: Long?,
     ): NetworkResult<Unit> =
-        answer(NetworkRequest(HttpMethod.HEAD, path, headers, queryParams, null, timeoutMillis), typeOf<Unit>())
+        answer(NetworkRequest(HttpMethod.HEAD, baseUrl, path, headers, queryParams, null, timeoutMillis), typeOf<Unit>())
 
     override suspend fun <T> options(
+        baseUrl: String,
         path: String,
         responseType: KType,
         queryParams: Map<String, String>,
         headers: Map<String, String>,
         timeoutMillis: Long?,
     ): NetworkResult<T> =
-        answer(NetworkRequest(HttpMethod.OPTIONS, path, headers, queryParams, null, timeoutMillis), responseType)
+        answer(NetworkRequest(HttpMethod.OPTIONS, baseUrl, path, headers, queryParams, null, timeoutMillis), responseType)
 
     @Suppress("UNCHECKED_CAST")
     private fun <T> answer(request: NetworkRequest, responseType: KType): NetworkResult<T> {
