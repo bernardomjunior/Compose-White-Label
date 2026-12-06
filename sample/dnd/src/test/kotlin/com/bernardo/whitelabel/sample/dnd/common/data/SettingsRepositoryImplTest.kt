@@ -18,7 +18,7 @@ class SettingsRepositoryImplTest {
     fun defaultsToSystemWhenNothingIsStored() = runTest {
         val repository = SettingsRepositoryImpl(InMemoryPreferences())
 
-        assertEquals(ThemeMode.System, repository.themeMode.first())
+        assertEquals(expected = ThemeMode.System, actual = repository.themeMode.first())
     }
 
     @Test
@@ -27,7 +27,7 @@ class SettingsRepositoryImplTest {
 
         ThemeMode.entries.forEach { mode ->
             repository.setThemeMode(mode)
-            assertEquals(mode, repository.themeMode.first())
+            assertEquals(expected = mode, actual = repository.themeMode.first())
         }
     }
 
@@ -36,7 +36,7 @@ class SettingsRepositoryImplTest {
         val store = InMemoryPreferences()
         store.edit { it[stringPreferencesKey("theme_mode")] = "Sepia" }
 
-        assertEquals(ThemeMode.System, SettingsRepositoryImpl(store).themeMode.first())
+        assertEquals(expected = ThemeMode.System, actual = SettingsRepositoryImpl(store).themeMode.first())
     }
 }
 

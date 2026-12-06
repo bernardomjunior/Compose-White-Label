@@ -80,7 +80,7 @@ fun SettingsScreen(
                         color = MaterialTheme.colorScheme.primary,
                         modifier = Modifier.heading(),
                     )
-                    Text(stringResource(Res.string.settings_theme), style = MaterialTheme.typography.titleMedium)
+                    Text(text = stringResource(Res.string.settings_theme), style = MaterialTheme.typography.titleMedium)
                     ThemeModeChoice(
                         selected = state.themeMode,
                         onSelected = { mode ->

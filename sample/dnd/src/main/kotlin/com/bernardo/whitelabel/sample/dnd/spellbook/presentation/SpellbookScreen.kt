@@ -134,7 +134,7 @@ private fun SpellList(
         contentPadding = PaddingValues(horizontal = 12.dp, vertical = 8.dp),
         verticalArrangement = Arrangement.spacedBy(4.dp),
     ) {
-        items(spells, key = { it.index }) { spell ->
+        items(items = spells, key = { it.index }) { spell ->
             ListItem(
                 colors = pageListItemColors(),
                 selected = spell.index == selectedIndex,
@@ -148,7 +148,7 @@ private fun SpellList(
                     )
                 },
             ) {
-                Text(spell.name, style = MaterialTheme.typography.titleMedium)
+                Text(text = spell.name, style = MaterialTheme.typography.titleMedium)
             }
         }
     }

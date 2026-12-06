@@ -30,7 +30,7 @@ class SettingsViewModelTest {
         val viewModel = SettingsViewModel(FakeSettingsRepository(ThemeMode.Dark))
         advanceUntilIdle()
 
-        assertEquals(ThemeMode.Dark, viewModel.state.value.themeMode)
+        assertEquals(expected = ThemeMode.Dark, actual = viewModel.state.value.themeMode)
     }
 
     @Test
@@ -42,7 +42,7 @@ class SettingsViewModelTest {
         viewModel.onAction(SettingsAction.ThemeModeSelected(ThemeMode.Light))
         advanceUntilIdle()
 
-        assertEquals(ThemeMode.Light, settings.current)
-        assertEquals(ThemeMode.Light, viewModel.state.value.themeMode)
+        assertEquals(expected = ThemeMode.Light, actual = settings.current)
+        assertEquals(expected = ThemeMode.Light, actual = viewModel.state.value.themeMode)
     }
 }

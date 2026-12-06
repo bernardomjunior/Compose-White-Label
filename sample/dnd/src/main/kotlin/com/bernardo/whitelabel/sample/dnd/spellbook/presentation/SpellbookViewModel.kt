@@ -85,7 +85,12 @@ class SpellbookViewModel(private val repository: SpellRepository, private val fa
     private suspend fun loadOnChanges() {
         // Clearing the search applies at once; typing waits for a pause.
         val debouncedQuery = query.debounce { if (it.isBlank()) 0L else SPELL_SEARCH_DEBOUNCE_MILLIS }
-        combine(debouncedQuery, level, school, retries) { text, lvl, sch, _ -> Triple(text, lvl, sch) }
+        combine(
+            flow = debouncedQuery,
+            flow2 = level,
+            flow3 = school,
+            flow4 = retries,
+        ) { text, lvl, sch, _ -> Triple(first = text, second = lvl, third = sch) }
             .collectLatest { (text, lvl, sch) ->
                 _state.update { it.copy(list = SpellListState.Loading) }
                 val list = when (val result = repository.spells(query = text, level = lvl, school = sch)) {

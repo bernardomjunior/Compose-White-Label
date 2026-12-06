@@ -19,8 +19,8 @@ internal fun StatCard(label: String, value: String, modifier: Modifier = Modifie
         contentColor = MaterialTheme.colorScheme.onSecondaryContainer,
     ) {
         Column(modifier = Modifier.padding(horizontal = 16.dp, vertical = 12.dp)) {
-            Text(label, style = MaterialTheme.typography.labelMedium)
-            Text(value, style = MaterialTheme.typography.titleMediumEmphasized)
+            Text(text = label, style = MaterialTheme.typography.labelMedium)
+            Text(text = value, style = MaterialTheme.typography.titleMediumEmphasized)
         }
     }
 }

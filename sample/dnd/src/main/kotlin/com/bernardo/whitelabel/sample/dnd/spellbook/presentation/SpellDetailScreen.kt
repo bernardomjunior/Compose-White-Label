@@ -155,7 +155,7 @@ private fun SpellBody(spell: Spell, modifier: Modifier = Modifier) {
         if (spell.classes.isNotEmpty()) {
             item {
                 Section(title = stringResource(Res.string.spell_classes), modifier = section) {
-                    Text(spell.classes.joinToString(), style = MaterialTheme.typography.bodyMedium)
+                    Text(text = spell.classes.joinToString(), style = MaterialTheme.typography.bodyMedium)
                 }
             }
         }
@@ -166,7 +166,7 @@ private fun SpellBody(spell: Spell, modifier: Modifier = Modifier) {
 private fun Section(title: String, modifier: Modifier = Modifier, content: @Composable () -> Unit) {
     Column(modifier = modifier, verticalArrangement = Arrangement.spacedBy(4.dp)) {
         Text(
-            title,
+            text = title,
             style = MaterialTheme.typography.titleLargeEmphasized,
             color = MaterialTheme.colorScheme.primary,
             modifier = Modifier.heading(),
@@ -178,7 +178,7 @@ private fun Section(title: String, modifier: Modifier = Modifier, content: @Comp
 @Composable
 private fun Paragraphs(paragraphs: List<String>, modifier: Modifier = Modifier) {
     Column(modifier = modifier, verticalArrangement = Arrangement.spacedBy(8.dp)) {
-        paragraphs.forEach { Text(it, style = MaterialTheme.typography.bodyLarge) }
+        paragraphs.forEach { Text(text = it, style = MaterialTheme.typography.bodyLarge) }
     }
 }
 

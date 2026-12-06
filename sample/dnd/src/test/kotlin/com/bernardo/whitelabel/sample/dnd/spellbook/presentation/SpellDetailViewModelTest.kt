@@ -32,13 +32,17 @@ class SpellDetailViewModelTest {
     @Test
     fun loadsTheSpellForItsIndex() = runTest(dispatcher) {
         val repository = FakeSpellRepository()
-        val viewModel = SpellDetailViewModel("fireball", repository, FakeFavoriteRepository())
+        val viewModel = SpellDetailViewModel(
+            index = "fireball",
+            repository = repository,
+            favorites = FakeFavoriteRepository(),
+        )
 
         viewModel.state.test {
-            assertEquals(SpellDetailUiState.Loading, awaitItem())
-            assertEquals(SpellDetailUiState.Content(PreviewSpells.fireball), awaitItem())
+            assertEquals(expected = SpellDetailUiState.Loading, actual = awaitItem())
+            assertEquals(expected = SpellDetailUiState.Content(PreviewSpells.fireball), actual = awaitItem())
         }
-        assertEquals(listOf("fireball"), repository.detailCalls)
+        assertEquals(expected = listOf("fireball"), actual = repository.detailCalls)
     }
 
     @Test
@@ -46,37 +50,57 @@ class SpellDetailViewModelTest {
         val repository = FakeSpellRepository(
             detailResults = listOf(DataResult.Failure(DataError.NotFound), DataResult.Success(PreviewSpells.fireball)),
         )
-        val viewModel = SpellDetailViewModel("fireball", repository, FakeFavoriteRepository())
+        val viewModel = SpellDetailViewModel(
+            index = "fireball",
+            repository = repository,
+            favorites = FakeFavoriteRepository(),
+        )
 
         viewModel.state.test {
-            assertEquals(SpellDetailUiState.Loading, awaitItem())
-            assertEquals(SpellDetailUiState.Error(DataError.NotFound), awaitItem())
+            assertEquals(expected = SpellDetailUiState.Loading, actual = awaitItem())
+            assertEquals(expected = SpellDetailUiState.Error(DataError.NotFound), actual = awaitItem())
 
             viewModel.onAction(SpellDetailAction.Retry)
 
-            assertEquals(SpellDetailUiState.Loading, awaitItem())
-            assertEquals(SpellDetailUiState.Content(PreviewSpells.fireball), awaitItem())
+            assertEquals(expected = SpellDetailUiState.Loading, actual = awaitItem())
+            assertEquals(expected = SpellDetailUiState.Content(PreviewSpells.fireball), actual = awaitItem())
         }
     }
 
     @Test
     fun aSavedSpellIsShownAsFavorite() = runTest(dispatcher) {
-        val favorites = FakeFavoriteRepository(listOf(Favorite(FavoriteKind.Spell, "fireball", "Fireball", 3)))
-        val viewModel = SpellDetailViewModel("fireball", FakeSpellRepository(), favorites)
+        val favorites = FakeFavoriteRepository(
+            listOf(Favorite(kind = FavoriteKind.Spell, index = "fireball", name = "Fireball", level = 3)),
+        )
+        val viewModel = SpellDetailViewModel(
+            index = "fireball",
+            repository = FakeSpellRepository(),
+            favorites = favorites,
+        )
         advanceUntilIdle()
 
-        assertEquals(SpellDetailUiState.Content(PreviewSpells.fireball, isFavorite = true), viewModel.state.value)
+        assertEquals(
+            expected = SpellDetailUiState.Content(PreviewSpells.fireball, isFavorite = true),
+            actual = viewModel.state.value,
+        )
     }
 
     @Test
     fun togglingSavesTheSpellWithItsLevel() = runTest(dispatcher) {
         val favorites = FakeFavoriteRepository()
-        val viewModel = SpellDetailViewModel("fireball", FakeSpellRepository(), favorites)
+        val viewModel = SpellDetailViewModel(
+            index = "fireball",
+            repository = FakeSpellRepository(),
+            favorites = favorites,
+        )
         advanceUntilIdle()
 
         viewModel.onAction(SpellDetailAction.ToggleFavorite)
         advanceUntilIdle()
 
-        assertEquals(listOf(Favorite(FavoriteKind.Spell, "fireball", "Fireball", 3)), favorites.current)
+        assertEquals(
+            expected = listOf(Favorite(kind = FavoriteKind.Spell, index = "fireball", name = "Fireball", level = 3)),
+            actual = favorites.current,
+        )
     }
 }

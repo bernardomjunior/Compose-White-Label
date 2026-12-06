@@ -114,7 +114,7 @@ fun TrackerScreen(
             if (combat.combatants.isNotEmpty()) {
                 IconButton(onClick = { onAction(TrackerAction.Clear) }) {
                     Icon(
-                        painterResource(Res.drawable.ic_delete),
+                        painter = painterResource(Res.drawable.ic_delete),
                         contentDescription = stringResource(Res.string.tracker_clear),
                     )
                 }
@@ -131,25 +131,28 @@ fun TrackerScreen(
             contentPadding = PaddingValues(horizontal = 16.dp, vertical = 8.dp),
             verticalArrangement = Arrangement.spacedBy(8.dp),
         ) {
-            item { TurnControls(combat, onAction) }
+            item { TurnControls(combat = combat, onAction = onAction) }
             item {
                 Row(horizontalArrangement = Arrangement.spacedBy(8.dp), modifier = Modifier.fillMaxWidth()) {
                     OutlinedButton(onClick = onAddMonster, modifier = Modifier.weight(1f)) {
                         Icon(
-                            painterResource(Res.drawable.ic_add),
-                            contentDescription = null,
-                            modifier = Modifier.size(18.dp),
-                        )
-                        Text(stringResource(Res.string.tracker_add_monster), modifier = Modifier.padding(start = 8.dp))
-                    }
-                    OutlinedButton(onClick = { pickingCharacter = true }, modifier = Modifier.weight(1f)) {
-                        Icon(
-                            painterResource(Res.drawable.ic_add),
+                            painter = painterResource(Res.drawable.ic_add),
                             contentDescription = null,
                             modifier = Modifier.size(18.dp),
                         )
                         Text(
-                            stringResource(Res.string.tracker_add_character),
+                            text = stringResource(Res.string.tracker_add_monster),
+                            modifier = Modifier.padding(start = 8.dp),
+                        )
+                    }
+                    OutlinedButton(onClick = { pickingCharacter = true }, modifier = Modifier.weight(1f)) {
+                        Icon(
+                            painter = painterResource(Res.drawable.ic_add),
+                            contentDescription = null,
+                            modifier = Modifier.size(18.dp),
+                        )
+                        Text(
+                            text = stringResource(Res.string.tracker_add_character),
                             modifier = Modifier.padding(start = 8.dp),
                         )
                     }
@@ -159,7 +162,7 @@ fun TrackerScreen(
                 item {
                     Row(verticalAlignment = Alignment.CenterVertically) {
                         Text(
-                            error.message(),
+                            text = error.message(),
                             color = MaterialTheme.colorScheme.error,
                             style = MaterialTheme.typography.bodyMedium,
                             modifier = Modifier.weight(1f),
@@ -173,13 +176,13 @@ fun TrackerScreen(
             if (combat.combatants.isEmpty() && state.loading.isEmpty()) {
                 item {
                     Text(
-                        stringResource(Res.string.tracker_empty),
+                        text = stringResource(Res.string.tracker_empty),
                         style = MaterialTheme.typography.bodyMedium,
                         color = MaterialTheme.colorScheme.onSurfaceVariant,
                     )
                 }
             }
-            items(combat.order, key = { it.id }) { combatant ->
+            items(items = combat.order, key = { it.id }) { combatant ->
                 CombatantCard(
                     combatant = combatant,
                     isActive = combatant.id == combat.activeId,
@@ -259,19 +262,19 @@ private fun CombatantCard(combatant: Combatant, isActive: Boolean, onClick: () -
         ) {
             val initiative = combatant.initiative?.toString() ?: stringResource(Res.string.tracker_initiative_unset)
             Monogram(
-                initiative,
+                text = initiative,
                 description = stringResource(Res.string.tracker_initiative_value, initiative),
             )
             Column(modifier = Modifier.weight(1f)) {
                 if (isActive) {
                     Text(
-                        stringResource(Res.string.tracker_active),
+                        text = stringResource(Res.string.tracker_active),
                         style = MaterialTheme.typography.labelSmall,
                         color = colors.primary,
                     )
                 }
                 Text(
-                    combatant.name,
+                    text = combatant.name,
                     style = MaterialTheme.typography.titleMedium,
                     textDecoration = if (combatant.isDefeated) TextDecoration.LineThrough else null,
                 )
@@ -279,14 +282,14 @@ private fun CombatantCard(combatant: Combatant, isActive: Boolean, onClick: () -
                 val info = combatant.armorClass?.let {
                     stringResource(Res.string.tracker_info, hp, stringResource(Res.string.tracker_ac, it))
                 } ?: hp
-                Text(info, style = MaterialTheme.typography.bodyMedium)
+                Text(text = info, style = MaterialTheme.typography.bodyMedium)
                 val tags = buildList {
                     if (combatant.isDefeated) add(stringResource(Res.string.tracker_defeated))
                     combatant.conditions.sorted().forEach { add(it.label()) }
                 }
                 if (tags.isNotEmpty()) {
                     Text(
-                        tags.joinToString(" · "),
+                        text = tags.joinToString(" · "),
                         style = MaterialTheme.typography.labelMedium,
                         color = if (isActive) colors.onPrimaryContainer else colors.onSurfaceVariant,
                     )
@@ -308,7 +311,7 @@ private fun CombatantDialog(combatant: Combatant, onAction: (TrackerAction) -> U
             // Scrolls: on a short window, or above a touch keyboard, not everything fits.
             AppScrollColumn(verticalArrangement = Arrangement.spacedBy(12.dp)) {
                 Text(
-                    stringResource(Res.string.tracker_hp, combatant.hitPoints, combatant.maxHitPoints),
+                    text = stringResource(Res.string.tracker_hp, combatant.hitPoints, combatant.maxHitPoints),
                     style = MaterialTheme.typography.titleMedium,
                 )
                 OutlinedTextField(
@@ -323,14 +326,14 @@ private fun CombatantDialog(combatant: Combatant, onAction: (TrackerAction) -> U
                     FilledTonalButton(
                         enabled = value != null,
                         onClick = {
-                            value?.let { onAction(TrackerAction.Damage(combatant.id, it)) }
+                            value?.let { onAction(TrackerAction.Damage(id = combatant.id, amount = it)) }
                             amount = ""
                         },
                     ) { Text(stringResource(Res.string.tracker_damage)) }
                     FilledTonalButton(
                         enabled = value != null,
                         onClick = {
-                            value?.let { onAction(TrackerAction.Heal(combatant.id, it)) }
+                            value?.let { onAction(TrackerAction.Heal(id = combatant.id, amount = it)) }
                             amount = ""
                         },
                     ) { Text(stringResource(Res.string.tracker_heal)) }
@@ -351,7 +354,7 @@ private fun CombatantDialog(combatant: Combatant, onAction: (TrackerAction) -> U
                     modifier = Modifier.fillMaxWidth(),
                 )
                 Text(
-                    stringResource(Res.string.tracker_conditions),
+                    text = stringResource(Res.string.tracker_conditions),
                     style = MaterialTheme.typography.labelLarge,
                     modifier = Modifier.heading(),
                 )
@@ -359,7 +362,7 @@ private fun CombatantDialog(combatant: Combatant, onAction: (TrackerAction) -> U
                     CombatCondition.entries.forEach { condition ->
                         FilterChip(
                             selected = condition in combatant.conditions,
-                            onClick = { onAction(TrackerAction.ToggleCondition(combatant.id, condition)) },
+                            onClick = { onAction(TrackerAction.ToggleCondition(id = combatant.id, condition = condition)) },
                             label = { Text(condition.label()) },
                         )
                     }
@@ -373,7 +376,7 @@ private fun CombatantDialog(combatant: Combatant, onAction: (TrackerAction) -> U
                     onAction(TrackerAction.Remove(combatant.id))
                     onDismiss()
                 },
-            ) { Text(stringResource(Res.string.tracker_remove), color = MaterialTheme.colorScheme.error) }
+            ) { Text(text = stringResource(Res.string.tracker_remove), color = MaterialTheme.colorScheme.error) }
         },
     )
 }
@@ -390,7 +393,7 @@ private fun CharacterPickerDialog(characters: List<Character>, onPick: (Long) ->
                 AppScrollColumn {
                     characters.forEach { character ->
                         TextButton(onClick = { onPick(character.id) }, modifier = Modifier.fillMaxWidth()) {
-                            Text(character.name, modifier = Modifier.fillMaxWidth())
+                            Text(text = character.name, modifier = Modifier.fillMaxWidth())
                         }
                     }
                 }
@@ -411,7 +414,7 @@ private fun sampleCombat(): Combat {
             hitPoints = 9,
             initiative = 17,
             dexModifier = 2,
-            armorClass = 12
+            armorClass = 12,
         ),
         Combatant(
             id = 0,
@@ -421,7 +424,7 @@ private fun sampleCombat(): Combat {
             hitPoints = 3,
             initiative = 14,
             dexModifier = 2,
-            armorClass = 15
+            armorClass = 15,
         ),
         Combatant(
             id = 0,
@@ -431,7 +434,7 @@ private fun sampleCombat(): Combat {
             hitPoints = 0,
             initiative = 9,
             dexModifier = 2,
-            armorClass = 15
+            armorClass = 15,
         ),
         Combatant(
             id = 0,
@@ -441,13 +444,15 @@ private fun sampleCombat(): Combat {
             hitPoints = 59,
             initiative = null,
             dexModifier = -1,
-            armorClass = 11
-        )
+            armorClass = 11,
+        ),
     )
     combats.forEach {
         combat = combat.add(it)
     }
-    return combat.toggleCondition(id = 2, condition = CombatCondition.Poisoned).toggleCondition(2, CombatCondition.Prone)
+    return combat
+        .toggleCondition(id = 2, condition = CombatCondition.Poisoned)
+        .toggleCondition(id = 2, condition = CombatCondition.Prone)
 }
 
 @PreviewLightDark
@@ -459,7 +464,7 @@ private fun TrackerScreenEmptyPreview() {
                 state = TrackerUiState(isLoaded = true),
                 onAction = {},
                 onAddMonster = {},
-                onBack = {}
+                onBack = {},
             )
         }
     }
@@ -471,7 +476,7 @@ private fun TrackerScreenRunningPreview() {
     PreviewTheme {
         Surface {
             TrackerScreen(
-                TrackerUiState(isLoaded = true, combat = sampleCombat().start()),
+                state = TrackerUiState(isLoaded = true, combat = sampleCombat().start()),
                 onAction = {},
                 onAddMonster = {},
                 onBack = {},
@@ -486,7 +491,7 @@ private fun TrackerScreenNotStartedPreview() {
     PreviewTheme {
         Surface {
             TrackerScreen(
-                TrackerUiState(
+                state = TrackerUiState(
                     isLoaded = true,
                     combat = sampleCombat(),
                     loading = listOf("Wolf"),
@@ -504,6 +509,13 @@ private fun TrackerScreenNotStartedPreview() {
 @Composable
 private fun TrackerScreenLoadingPreview() {
     PreviewTheme {
-        Surface { TrackerScreen(TrackerUiState(), onAction = {}, onAddMonster = {}, onBack = {}) }
+        Surface {
+            TrackerScreen(
+                state = TrackerUiState(),
+                onAction = {},
+                onAddMonster = {},
+                onBack = {},
+            )
+        }
     }
 }

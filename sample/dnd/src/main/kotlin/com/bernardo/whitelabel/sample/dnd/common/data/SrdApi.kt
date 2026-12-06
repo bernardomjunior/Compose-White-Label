@@ -52,7 +52,7 @@ internal class SrdApi(
             decode(body = cached.body, serializer = serializer)?.let { return DataResult.Success(it) }
         }
 
-        return when (val result = client.get<String>(baseUrl, path, queryParams = query)) {
+        return when (val result = client.get<String>(baseUrl = baseUrl, path = path, queryParams = query)) {
             is NetworkResult.Success -> {
                 offline.report(false)
                 val value =
@@ -80,7 +80,7 @@ internal class SrdApi(
 
     /** Null when [body] is not valid for [serializer]. */
     private fun <T> decode(body: String, serializer: KSerializer<T>): T? = try {
-        json.decodeFromString(serializer, body)
+        json.decodeFromString(deserializer = serializer, string = body)
     } catch (_: IllegalArgumentException) {
         // kotlinx.serialization's SerializationException is an IllegalArgumentException.
         null
@@ -104,8 +104,8 @@ internal fun cacheKey(path: String, query: Map<String, String>): String = if (qu
 internal fun originOf(url: String): String {
     val schemeEnd = url.indexOf("://")
     if (schemeEnd < 0) return url.trimEnd('/')
-    val pathStart = url.indexOf('/', schemeEnd + 3)
-    return if (pathStart < 0) url else url.substring(0, pathStart)
+    val pathStart = url.indexOf(char = '/', startIndex = schemeEnd + 3)
+    return if (pathStart < 0) url else url.substring(startIndex = 0, endIndex = pathStart)
 }
 
 /** Number as the API expects it in a query: `1.0` becomes `1`, `0.25` stays `0.25`. */

@@ -32,7 +32,7 @@ class TrackerViewModel(
     private val repository: CombatRepository,
     private val monsters: MonsterRepository,
     private val characters: CharacterRepository,
-    private val rollD20: () -> Int = { Random.nextInt(1, 21) },
+    private val rollD20: () -> Int = { Random.nextInt(from = 1, until = 21) },
 ) : ViewModel() {
 
     private val _state = MutableStateFlow(TrackerUiState())
@@ -54,19 +54,19 @@ class TrackerViewModel(
 
     fun onAction(action: TrackerAction) {
         when (action) {
-            is TrackerAction.AddEncounter -> action.entries.forEach { addMonster(it.index, it.name, it.count) }
+            is TrackerAction.AddEncounter -> action.entries.forEach { addMonster(index = it.index, name = it.name, count = it.count) }
 
-            is TrackerAction.AddMonster -> addMonster(action.index, action.name, count = 1)
+            is TrackerAction.AddMonster -> addMonster(index = action.index, name = action.name, count = 1)
 
             is TrackerAction.AddCharacter -> addCharacter(action.characterId)
 
-            is TrackerAction.SetInitiative -> mutate { it.setInitiative(action.id, action.initiative) }
+            is TrackerAction.SetInitiative -> mutate { it.setInitiative(id = action.id, initiative = action.initiative) }
 
-            is TrackerAction.Damage -> mutate { it.damage(action.id, action.amount) }
+            is TrackerAction.Damage -> mutate { it.damage(id = action.id, amount = action.amount) }
 
-            is TrackerAction.Heal -> mutate { it.heal(action.id, action.amount) }
+            is TrackerAction.Heal -> mutate { it.heal(id = action.id, amount = action.amount) }
 
-            is TrackerAction.ToggleCondition -> mutate { it.toggleCondition(action.id, action.condition) }
+            is TrackerAction.ToggleCondition -> mutate { it.toggleCondition(id = action.id, condition = action.condition) }
 
             is TrackerAction.Remove -> mutate { it.remove(action.id) }
 
@@ -91,7 +91,7 @@ class TrackerViewModel(
             val result = monsters.monster(index)
             _state.update { it.copy(loading = it.loading - name) }
             when (result) {
-                is DataResult.Success -> mutate { combat -> combat.addCopies(result.value, count) }
+                is DataResult.Success -> mutate { combat -> combat.addCopies(monster = result.value, count = count) }
                 is DataResult.Failure -> _state.update { it.copy(error = result.error) }
             }
         }
@@ -100,7 +100,7 @@ class TrackerViewModel(
     private fun addCharacter(id: Long) {
         val character = _state.value.characters.firstOrNull { it.id == id } ?: return
         mutate { combat ->
-            val name = numberedNames(character.name, combat.combatants.map { it.name }, 1).single()
+            val name = numberedNames(base = character.name, existing = combat.combatants.map { it.name }, count = 1).single()
             combat.add(
                 Combatant(
                     id = 0,
@@ -118,7 +118,7 @@ class TrackerViewModel(
 
     private fun Combat.addCopies(monster: Monster, count: Int): Combat {
         var result = this
-        numberedNames(monster.name, combatants.map { it.name }, count).forEach { name ->
+        numberedNames(base = monster.name, existing = combatants.map { it.name }, count = count).forEach { name ->
             result = result.add(
                 Combatant(
                     id = 0,

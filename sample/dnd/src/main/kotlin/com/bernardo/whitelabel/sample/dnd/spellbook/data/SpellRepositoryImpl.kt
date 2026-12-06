@@ -19,9 +19,9 @@ internal class SpellRepositoryImpl(private val api: SrdApi) : SpellRepository {
         school: SpellSchool?,
     ): DataResult<List<SpellSummary>, DataError> {
         val params = buildMap {
-            if (query.isNotBlank()) put("name", query.trim())
-            if (level != null) put("level", level.toString())
-            if (school != null) put("school", school.index)
+            if (query.isNotBlank()) put(key = "name", value = query.trim())
+            if (level != null) put(key = "level", value = level.toString())
+            if (school != null) put(key = "school", value = school.index)
         }
         return api.get<ResourceListDto>(path = "/spells", query = params).map { it.toSpellSummaries() }
     }
