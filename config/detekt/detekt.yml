@@ -1,0 +1,29 @@
+# Detekt overrides. Only the differences from the default config go here
+# (buildUponDefaultConfig = true in the root build.gradle.kts).
+# Formatting is ktlint's job (.editorconfig), not detekt's.
+
+naming:
+  FunctionNaming:
+    # Composables are PascalCase.
+    ignoreAnnotated: ['Composable']
+  TopLevelPropertyNaming:
+    # Compose style constants and CompositionLocals (for example LocalBrandConfig).
+    constantPattern: '[A-Z][A-Za-z0-9]*'
+
+complexity:
+  LongParameterList:
+    # Composables take state, lambdas and a modifier.
+    ignoreAnnotated: ['Composable']
+    ignoreDefaultParameters: true
+  LongMethod:
+    ignoreAnnotated: ['Composable']
+
+style:
+  MagicNumber:
+    # Previews use hardcoded sample state (CLAUDE.md, section 5).
+    ignoreAnnotated: ['Preview', 'PreviewLightDark']
+    ignorePropertyDeclaration: true
+    ignoreCompanionObjectPropertyDeclaration: true
+  UnusedPrivateFunction:
+    # Previews are private and only called by the IDE.
+    ignoreAnnotated: ['Preview', 'PreviewLightDark']

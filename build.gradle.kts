@@ -1,4 +1,6 @@
+import dev.detekt.gradle.extensions.DetektExtension
 import org.jetbrains.kotlin.gradle.dsl.KotlinMultiplatformExtension
+import org.jlleitschuh.gradle.ktlint.KtlintExtension
 
 // Top-level build file where you can add configuration options common to all sub-projects/modules.
 plugins {
@@ -10,6 +12,8 @@ plugins {
     alias(libs.plugins.compose.multiplatform) apply false
     alias(libs.plugins.ksp) apply false
     alias(libs.plugins.room) apply false
+    alias(libs.plugins.detekt) apply false
+    alias(libs.plugins.ktlint) apply false
     // Puts core/buildSrc (androidLibraryTarget, AndroidSdk, ...) on every module's build script classpath.
     id("whitelabel.build-src") apply false
 }
@@ -34,5 +38,35 @@ subprojects {
                 resources.setSrcDirs(listOf("src/$folder/resources"))
             }
         }
+    }
+}
+
+// Static analysis for every module (`make lint`, `make format`).
+//   ktlint: formatting, configured in .editorconfig, plus the Compose rules (io.nlopez.compose.rules).
+//   detekt: code smells, configured in config/detekt/detekt.yml on top of the default rules.
+// Both read the whole src/ folder, so they follow the renamed source folders above.
+// Inside `subprojects`, `libs` would resolve against each module, so the root catalog values are read here.
+val ktlintVersion = libs.versions.ktlint.cli
+val composeRulesKtlint = libs.compose.rules.ktlint
+subprojects {
+    pluginManager.apply("org.jlleitschuh.gradle.ktlint")
+    pluginManager.apply("dev.detekt")
+
+    extensions.configure<KtlintExtension> {
+        version.set(ktlintVersion)
+        // Generated sources (Compose resources, KSP) are added to the source sets but are not ours to lint.
+        filter {
+            exclude { it.file.invariantSeparatorsPath.contains("/build/") }
+        }
+    }
+    dependencies {
+        add("ktlintRuleset", composeRulesKtlint)
+    }
+
+    extensions.configure<DetektExtension> {
+        buildUponDefaultConfig.set(true)
+        parallel.set(true)
+        config.setFrom(rootProject.file("config/detekt/detekt.yml"))
+        source.setFrom(fileTree("src") { include("**/*.kt", "**/*.kts") })
     }
 }

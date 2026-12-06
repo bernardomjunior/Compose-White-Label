@@ -3,6 +3,8 @@
 #   make run desktop   Run the Desktop app (Windows / Linux)
 #   make run android   Install and launch the Android app on a connected device or emulator
 #   make test          Run all unit tests (JVM and Android host)
+#   make lint          Run ktlint and detekt on every module
+#   make format        Fix ktlint formatting issues in place
 
 # Gradle wrapper that matches the OS.
 ifeq ($(OS),Windows_NT)
@@ -21,7 +23,7 @@ MAIN_ACTIVITY ?= .MainActivity
 # The platform word is read from the goals and `desktop` / `android` do nothing on their own.
 PLATFORM := $(firstword $(filter desktop android,$(MAKECMDGOALS)))
 
-.PHONY: run desktop android test
+.PHONY: run desktop android test lint format
 
 run:
 ifeq ($(PLATFORM),desktop)
@@ -39,3 +41,9 @@ desktop android:
 
 test:
 	$(GRADLE) jvmTest testAndroidHostTest :network-gradle-plugin:test
+
+lint:
+	$(GRADLE) ktlintCheck detekt --continue
+
+format:
+	$(GRADLE) ktlintFormat
