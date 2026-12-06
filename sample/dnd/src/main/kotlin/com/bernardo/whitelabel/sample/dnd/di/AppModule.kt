@@ -3,6 +3,8 @@ package com.bernardo.whitelabel.sample.dnd.di
 import com.bernardo.whitelabel.core.brand.BrandConfig
 import com.bernardo.whitelabel.core.network.MockFileSource
 import com.bernardo.whitelabel.core.network.NetworkConfig
+import com.bernardo.whitelabel.core.network.packagedMockFileSource
+import com.bernardo.whitelabel.sample.dnd.generated.resources.Res
 import com.bernardo.whitelabel.sample.dnd.theme.SampleBrand
 import org.koin.dsl.module
 
@@ -10,6 +12,6 @@ import org.koin.dsl.module
 internal val appModule = module {
     single<BrandConfig> { SampleBrand }
     single<NetworkConfig> { BrandNetworkConfig(get()) }
-    // Only used by the mock network engine, which is loaded in mock builds.
-    single<MockFileSource> { ResourceMockFileSource() }
+    // This project's mocks/ folder, packaged by the whitelabel.network plugin. Only read in mock builds.
+    single<MockFileSource> { packagedMockFileSource(Res::readBytes) }
 }

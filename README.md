@@ -14,7 +14,7 @@ A white-label baseline for apps: Compose Multiplatform (Android and Desktop toda
 | `:core:common` | Small shared utilities (logging abstraction). |
 | `:core:network` | Network library: contract, Ktor implementation, Koin module. See `core/network/README.md`. |
 | `:core:network-mock` | Mock engine, used only by `:core:network` and only in mock builds. |
-| `build-logic` | Gradle plugins that package the mock files and keep them out of release builds. |
+| `core/network/gradle-plugin` | Included build with the `whitelabel.network` Gradle plugin: packages the project's mock files and keeps them out of release builds. Part of the network library. |
 
 ## Source folders
 
@@ -39,7 +39,7 @@ Compose Multiplatform and Material 3 are on `1.13.0-rc01` (public Expressive API
 ```
 make run desktop    # run the Desktop app
 make run android    # install and launch on a connected device or emulator
-make test           # all unit tests (JVM and Android host)
+make test           # all unit tests (JVM, Android host and the network Gradle plugin)
 ```
 
 Use `gradlew.bat` instead of `./gradlew` on Windows. The `make` targets already pick the right one.
@@ -64,4 +64,4 @@ The mock file format is documented in `core/network/README.md`.
 
 1. Replace `SampleBrand` in `:sample:dnd` with your brand (name, API base URL, colors, and the `BrandFeatures` you ship), and its fonts (`sampleBrandFonts()` and `composeResources/font/`).
 2. Replace the sample `sample/dnd/mocks/` files with mocks for your API.
-3. Replace `:sample:dnd` with your own feature modules, each screen with `@PreviewLightDark` previews (see `CLAUDE.md`). Carry over its startup code (`App()`, the `di` and `theme` packages and the mock resources block in `build.gradle.kts`) and point `:app` and `:desktopApp` at the module that holds it.
+3. Replace `:sample:dnd` with your own feature modules, each screen with `@PreviewLightDark` previews (see `CLAUDE.md`). Carry over its startup code (`App()`, the `di` and `theme` packages and the `whitelabel.network` plugin line in `build.gradle.kts`) and point `:app` and `:desktopApp` at the module that holds it.

@@ -1,0 +1,28 @@
+package com.bernardo.whitelabel.core.network.di
+
+import com.bernardo.whitelabel.core.network.MockFileSource
+import com.bernardo.whitelabel.core.networkmock.createMockEngine
+import io.ktor.client.engine.HttpClientEngine
+import org.koin.core.module.Module
+import org.koin.core.module.dsl.onClose
+import org.koin.core.module.dsl.withOptions
+import org.koin.dsl.module
+
+/**
+ * Compiled only when `USE_MOCK_NETWORK=true` (see `build.gradle.kts`); the live variant is in `src/mockDisabled`.
+ *
+ * Answers every call from the project's JSON mock files. It needs a [MockFileSource] (provided by the
+ * project) and an `AppLogger`.
+ */
+internal val engineModule: Module = module {
+    single<HttpClientEngine> {
+        val files = get<MockFileSource>()
+        createMockEngine(
+            listFiles = files::listMockFiles,
+            readFile = files::read,
+            logger = get(),
+        )
+    } withOptions {
+        onClose { it?.close() }
+    }
+}

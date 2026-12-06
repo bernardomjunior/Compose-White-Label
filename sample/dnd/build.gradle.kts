@@ -1,6 +1,3 @@
-import com.bernardo.whitelabel.buildlogic.mock.GenerateMockResourcesTask
-import com.bernardo.whitelabel.buildlogic.mock.MockResourcesPlugin
-
 plugins {
     alias(libs.plugins.kotlin.multiplatform)
     alias(libs.plugins.android.kotlin.multiplatform.library)
@@ -9,7 +6,8 @@ plugins {
     alias(libs.plugins.kotlin.serialization)
     alias(libs.plugins.ksp)
     alias(libs.plugins.room)
-    id("whitelabel.mock-resources")
+    // Packages mocks/ as Compose resources in mock builds (network library plugin).
+    id("whitelabel.network")
 }
 
 kotlin {
@@ -95,19 +93,4 @@ compose.resources {
         sourceSetName = "commonMain",
         directoryProvider = provider { layout.projectDirectory.dir("src/main/composeResources") },
     )
-
-    // This project owns the mock JSON files (sample/dnd/mocks/). They are packaged only when
-    // USE_MOCK_NETWORK=true. Otherwise this directory is never registered, so no mock file ships.
-    // Registered on the platform source sets, not on commonMain: a custom directory on commonMain
-    // replaces the default composeResources folder, which would drop the string accessors.
-    if (mockResources.useMockNetwork.get()) {
-        listOf("androidMain", "jvmMain").forEach { sourceSet ->
-            customDirectory(
-                sourceSetName = sourceSet,
-                directoryProvider = tasks
-                    .named<GenerateMockResourcesTask>(MockResourcesPlugin.TASK_NAME)
-                    .flatMap { it.outputDirectory },
-            )
-        }
-    }
 }

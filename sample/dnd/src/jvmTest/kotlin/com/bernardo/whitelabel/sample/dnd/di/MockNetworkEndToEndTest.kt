@@ -1,6 +1,7 @@
 package com.bernardo.whitelabel.sample.dnd.di
 
 import com.bernardo.whitelabel.core.network.NetworkClient
+import com.bernardo.whitelabel.core.network.NetworkMode
 import com.bernardo.whitelabel.core.network.NetworkResult
 import com.bernardo.whitelabel.core.network.get
 import kotlinx.coroutines.test.runTest
@@ -15,26 +16,22 @@ import kotlin.test.assertTrue
  * Runs the real flow (`initKoin`, mock engine, packaged sample mock files) on the JVM.
  *
  * The mock code and the mock files are part of the build only when `USE_MOCK_NETWORK=true`, so the
- * tests that need them do nothing otherwise (and one test checks the opposite case). Run them with
- * `USE_MOCK_NETWORK=true ./gradlew :sample:dnd:jvmTest`.
+ * tests that need them do nothing otherwise. Run them with `USE_MOCK_NETWORK=true ./gradlew :sample:dnd:jvmTest`.
  */
 class MockNetworkEndToEndTest {
 
-    private val mockBuild = System.getenv("USE_MOCK_NETWORK").equals("true", ignoreCase = true)
+    private val mockBuild = NetworkMode.USE_MOCK_NETWORK
 
     @AfterTest
     fun tearDown() = stopKoin()
 
-    private fun client(): NetworkClient = initKoin(useMockNetwork = true).koin.get()
+    private fun client(): NetworkClient = initKoin().koin.get()
 
     @Test
-    fun buildsWithoutMockSupportFailWithAClearMessage() {
-        if (mockBuild) return
+    fun networkModeFollowsTheBuildEnvironment() {
+        val requested = System.getenv("USE_MOCK_NETWORK").orEmpty().trim().equals("true", ignoreCase = true)
 
-        val failure = runCatching { client() }.exceptionOrNull()
-
-        val messages = generateSequence(failure) { it.cause }.mapNotNull { it.message }.toList()
-        assertTrue(failure != null && messages.any { "USE_MOCK_NETWORK" in it }, "Unexpected failure: $failure")
+        assertEquals(requested, NetworkMode.USE_MOCK_NETWORK)
     }
 
     @Test

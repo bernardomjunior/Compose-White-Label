@@ -34,15 +34,13 @@ when (result) {
 
 | Module | Binds |
 |---|---|
-| `networkModule` | `NetworkClient`, over an `HttpClientEngine` supplied by one of the two modules below |
-| `liveNetworkEngineModule` | The real engine (OkHttp on Android and JVM) |
-| `mockNetworkEngineModule` | A Ktor `MockEngine` driven by the project's JSON mock files (real only in mock builds, see below) |
+| `networkModule` | `NetworkClient` and the engine it runs on. The engine is chosen at build time: the platform engine (OkHttp on Android and JVM), or in mock builds a Ktor `MockEngine` driven by the project's JSON mock files |
 
-`networkModule` also needs a `NetworkConfig` (app or brand layer) and an `AppLogger` (`:core:common`'s `commonModule`). The shared startup is `initKoin(useMockNetwork)` in `:sample:dnd`; it loads `networkModule` and the chosen engine module. Feature code never chooses.
+`networkModule` also needs a `NetworkConfig` (app or brand layer) and an `AppLogger` (`:core:common`'s `commonModule`). In mock builds it also needs a `MockFileSource`; `packagedMockFileSource(Res::readBytes)` builds one from the files the plugin packages. The shared startup is `initKoin()` in `:sample:dnd`. Nobody chooses the engine at runtime, and apps have no `useMockNetwork` parameter. `NetworkMode.USE_MOCK_NETWORK` is the build's value, for the rare code that needs to know (for example to skip caching).
 
 ## Live or mock: `USE_MOCK_NETWORK`
 
-An environment variable read at build time by both entry points. `true` means mock; unset, empty or anything else means live (default).
+An environment variable read at build time, only by the `whitelabel.network` Gradle plugin. `true` means mock; unset, empty or anything else means live (default).
 
 ```
 export USE_MOCK_NETWORK=true     # Linux / macOS
@@ -52,19 +50,19 @@ set USE_MOCK_NETWORK=true        # cmd
 
 Android Studio only sees variables present in the environment it was started from, and the Gradle daemon keeps the environment it was started with. After changing the variable, restart Android Studio (or start it from that shell) and run `./gradlew --stop`.
 
-- `:app` reads it through `BuildConfig.USE_MOCK_NETWORK` (always `false` in release). `:desktopApp` reads a generated `BuildFlags.USE_MOCK_NETWORK` constant.
+- Entry points (`:app`, `:desktopApp`) do not read it: no `BuildConfig` field, no generated `BuildFlags`.
 - Mock code and mock files are part of the build only when it is `true`:
-  - `:core:network` depends on `:core:network-mock` only then. In every other build that module is not a dependency, so default and release builds contain no mock code. `mockNetworkEngineModule` still exists (same public name), but it is a stub that fails with a clear message when something asks for the engine. The choice is made in `core/network/build.gradle.kts` by compiling `src/mockEnabled` or `src/mockDisabled`.
-  - The project packages its mock files only then (see below).
-- Release and distribution builds fail when it is `true` (`guardMockRelease`), and `verifyNoMockFiles` fails if a packaged APK, AAB or Desktop jar contains `files/mocks/` entries.
+  - `:core:network` depends on `:core:network-mock` only then. In every other build that module is not a dependency, so default and release builds contain no mock code. The choice is made in `core/network/build.gradle.kts` by compiling `src/mockEnabled` or `src/mockDisabled`, which each hold `NetworkMode` and the internal `engineModule`.
+  - The plugin packages the project's mock files only then (see below).
+- Release and distribution builds fail when it is `true` (`guardMockRelease`), and `verifyNoMockFiles` fails if a packaged APK, AAB or Desktop jar contains `files/mocks/` entries. The plugin wires both tasks itself in modules that apply `com.android.application` or Compose Desktop.
 
 ## Who owns the mock files
 
 The project that uses this module owns the `mocks/` folder and gives it to the network module through the public `MockFileSource` interface (`listMockFiles()` and `read(path)`, paths relative to `mocks/`). In this repository `:sample:dnd` does it:
 
 - `sample/dnd/mocks/` holds the JSON files.
-- `sample/dnd/build.gradle.kts` applies the `whitelabel.mock-resources` plugin, which copies the folder and generates `index.json`, and registers it as a Compose resources directory only when `USE_MOCK_NETWORK=true`.
-- `ResourceMockFileSource` (in `:sample:dnd`) implements `MockFileSource` with its own `Res` and is bound in Koin (`appModule`).
+- `sample/dnd/build.gradle.kts` applies the `whitelabel.network` plugin. When the module has a `mocks/` folder, the plugin copies it, generates `index.json`, and registers the result as a Compose resources directory only when `USE_MOCK_NETWORK=true`. No other build code is needed.
+- `appModule` (in `:sample:dnd`) binds `MockFileSource` with `packagedMockFileSource(Res::readBytes)`. The library does not depend on Compose: the project passes its own `Res` reader.
 
 Another project does the same with its own folder, or implements `MockFileSource` differently (for example reading from disk on Desktop).
 
@@ -128,16 +126,28 @@ Not supported yet: response templating (`{{path.id}}`), GraphQL, recording real 
 
 ```
 core/network/
-  src/main/                       commonMain: contract (incl. MockFileSource), KtorNetworkClient, error mapping, Koin modules
-  src/mockEnabled/                Real mockNetworkEngineModule (compiled only when USE_MOCK_NETWORK=true)
-  src/mockDisabled/               Stub mockNetworkEngineModule (compiled in every other build)
+  src/main/                       commonMain: contract (incl. MockFileSource, packagedMockFileSource), KtorNetworkClient, error mapping, networkModule
+  src/mockEnabled/                NetworkMode (true) and the mock engineModule (compiled only when USE_MOCK_NETWORK=true)
+  src/mockDisabled/               NetworkMode (false) and the platform engineModule (compiled in every other build)
+  gradle-plugin/                  Included build: the `whitelabel.network` Gradle plugin and its tests
   src/android/, src/jvm/          OkHttp engine binding (internal expect/actual platformEngineModule)
   src/test/                       commonTest: tests (run on JVM and the Android host)
 core/network-mock/                Mock engine: parser, matcher, createMockEngine(). Never depends on :core:network.
 sample/dnd/mocks/                 This project's mock JSON files (packaged only when USE_MOCK_NETWORK=true)
 ```
 
-Build logic for the mock files (`whitelabel.mock-resources`, applied in `:sample:dnd`) and the release guard (`whitelabel.mock-guard`) lives in the `build-logic` included build, with its own tests.
+## Gradle plugin: `whitelabel.network`
+
+Build-time code cannot live in the runtime module (Gradle compiles it before any build script runs), so the library ships its own Gradle plugin in `core/network/gradle-plugin/`, an included build (`includeBuild` in `settings.gradle.kts`, named `network-gradle-plugin`). Apply it with `id("whitelabel.network")` in every module that uses the library; it detects what to do from the module's other plugins:
+
+| Module has | The plugin does |
+|---|---|
+| any | Adds the `whitelabelNetwork.useMockNetwork` extension (the only reader of `USE_MOCK_NETWORK`), and the `guardMockRelease` and `verifyNoMockFiles` tasks |
+| Compose plugin and a `mocks/` folder | Adds `generateMockResources` (copies `mocks/` to `files/mocks/` and writes `index.json`), registers it as a Compose resources directory in mock builds only, and clears stale Android asset copies |
+| `com.android.application` | Release builds depend on `guardMockRelease`; `assembleRelease` / `bundleRelease` are followed by `verifyNoMockFiles` |
+| Compose Desktop | Distribution tasks depend on both tasks; the runtime jars are inspected |
+
+Its tests (`MockResourcesTest`, `MockFileVerifierTest`) run with `make test`. The file layout the plugin writes (`files/mocks/`, `index.json`) is read by `packagedMockFileSource` in this module: change both together.
 
 ## How to swap the HTTP library
 

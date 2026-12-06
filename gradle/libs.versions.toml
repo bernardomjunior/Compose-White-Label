@@ -70,6 +70,9 @@ coil-network-ktor3 = { group = "io.coil-kt.coil3", name = "coil-network-ktor3", 
 # Logging
 kermit = { group = "co.touchlab", name = "kermit", version.ref = "kermit" }
 
+# Gradle plugins used as libraries (by the network library's Gradle plugin, core/network/gradle-plugin)
+compose-gradle-plugin = { group = "org.jetbrains.compose", name = "compose-gradle-plugin", version.ref = "compose-multiplatform" }
+
 # Testing
 kotlin-test = { group = "org.jetbrains.kotlin", name = "kotlin-test", version.ref = "kotlin" }
 turbine = { group = "app.cash.turbine", name = "turbine", version.ref = "turbine" }

@@ -1,5 +1,8 @@
 pluginManagement {
-    includeBuild("build-logic")
+    // Gradle plugin of the network library (`whitelabel.network`).
+    includeBuild("core/network/gradle-plugin") {
+        name = "network-gradle-plugin"
+    }
     repositories {
         google {
             content {

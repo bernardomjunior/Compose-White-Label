@@ -2,15 +2,13 @@ plugins {
     alias(libs.plugins.kotlin.multiplatform)
     alias(libs.plugins.android.kotlin.multiplatform.library)
     alias(libs.plugins.kotlin.serialization)
+    id("whitelabel.network")
 }
 
-// Mock support is compiled in only when the USE_MOCK_NETWORK environment variable is `true`
-// (read at build time, default false). In every other build, including release, :core:network-mock
-// is not even a dependency, so no mock code ships.
-val useMockNetwork: Boolean = providers.environmentVariable("USE_MOCK_NETWORK")
-    .map { it.trim().equals("true", ignoreCase = true) }
-    .orElse(false)
-    .get()
+// Mock support is compiled in only when USE_MOCK_NETWORK=true (read by the whitelabel.network plugin at
+// build time, default false). In every other build, including release, :core:network-mock is not even a
+// dependency, so no mock code ships.
+val useMockNetwork: Boolean = whitelabelNetwork.useMockNetwork.get()
 
 kotlin {
     android {
@@ -27,8 +25,8 @@ kotlin {
 
     sourceSets {
         commonMain {
-            // Both folders declare the same public `mockNetworkEngineModule`: the real one binds the mock
-            // engine, the stub fails with a clear message. Exactly one of them is compiled.
+            // Both folders declare `NetworkMode` and the internal `engineModule`: the mock one binds the mock
+            // engine, the live one the platform engine. Exactly one of them is compiled.
             kotlin.srcDir(if (useMockNetwork) "src/mockEnabled/kotlin" else "src/mockDisabled/kotlin")
 
             dependencies {
