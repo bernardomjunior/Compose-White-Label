@@ -13,7 +13,11 @@ import kotlinx.coroutines.flow.stateIn
 class AppViewModel(settings: SettingsRepository, offlineStatus: OfflineStatus) : ViewModel() {
 
     val themeMode: StateFlow<ThemeMode> =
-        settings.themeMode.stateIn(viewModelScope, SharingStarted.Eagerly, ThemeMode.System)
+        settings.themeMode.stateIn(
+            scope = viewModelScope,
+            started = SharingStarted.Eagerly,
+            initialValue = ThemeMode.System,
+        )
 
     /** True while the API cannot be reached (saved data is shown where there is any). */
     val isOffline: StateFlow<Boolean> = offlineStatus.isOffline

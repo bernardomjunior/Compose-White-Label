@@ -16,7 +16,11 @@ class CharactersViewModel(repository: CharacterRepository) : ViewModel() {
         .map { characters ->
             if (characters.isEmpty()) CharactersUiState.Empty else CharactersUiState.Content(characters)
         }
-        .stateIn(viewModelScope, SharingStarted.Eagerly, CharactersUiState.Loading)
+        .stateIn(
+            scope = viewModelScope,
+            started = SharingStarted.Eagerly,
+            initialValue = CharactersUiState.Loading,
+        )
 }
 
 /** One saved character. Deleting it turns the state to [CharacterSheetUiState.Missing]. */
@@ -24,7 +28,11 @@ class CharacterSheetViewModel(private val id: Long, private val repository: Char
 
     val state: StateFlow<CharacterSheetUiState> = repository.observe(id)
         .map { character -> character?.let { CharacterSheetUiState.Content(it) } ?: CharacterSheetUiState.Missing }
-        .stateIn(viewModelScope, SharingStarted.Eagerly, CharacterSheetUiState.Loading)
+        .stateIn(
+            scope = viewModelScope,
+            started = SharingStarted.Eagerly,
+            initialValue = CharacterSheetUiState.Loading,
+        )
 
     fun onAction(action: CharacterSheetAction) {
         when (action) {

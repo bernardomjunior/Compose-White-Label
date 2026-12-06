@@ -60,7 +60,7 @@ fun EncounterRoute(onBack: () -> Unit, modifier: Modifier = Modifier) {
             onMonsterClick = { index ->
                 val name = (pickerState.list as? MonsterListState.Content)
                     ?.monsters?.firstOrNull { it.index == index }?.name ?: index
-                viewModel.onAction(EncounterAction.AddMonster(index, name))
+                viewModel.onAction(EncounterAction.AddMonster(index = index, name = name))
                 picking = false
             },
             modifier = modifier,

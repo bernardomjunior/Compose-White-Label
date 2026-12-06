@@ -27,9 +27,9 @@ import org.jetbrains.compose.resources.FontResource
 @Composable
 internal fun sampleBrandFonts(): BrandFonts = BrandFonts(
     heading = FontFamily(
-        Font(Res.font.alegreya_sc_regular, FontWeight.Normal),
-        Font(Res.font.alegreya_sc_medium, FontWeight.Medium),
-        Font(Res.font.alegreya_sc_bold, FontWeight.Bold),
+        Font(resource = Res.font.alegreya_sc_regular, weight = FontWeight.Normal),
+        Font(resource = Res.font.alegreya_sc_medium, weight = FontWeight.Medium),
+        Font(resource = Res.font.alegreya_sc_bold, weight = FontWeight.Bold),
     ),
     body = FontFamily(
         variableFont(resource = Res.font.alegreya, weight = FontWeight.Normal),
@@ -40,9 +40,9 @@ internal fun sampleBrandFonts(): BrandFonts = BrandFonts(
         variableFont(resource = Res.font.alegreya_italic, weight = FontWeight.Bold, style = FontStyle.Italic),
     ),
     label = FontFamily(
-        Font(Res.font.alegreya_sans_regular, FontWeight.Normal),
-        Font(Res.font.alegreya_sans_medium, FontWeight.Medium),
-        Font(Res.font.alegreya_sans_bold, FontWeight.Bold),
+        Font(resource = Res.font.alegreya_sans_regular, weight = FontWeight.Normal),
+        Font(resource = Res.font.alegreya_sans_medium, weight = FontWeight.Medium),
+        Font(resource = Res.font.alegreya_sans_bold, weight = FontWeight.Bold),
     ),
 )
 

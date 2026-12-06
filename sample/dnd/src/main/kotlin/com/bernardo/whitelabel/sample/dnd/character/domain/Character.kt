@@ -60,7 +60,10 @@ object SkillRules {
 
     /** How many skills must be picked: the class count, or fewer if not enough are open. */
     fun required(characterClass: ClassOption, background: BackgroundOption?): Int =
-        minOf(characterClass.skillCount, choosable(characterClass = characterClass, background = background).size)
+        minOf(
+            a = characterClass.skillCount,
+            b = choosable(characterClass = characterClass, background = background).size,
+        )
 
     fun isValid(chosen: Set<Skill>, characterClass: ClassOption, background: BackgroundOption?): Boolean =
         chosen.size == required(characterClass = characterClass, background = background) &&

@@ -136,7 +136,12 @@ class BestiaryViewModel(private val repository: MonsterRepository, private val f
     private suspend fun loadOnChanges() {
         // Clearing the search applies at once; typing waits for a pause.
         val debouncedQuery = query.debounce { if (it.isBlank()) 0L else SEARCH_DEBOUNCE_MILLIS }
-        combine(debouncedQuery, challengeRating, onlyRatings, retries) { text, rating, only, retry ->
+        combine(
+            flow = debouncedQuery,
+            flow2 = challengeRating,
+            flow3 = onlyRatings,
+            flow4 = retries,
+        ) { text, rating, only, retry ->
             Request(text = text, rating = rating, only = only, retry = retry)
         }
             .collectLatest { (text, rating, only) ->

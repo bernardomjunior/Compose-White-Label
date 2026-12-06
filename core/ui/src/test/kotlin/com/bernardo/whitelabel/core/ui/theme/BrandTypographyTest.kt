@@ -17,12 +17,12 @@ class BrandTypographyTest {
     fun eachGroupOfStylesGetsItsFamily() {
         val typography = Typography().withFonts(fonts)
 
-        assertEquals(fonts.heading, typography.headlineMedium.fontFamily)
-        assertEquals(fonts.heading, typography.titleLargeEmphasized.fontFamily)
-        assertEquals(fonts.body, typography.bodyLarge.fontFamily)
-        assertEquals(fonts.body, typography.bodyMediumEmphasized.fontFamily)
-        assertEquals(fonts.label, typography.labelLarge.fontFamily)
-        assertEquals(fonts.label, typography.labelSmallEmphasized.fontFamily)
+        assertEquals(expected = fonts.heading, actual = typography.headlineMedium.fontFamily)
+        assertEquals(expected = fonts.heading, actual = typography.titleLargeEmphasized.fontFamily)
+        assertEquals(expected = fonts.body, actual = typography.bodyLarge.fontFamily)
+        assertEquals(expected = fonts.body, actual = typography.bodyMediumEmphasized.fontFamily)
+        assertEquals(expected = fonts.label, actual = typography.labelLarge.fontFamily)
+        assertEquals(expected = fonts.label, actual = typography.labelSmallEmphasized.fontFamily)
     }
 
     @Test
@@ -30,8 +30,11 @@ class BrandTypographyTest {
         val base = Typography()
         val typography = base.withFonts(fonts)
 
-        assertEquals(base.titleMedium.fontSize, typography.titleMedium.fontSize)
-        assertEquals(base.titleMediumEmphasized.fontWeight, typography.titleMediumEmphasized.fontWeight)
-        assertEquals(base.bodyLarge.lineHeight, typography.bodyLarge.lineHeight)
+        assertEquals(expected = base.titleMedium.fontSize, actual = typography.titleMedium.fontSize)
+        assertEquals(
+            expected = base.titleMediumEmphasized.fontWeight,
+            actual = typography.titleMediumEmphasized.fontWeight,
+        )
+        assertEquals(expected = base.bodyLarge.lineHeight, actual = typography.bodyLarge.lineHeight)
     }
 }

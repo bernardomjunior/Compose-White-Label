@@ -12,7 +12,12 @@ data class XpThresholds(val easy: Int, val medium: Int, val hard: Int, val deadl
         deadly = deadly + other.deadly,
     )
 
-    operator fun times(count: Int) = XpThresholds(easy * count, medium * count, hard * count, deadly * count)
+    operator fun times(count: Int) = XpThresholds(
+        easy = easy * count,
+        medium = medium * count,
+        hard = hard * count,
+        deadly = deadly * count,
+    )
 }
 
 /** One kind of monster in an encounter: [count] copies of a monster worth [xp] each. */
@@ -52,33 +57,33 @@ object EncounterRules {
 
     /** XP a single character needs for an easy, medium, hard and deadly encounter, by level (index 0 is level 1). */
     private val thresholdsByLevel = listOf(
-        XpThresholds(25, 50, 75, 100),
-        XpThresholds(50, 100, 150, 200),
-        XpThresholds(75, 150, 225, 400),
-        XpThresholds(125, 250, 375, 500),
-        XpThresholds(250, 500, 750, 1100),
-        XpThresholds(300, 600, 900, 1400),
-        XpThresholds(350, 750, 1100, 1700),
-        XpThresholds(450, 900, 1400, 2100),
-        XpThresholds(550, 1100, 1600, 2400),
-        XpThresholds(600, 1200, 1900, 2800),
-        XpThresholds(800, 1600, 2400, 3600),
-        XpThresholds(1000, 2000, 3000, 4500),
-        XpThresholds(1100, 2200, 3400, 5100),
-        XpThresholds(1250, 2500, 3800, 5700),
-        XpThresholds(1400, 2800, 4300, 6400),
-        XpThresholds(1600, 3200, 4800, 7200),
-        XpThresholds(2000, 3900, 5900, 8800),
-        XpThresholds(2100, 4200, 6300, 9500),
-        XpThresholds(2400, 4900, 7300, 10900),
-        XpThresholds(2800, 5700, 8500, 12700),
+        XpThresholds(easy = 25, medium = 50, hard = 75, deadly = 100),
+        XpThresholds(easy = 50, medium = 100, hard = 150, deadly = 200),
+        XpThresholds(easy = 75, medium = 150, hard = 225, deadly = 400),
+        XpThresholds(easy = 125, medium = 250, hard = 375, deadly = 500),
+        XpThresholds(easy = 250, medium = 500, hard = 750, deadly = 1100),
+        XpThresholds(easy = 300, medium = 600, hard = 900, deadly = 1400),
+        XpThresholds(easy = 350, medium = 750, hard = 1100, deadly = 1700),
+        XpThresholds(easy = 450, medium = 900, hard = 1400, deadly = 2100),
+        XpThresholds(easy = 550, medium = 1100, hard = 1600, deadly = 2400),
+        XpThresholds(easy = 600, medium = 1200, hard = 1900, deadly = 2800),
+        XpThresholds(easy = 800, medium = 1600, hard = 2400, deadly = 3600),
+        XpThresholds(easy = 1000, medium = 2000, hard = 3000, deadly = 4500),
+        XpThresholds(easy = 1100, medium = 2200, hard = 3400, deadly = 5100),
+        XpThresholds(easy = 1250, medium = 2500, hard = 3800, deadly = 5700),
+        XpThresholds(easy = 1400, medium = 2800, hard = 4300, deadly = 6400),
+        XpThresholds(easy = 1600, medium = 3200, hard = 4800, deadly = 7200),
+        XpThresholds(easy = 2000, medium = 3900, hard = 5900, deadly = 8800),
+        XpThresholds(easy = 2100, medium = 4200, hard = 6300, deadly = 9500),
+        XpThresholds(easy = 2400, medium = 4900, hard = 7300, deadly = 10900),
+        XpThresholds(easy = 2800, medium = 5700, hard = 8500, deadly = 12700),
     )
 
     /** The multipliers for the number of monsters, from the DMG, in order. Position matters (see [multiplier]). */
     private val multiplierSteps = listOf(0.5, 1.0, 1.5, 2.0, 2.5, 3.0, 4.0, 5.0)
 
     /** XP thresholds for one character of [level] (out of range levels are brought into 1 to 20). */
-    fun thresholds(level: Int): XpThresholds = thresholdsByLevel[level.coerceIn(MIN_LEVEL, MAX_LEVEL) - 1]
+    fun thresholds(level: Int): XpThresholds = thresholdsByLevel[level.coerceIn(minimumValue = MIN_LEVEL, maximumValue = MAX_LEVEL) - 1]
 
     /** XP thresholds for the whole [party]. */
     fun thresholds(party: Party): XpThresholds = thresholds(party.level) * party.size.coerceAtLeast(0)
@@ -103,7 +108,7 @@ object EncounterRules {
             partySize >= 6 -> -1
             else -> 0
         }
-        return multiplierSteps[(base + shift).coerceIn(0, multiplierSteps.lastIndex)]
+        return multiplierSteps[(base + shift).coerceIn(minimumValue = 0, maximumValue = multiplierSteps.lastIndex)]
     }
 
     /** The difficulty of an [adjustedXp] against the party's [thresholds]. */
@@ -142,7 +147,7 @@ fun fittingChallengeRatings(party: Party, entries: List<EncounterEntry>, target:
         .sortedBy { it.key }
         .filter { (rating, xp) ->
             val extra = EncounterEntry(index = "", name = "", challengeRating = rating, xp = xp, count = 1)
-            assessEncounter(party, entries + extra).difficulty <= target
+            assessEncounter(party = party, entries = entries + extra).difficulty <= target
         }
         .map { it.key }
 
@@ -150,7 +155,7 @@ fun fittingChallengeRatings(party: Party, entries: List<EncounterEntry>, target:
 fun assessEncounter(party: Party, entries: List<EncounterEntry>): EncounterAssessment {
     val monsterCount = entries.sumOf { it.count }
     val totalXp = entries.sumOf { it.xp * it.count }
-    val multiplier = EncounterRules.multiplier(monsterCount, party.size)
+    val multiplier = EncounterRules.multiplier(monsterCount = monsterCount, partySize = party.size)
     val adjustedXp = (totalXp * multiplier).toInt()
     val thresholds = EncounterRules.thresholds(party)
     return EncounterAssessment(
@@ -159,7 +164,7 @@ fun assessEncounter(party: Party, entries: List<EncounterEntry>): EncounterAsses
         multiplier = multiplier,
         adjustedXp = adjustedXp,
         thresholds = thresholds,
-        difficulty = EncounterRules.difficulty(adjustedXp, thresholds),
+        difficulty = EncounterRules.difficulty(adjustedXp = adjustedXp, thresholds = thresholds),
         xpPerCharacter = if (party.size > 0) totalXp / party.size else 0,
     )
 }

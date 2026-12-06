@@ -49,7 +49,7 @@ internal data class CombatDto(
     fun toCombat(): Combat {
         // Ids must stay unique and below nextId, or new combatants could collide with saved ones.
         val list = combatants.map { it.toCombatant() }
-        val safeNextId = maxOf(nextId, (list.maxOfOrNull { it.id } ?: 0) + 1)
+        val safeNextId = maxOf(a = nextId, b = (list.maxOfOrNull { it.id } ?: 0) + 1)
         val active = activeId?.takeIf { id -> list.any { it.id == id } }
         return Combat(
             combatants = list,
@@ -88,7 +88,7 @@ internal data class CombatantDto(
         name = name,
         kind = CombatantKind.entries.firstOrNull { it.name == kind } ?: CombatantKind.Monster,
         maxHitPoints = maxHitPoints.coerceAtLeast(1),
-        hitPoints = hitPoints.coerceIn(0, maxHitPoints.coerceAtLeast(1)),
+        hitPoints = hitPoints.coerceIn(minimumValue = 0, maximumValue = maxHitPoints.coerceAtLeast(1)),
         initiative = initiative,
         dexModifier = dexModifier,
         armorClass = armorClass,

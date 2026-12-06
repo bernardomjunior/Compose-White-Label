@@ -123,7 +123,7 @@ fun CharacterBuilderScreen(
         navigationIcon = { BackNavigationIcon(onClose) },
         modifier = modifier,
     ) {
-        StepList(state, onAction, modifier = Modifier.padding(vertical = 4.dp))
+        StepList(state = state, onAction = onAction, modifier = Modifier.padding(vertical = 4.dp))
         Box(modifier = Modifier.weight(1f).fillMaxWidth()) {
             val retry = { onAction(CharacterBuilderAction.Retry) }
             when (state.step) {
@@ -181,7 +181,7 @@ private fun SaveButton(enabled: Boolean, onClick: () -> Unit, modifier: Modifier
     val contentColor = if (enabled) colors.onPrimaryContainer else colors.onSurface.copy(alpha = 0.38f)
     ExtendedFloatingActionButton(
         onClick = { if (enabled) onClick() },
-        icon = { Icon(painterResource(Res.drawable.ic_check), contentDescription = null) },
+        icon = { Icon(painter = painterResource(Res.drawable.ic_check), contentDescription = null) },
         text = { Text(stringResource(Res.string.builder_save)) },
         containerColor = if (enabled) colors.primaryContainer else colors.surfaceContainerHighest,
         contentColor = contentColor,
@@ -212,7 +212,7 @@ private fun StepList(
         contentPadding = PaddingValues(horizontal = 16.dp),
         horizontalArrangement = Arrangement.spacedBy(8.dp),
     ) {
-        items(BuilderStep.entries, key = { it.name }) { step ->
+        items(items = BuilderStep.entries, key = { it.name }) { step ->
             val number = step.ordinal + 1
             val choice = when (step) {
                 BuilderStep.Race -> state.race.valueOrNull()?.option?.name
@@ -237,7 +237,7 @@ private fun StepList(
                 leadingIcon = if (complete) {
                     {
                         Icon(
-                            painterResource(Res.drawable.ic_check),
+                            painter = painterResource(Res.drawable.ic_check),
                             contentDescription = stringResource(Res.string.builder_step_done),
                         )
                     }
@@ -279,7 +279,7 @@ private fun <T> OptionStep(
             contentPadding = PaddingValues(horizontal = 12.dp, vertical = 8.dp),
             verticalArrangement = Arrangement.spacedBy(4.dp),
         ) {
-            items(list.options, key = { it.index }) { option ->
+            items(items = list.options, key = { it.index }) { option ->
                 val selected = option.index == selectedIndex
                 val optionDetails = details[option.index] ?: Picked.Loading(option.index)
                 val showDetails = optionDetails !is Picked.Failed || selected
@@ -294,7 +294,7 @@ private fun <T> OptionStep(
                         null
                     },
                 ) {
-                    Text(option.name, style = MaterialTheme.typography.titleMedium)
+                    Text(text = option.name, style = MaterialTheme.typography.titleMedium)
                 }
             }
         }
@@ -311,7 +311,11 @@ private fun <T> PickedDetails(picked: Picked<T>, onRetry: () -> Unit, info: @Com
         is Picked.Ready -> Text(info(picked.value))
 
         is Picked.Failed -> Row(verticalAlignment = Alignment.CenterVertically) {
-            Text(picked.error.message(), modifier = Modifier.weight(1f), color = MaterialTheme.colorScheme.error)
+            Text(
+                text = picked.error.message(),
+                modifier = Modifier.weight(1f),
+                color = MaterialTheme.colorScheme.error,
+            )
             TextButton(onClick = onRetry) { Text(stringResource(Res.string.action_retry)) }
         }
     }
@@ -379,7 +383,7 @@ private fun AbilitiesStep(state: CharacterBuilderUiState, onAction: (CharacterBu
         )
         state.pointsLeft?.let { left ->
             Text(
-                stringResource(Res.string.builder_points_left, left, AbilityScoreRules.POINT_BUY_BUDGET),
+                text = stringResource(Res.string.builder_points_left, left, AbilityScoreRules.POINT_BUY_BUDGET),
                 style = MaterialTheme.typography.titleMedium,
                 color = MaterialTheme.colorScheme.primary,
             )
@@ -406,7 +410,7 @@ private fun AbilityRow(
     val base = state.scores[ability] ?: 0
     val label = ability.shortLabel()
     Row(modifier = modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
-        Text(label, style = MaterialTheme.typography.titleMedium, modifier = Modifier.width(56.dp))
+        Text(text = label, style = MaterialTheme.typography.titleMedium, modifier = Modifier.width(56.dp))
         if (state.method == ScoreMethod.StandardArray) {
             StandardValuePicker(
                 ability = ability,
@@ -424,12 +428,12 @@ private fun AbilityRow(
                 ),
             ) {
                 Icon(
-                    painterResource(Res.drawable.ic_remove),
+                    painter = painterResource(Res.drawable.ic_remove),
                     contentDescription = stringResource(Res.string.builder_lower, label),
                 )
             }
             Text(
-                base.toString(),
+                text = base.toString(),
                 style = MaterialTheme.typography.titleLarge,
                 modifier = Modifier.widthIn(min = 40.dp).padding(horizontal = 8.dp),
             )
@@ -442,7 +446,7 @@ private fun AbilityRow(
                 ),
             ) {
                 Icon(
-                    painterResource(Res.drawable.ic_add),
+                    painter = painterResource(Res.drawable.ic_add),
                     contentDescription = stringResource(Res.string.builder_raise, label),
                 )
             }
@@ -451,12 +455,12 @@ private fun AbilityRow(
         Column(horizontalAlignment = Alignment.End) {
             val total = base + bonus
             Text(
-                stringResource(Res.string.builder_total, total, formatModifier(abilityModifier(total))),
+                text = stringResource(Res.string.builder_total, total, formatModifier(abilityModifier(total))),
                 style = MaterialTheme.typography.titleMediumEmphasized,
             )
             if (bonus != 0) {
                 Text(
-                    stringResource(Res.string.builder_racial_bonus, formatModifier(bonus)),
+                    text = stringResource(Res.string.builder_racial_bonus, formatModifier(bonus)),
                     style = MaterialTheme.typography.labelMedium,
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                 )
@@ -476,9 +480,9 @@ private fun StandardValuePicker(
     var expanded by remember { mutableStateOf(false) }
     Box {
         OutlinedButton(onClick = { expanded = true }) {
-            Text((scores[ability] ?: 0).toString(), style = MaterialTheme.typography.titleMedium)
+            Text(text = (scores[ability] ?: 0).toString(), style = MaterialTheme.typography.titleMedium)
             Icon(
-                painterResource(Res.drawable.ic_arrow_drop_down),
+                painter = painterResource(Res.drawable.ic_arrow_drop_down),
                 contentDescription = stringResource(Res.string.builder_choose_value, label),
             )
         }
@@ -506,7 +510,7 @@ private fun SkillsStep(state: CharacterBuilderUiState, onAction: (CharacterBuild
     FormColumn {
         if (background != null && background.skills.isNotEmpty()) {
             Text(
-                stringResource(Res.string.builder_skills_from_background),
+                text = stringResource(Res.string.builder_skills_from_background),
                 style = MaterialTheme.typography.titleMedium,
             )
             Skill.entries.filter { it in background.skills }.forEach { skill ->
@@ -514,14 +518,14 @@ private fun SkillsStep(state: CharacterBuilderUiState, onAction: (CharacterBuild
             }
         }
         if (required == 0) {
-            Text(stringResource(Res.string.builder_no_skills), style = MaterialTheme.typography.bodyMedium)
+            Text(text = stringResource(Res.string.builder_no_skills), style = MaterialTheme.typography.bodyMedium)
         } else {
             Text(
-                pluralStringResource(Res.plurals.builder_skills_from_class, required, required),
+                text = pluralStringResource(Res.plurals.builder_skills_from_class, required, required),
                 style = MaterialTheme.typography.titleMedium,
             )
             Text(
-                stringResource(Res.string.builder_skills_chosen, state.skills.size, required),
+                text = stringResource(Res.string.builder_skills_chosen, state.skills.size, required),
                 style = MaterialTheme.typography.bodyMedium,
                 color = MaterialTheme.colorScheme.primary,
             )
@@ -549,7 +553,7 @@ private fun SkillCheckRow(skill: Skill, checked: Boolean, enabled: Boolean, onTo
         // The row handles the click, so the box itself is not clickable (one target for screen readers).
         Checkbox(checked = checked, onCheckedChange = null, enabled = enabled)
         Text(
-            "${skill.label()} (${skill.ability.shortLabel()})",
+            text = "${skill.label()} (${skill.ability.shortLabel()})",
             style = MaterialTheme.typography.bodyLarge,
             modifier = Modifier.padding(start = 12.dp, top = 12.dp, bottom = 12.dp),
         )
@@ -578,7 +582,7 @@ private fun ReviewStep(state: CharacterBuilderUiState, onAction: (CharacterBuild
         if (preview != null) {
             item(key = "subtitle") {
                 Text(
-                    subtitleOf(preview),
+                    text = subtitleOf(preview),
                     style = MaterialTheme.typography.titleMedium,
                     modifier = Modifier.contentMaxWidth().fillMaxWidth().padding(horizontal = 16.dp),
                 )
@@ -591,7 +595,7 @@ private fun ReviewStep(state: CharacterBuilderUiState, onAction: (CharacterBuild
 @PreviewLightDark
 @Composable
 private fun CharacterBuilderScreenLoadingPreview() {
-    PreviewTheme { Surface { CharacterBuilderScreen(CharacterBuilderUiState(), onAction = {}, onClose = {}) } }
+    PreviewTheme { Surface { CharacterBuilderScreen(state = CharacterBuilderUiState(), onAction = {}, onClose = {}) } }
 }
 
 @PreviewLightDark
@@ -660,5 +664,5 @@ private fun CharacterBuilderScreenSkillsPreview() {
 @PreviewLightDark
 @Composable
 private fun CharacterBuilderScreenReviewPreview() {
-    PreviewTheme { Surface { CharacterBuilderScreen(PreviewCharacters.completeBuilder, onAction = {}) } }
+    PreviewTheme { Surface { CharacterBuilderScreen(state = PreviewCharacters.completeBuilder, onAction = {}) } }
 }

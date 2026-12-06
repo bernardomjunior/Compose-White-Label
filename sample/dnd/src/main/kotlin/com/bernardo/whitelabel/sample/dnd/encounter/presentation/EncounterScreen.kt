@@ -104,7 +104,7 @@ fun EncounterScreen(
             if (state.entries.isNotEmpty()) {
                 IconButton(onClick = { onAction(EncounterAction.Clear) }) {
                     Icon(
-                        painterResource(Res.drawable.ic_delete),
+                        painter = painterResource(Res.drawable.ic_delete),
                         contentDescription = stringResource(Res.string.encounter_clear),
                     )
                 }
@@ -117,7 +117,7 @@ fun EncounterScreen(
             contentPadding = PaddingValues(horizontal = 16.dp, vertical = 8.dp),
             verticalArrangement = Arrangement.spacedBy(12.dp),
         ) {
-            item { PartyCard(state.party, onAction) }
+            item { PartyCard(party = state.party, onAction = onAction) }
             item { AssessmentCard(state.assessment) }
             item {
                 Row(horizontalArrangement = Arrangement.spacedBy(8.dp), modifier = Modifier.fillMaxWidth()) {
@@ -134,18 +134,18 @@ fun EncounterScreen(
             item {
                 Row(verticalAlignment = Alignment.CenterVertically, modifier = Modifier.fillMaxWidth()) {
                     Text(
-                        stringResource(Res.string.encounter_monsters),
+                        text = stringResource(Res.string.encounter_monsters),
                         style = MaterialTheme.typography.titleMedium,
                         modifier = Modifier.weight(1f).heading(),
                     )
                     Button(onClick = onAddMonster) {
                         Icon(
-                            painterResource(Res.drawable.ic_add),
+                            painter = painterResource(Res.drawable.ic_add),
                             contentDescription = null,
                             modifier = Modifier.size(18.dp),
                         )
                         Text(
-                            stringResource(Res.string.encounter_add_monster),
+                            text = stringResource(Res.string.encounter_add_monster),
                             modifier = Modifier.padding(start = 8.dp),
                         )
                     }
@@ -155,7 +155,7 @@ fun EncounterScreen(
                 item {
                     Row(verticalAlignment = Alignment.CenterVertically) {
                         Text(
-                            error.message(),
+                            text = error.message(),
                             color = MaterialTheme.colorScheme.error,
                             style = MaterialTheme.typography.bodyMedium,
                             modifier = Modifier.weight(1f),
@@ -169,13 +169,15 @@ fun EncounterScreen(
             if (state.entries.isEmpty() && state.loading.isEmpty()) {
                 item {
                     Text(
-                        stringResource(Res.string.encounter_empty),
+                        text = stringResource(Res.string.encounter_empty),
                         style = MaterialTheme.typography.bodyMedium,
                         color = MaterialTheme.colorScheme.onSurfaceVariant,
                     )
                 }
             }
-            items(state.entries, key = { it.index }) { entry -> EntryRow(entry, onAction) }
+            items(items = state.entries, key = { it.index }) { entry ->
+                EntryRow(entry = entry, onAction = onAction)
+            }
             items(state.loading) { name ->
                 ListItem(
                     colors = pageListItemColors(),
@@ -191,7 +193,7 @@ private fun PartyCard(party: Party, onAction: (EncounterAction) -> Unit) {
     Card(modifier = Modifier.fillMaxWidth()) {
         Column(modifier = Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
             Text(
-                stringResource(Res.string.encounter_party),
+                text = stringResource(Res.string.encounter_party),
                 style = MaterialTheme.typography.titleMedium,
                 modifier = Modifier.heading(),
             )
@@ -227,7 +229,7 @@ private fun AssessmentCard(assessment: EncounterAssessment) {
     Card(modifier = Modifier.fillMaxWidth()) {
         Column(modifier = Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
             Text(
-                stringResource(Res.string.encounter_difficulty),
+                text = stringResource(Res.string.encounter_difficulty),
                 style = MaterialTheme.typography.titleMedium,
                 modifier = Modifier.heading(),
             )
@@ -246,7 +248,7 @@ private fun AssessmentCard(assessment: EncounterAssessment) {
                     } else {
                         Text(
                             text = assessment.difficulty.label(),
-                            style = MaterialTheme.typography.headlineMediumEmphasized
+                            style = MaterialTheme.typography.headlineMediumEmphasized,
                         )
                         Text(
                             text = stringResource(Res.string.encounter_adjusted_xp, assessment.adjustedXp),
@@ -263,7 +265,10 @@ private fun AssessmentCard(assessment: EncounterAssessment) {
                 )
                 StatCard(
                     label = stringResource(Res.string.encounter_multiplier),
-                    value = stringResource(Res.string.encounter_multiplier_value, formatMultiplier(assessment.multiplier)),
+                    value = stringResource(
+                        Res.string.encounter_multiplier_value,
+                        formatMultiplier(assessment.multiplier),
+                    ),
                     modifier = Modifier.weight(1f),
                 )
                 StatCard(
@@ -273,7 +278,7 @@ private fun AssessmentCard(assessment: EncounterAssessment) {
                 )
             }
             Text(
-                stringResource(Res.string.encounter_thresholds),
+                text = stringResource(Res.string.encounter_thresholds),
                 style = MaterialTheme.typography.labelLarge,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
             )
@@ -297,7 +302,7 @@ private fun EntryRow(entry: EncounterEntry, onAction: (EncounterAction) -> Unit)
         colors = pageListItemColors(),
         supportingContent = {
             Text(
-                stringResource(
+                text = stringResource(
                     Res.string.encounter_monster_info,
                     formatChallengeRating(entry.challengeRating),
                     entry.xp,
@@ -306,9 +311,11 @@ private fun EntryRow(entry: EncounterEntry, onAction: (EncounterAction) -> Unit)
         },
         trailingContent = {
             Row(verticalAlignment = Alignment.CenterVertically) {
-                IconButton(onClick = { onAction(EncounterAction.ChangeCount(entry.index, -1)) }) {
+                IconButton(onClick = { onAction(EncounterAction.ChangeCount(index = entry.index, delta = -1)) }) {
                     Icon(
-                        painterResource(if (entry.count > 1) Res.drawable.ic_remove else Res.drawable.ic_delete),
+                        painter = painterResource(
+                            if (entry.count > 1) Res.drawable.ic_remove else Res.drawable.ic_delete,
+                        ),
                         contentDescription = stringResource(
                             if (entry.count > 1) Res.string.encounter_decrease else Res.string.encounter_remove,
                             entry.name,
@@ -317,7 +324,7 @@ private fun EntryRow(entry: EncounterEntry, onAction: (EncounterAction) -> Unit)
                 }
                 Text(text = "${entry.count}", style = MaterialTheme.typography.titleMedium)
                 IconButton(
-                    onClick = { onAction(EncounterAction.ChangeCount(entry.index, +1)) },
+                    onClick = { onAction(EncounterAction.ChangeCount(index = entry.index, delta = +1)) },
                     enabled = entry.count < MAX_COPIES,
                 ) {
                     Icon(
@@ -328,14 +335,14 @@ private fun EntryRow(entry: EncounterEntry, onAction: (EncounterAction) -> Unit)
             }
         },
         modifier = Modifier.fillMaxWidth(),
-    ) { Text(entry.name, style = MaterialTheme.typography.titleMedium) }
+    ) { Text(text = entry.name, style = MaterialTheme.typography.titleMedium) }
 }
 
 /** A label, a value and minus and plus buttons. */
 @Composable
 private fun Stepper(label: String, value: Int, canDecrease: Boolean, canIncrease: Boolean, onChange: (Int) -> Unit) {
     Row(verticalAlignment = Alignment.CenterVertically, modifier = Modifier.fillMaxWidth()) {
-        Text(label, style = MaterialTheme.typography.bodyLarge, modifier = Modifier.weight(1f))
+        Text(text = label, style = MaterialTheme.typography.bodyLarge, modifier = Modifier.weight(1f))
         IconButton(onClick = { onChange(-1) }, enabled = canDecrease) {
             Icon(
                 painter = painterResource(Res.drawable.ic_remove),
@@ -343,13 +350,13 @@ private fun Stepper(label: String, value: Int, canDecrease: Boolean, canIncrease
             )
         }
         Text(
-            "$value",
+            text = "$value",
             style = MaterialTheme.typography.titleMediumEmphasized,
             modifier = Modifier.padding(horizontal = 8.dp),
         )
         IconButton(onClick = { onChange(+1) }, enabled = canIncrease) {
             Icon(
-                painterResource(Res.drawable.ic_add),
+                painter = painterResource(Res.drawable.ic_add),
                 contentDescription = stringResource(Res.string.encounter_increase, label),
             )
         }
@@ -372,8 +379,8 @@ internal fun formatMultiplier(value: Double): String =
     if (value % 1.0 == 0.0) value.toInt().toString() else value.toString()
 
 private val previewEntries = listOf(
-    EncounterEntry("goblin", "Goblin", 0.25, 50, count = 4),
-    EncounterEntry("ogre", "Ogre", 2.0, 450, count = 1),
+    EncounterEntry(index = "goblin", name = "Goblin", challengeRating = 0.25, xp = 50, count = 4),
+    EncounterEntry(index = "ogre", name = "Ogre", challengeRating = 2.0, xp = 450, count = 1),
 )
 
 @PreviewLightDark
@@ -382,7 +389,7 @@ private fun EncounterScreenEmptyPreview() {
     PreviewTheme {
         Surface {
             EncounterScreen(
-                EncounterUiState(),
+                state = EncounterUiState(),
                 onAction = {},
                 onAddMonster = {},
                 onStartCombat = {},
@@ -399,7 +406,7 @@ private fun EncounterScreenContentPreview() {
     PreviewTheme {
         Surface {
             EncounterScreen(
-                EncounterUiState(party = Party(size = 4, level = 3), entries = previewEntries),
+                state = EncounterUiState(party = Party(size = 4, level = 3), entries = previewEntries),
                 onAction = {},
                 onAddMonster = {},
                 onStartCombat = {},

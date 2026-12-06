@@ -65,7 +65,7 @@ fun CharactersScreen(
             if (onOpenSettings != null) {
                 IconButton(onClick = onOpenSettings) {
                     Icon(
-                        painterResource(Res.drawable.ic_settings),
+                        painter = painterResource(Res.drawable.ic_settings),
                         contentDescription = stringResource(Res.string.destination_settings),
                     )
                 }
@@ -90,7 +90,7 @@ fun CharactersScreen(
             }
             ExtendedFloatingActionButton(
                 onClick = onNewCharacter,
-                icon = { Icon(painterResource(Res.drawable.ic_add), contentDescription = null) },
+                icon = { Icon(painter = painterResource(Res.drawable.ic_add), contentDescription = null) },
                 text = { Text(stringResource(Res.string.character_new)) },
                 modifier = Modifier.align(Alignment.BottomEnd).padding(16.dp),
             )
@@ -111,7 +111,7 @@ private fun CharacterList(
         contentPadding = PaddingValues(start = 12.dp, end = 12.dp, top = 8.dp, bottom = 96.dp),
         verticalArrangement = Arrangement.spacedBy(4.dp),
     ) {
-        items(characters, key = { it.id }) { character ->
+        items(items = characters, key = { it.id }) { character ->
             ListItem(
                 colors = pageListItemColors(),
                 selected = CharacterKeys.character(character.id) == selectedKey,
@@ -120,7 +120,7 @@ private fun CharacterList(
                 leadingContent = { Monogram(character.name.take(1).uppercase()) },
                 supportingContent = { Text(subtitleOf(character)) },
             ) {
-                Text(character.name, style = MaterialTheme.typography.titleMedium)
+                Text(text = character.name, style = MaterialTheme.typography.titleMedium)
             }
         }
     }
@@ -129,7 +129,11 @@ private fun CharacterList(
 @PreviewLightDark
 @Composable
 private fun CharactersScreenLoadingPreview() {
-    PreviewTheme { Surface { CharactersScreen(CharactersUiState.Loading, onCharacterClick = {}, onNewCharacter = {}) } }
+    PreviewTheme {
+        Surface {
+            CharactersScreen(state = CharactersUiState.Loading, onCharacterClick = {}, onNewCharacter = {})
+        }
+    }
 }
 
 @PreviewLightDark
@@ -151,5 +155,9 @@ private fun CharactersScreenContentPreview() {
 @PreviewLightDark
 @Composable
 private fun CharactersScreenEmptyPreview() {
-    PreviewTheme { Surface { CharactersScreen(CharactersUiState.Empty, onCharacterClick = {}, onNewCharacter = {}) } }
+    PreviewTheme {
+        Surface {
+            CharactersScreen(state = CharactersUiState.Empty, onCharacterClick = {}, onNewCharacter = {})
+        }
+    }
 }

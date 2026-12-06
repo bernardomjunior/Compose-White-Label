@@ -92,7 +92,7 @@ fun BestiaryScreen(
             if (onOpenEncounter != null) {
                 IconButton(onClick = onOpenEncounter) {
                     Icon(
-                        painterResource(Res.drawable.ic_encounter),
+                        painter = painterResource(Res.drawable.ic_encounter),
                         contentDescription = stringResource(Res.string.encounter_open),
                     )
                 }
@@ -167,7 +167,7 @@ private fun MonsterList(
         contentPadding = PaddingValues(horizontal = 12.dp, vertical = 8.dp),
         verticalArrangement = Arrangement.spacedBy(4.dp),
     ) {
-        items(monsters, key = { it.index }) { monster ->
+        items(items = monsters, key = { it.index }) { monster ->
             // Rows are only composed near the screen, so this loads details for what the user sees.
             LaunchedEffect(monster.index) { onRowShown(monster.index) }
             val brief = briefs[monster.index]
@@ -201,7 +201,7 @@ private fun MonsterList(
                     )
                 },
             ) {
-                Text(monster.name, style = MaterialTheme.typography.titleMedium)
+                Text(text = monster.name, style = MaterialTheme.typography.titleMedium)
             }
         }
     }

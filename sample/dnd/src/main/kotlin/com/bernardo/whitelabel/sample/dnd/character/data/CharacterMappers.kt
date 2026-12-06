@@ -17,7 +17,7 @@ internal fun BuilderRaceDto.toRaceOption() = RaceOption(
     speed = speed,
     abilityBonuses = abilityBonuses
         .mapNotNull { bonus -> Ability.fromApiIndex(bonus.abilityScore.index)?.let { it to bonus.bonus } }
-        .groupBy({ it.first }, { it.second })
+        .groupBy(keySelector = { it.first }, valueTransform = { it.second })
         .mapValues { (_, bonuses) -> bonuses.sum() },
 )
 

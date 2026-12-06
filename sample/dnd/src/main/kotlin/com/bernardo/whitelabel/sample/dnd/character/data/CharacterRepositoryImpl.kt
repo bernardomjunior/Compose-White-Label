@@ -85,4 +85,4 @@ private fun String.decodeScores(default: Int): Map<Ability, Int> {
 
 private fun String.splitList(): List<String> = split(',').map(String::trim).filter(String::isNotEmpty)
 
-private fun String.oneLine(): String = replace('\n', ' ').replace('\t', ' ')
+private fun String.oneLine(): String = replace(oldChar = '\n', newChar = ' ').replace(oldChar = '\t', newChar = ' ')

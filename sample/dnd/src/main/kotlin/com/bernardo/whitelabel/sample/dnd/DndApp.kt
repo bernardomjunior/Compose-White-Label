@@ -98,7 +98,7 @@ fun DndApp(modifier: Modifier = Modifier, onDarkThemeChange: (Boolean) -> Unit =
     SystemBackHandler(enabled = settingsOpen, onBack = closeSettings)
     // The encounter builder handles back itself while its monster picker is open (it registers later, so it wins).
     SystemBackHandler(enabled = encounterOpen && !settingsOpen, onBack = closeEncounter)
-    BrandTheme(brand, darkTheme = darkTheme) {
+    BrandTheme(brand = brand, darkTheme = darkTheme) {
         DndShell(
             features = features,
             isOffline = isOffline,
@@ -227,37 +227,37 @@ private fun DndDestination.toAppDestination(): AppDestination = when (this) {
     DndDestination.Characters -> AppDestination(
         key = this,
         label = stringResource(Res.string.destination_characters),
-        icon = { Icon(painterResource(Res.drawable.ic_character), contentDescription = null) },
+        icon = { Icon(painter = painterResource(Res.drawable.ic_character), contentDescription = null) },
     )
 
     DndDestination.Bestiary -> AppDestination(
         key = this,
         label = stringResource(Res.string.destination_bestiary),
-        icon = { Icon(painterResource(Res.drawable.ic_bestiary), contentDescription = null) },
+        icon = { Icon(painter = painterResource(Res.drawable.ic_bestiary), contentDescription = null) },
     )
 
     DndDestination.Spellbook -> AppDestination(
         key = this,
         label = stringResource(Res.string.destination_spellbook),
-        icon = { Icon(painterResource(Res.drawable.ic_spellbook), contentDescription = null) },
+        icon = { Icon(painter = painterResource(Res.drawable.ic_spellbook), contentDescription = null) },
     )
 
     DndDestination.Reference -> AppDestination(
         key = this,
         label = stringResource(Res.string.destination_reference),
-        icon = { Icon(painterResource(Res.drawable.ic_reference), contentDescription = null) },
+        icon = { Icon(painter = painterResource(Res.drawable.ic_reference), contentDescription = null) },
     )
 
     DndDestination.Favorites -> AppDestination(
         key = this,
         label = stringResource(Res.string.destination_favorites),
-        icon = { Icon(painterResource(Res.drawable.ic_star), contentDescription = null) },
+        icon = { Icon(painter = painterResource(Res.drawable.ic_star), contentDescription = null) },
     )
 
     DndDestination.Settings -> AppDestination(
         key = this,
         label = stringResource(Res.string.destination_settings),
-        icon = { Icon(painterResource(Res.drawable.ic_settings), contentDescription = null) },
+        icon = { Icon(painter = painterResource(Res.drawable.ic_settings), contentDescription = null) },
     )
 }
 

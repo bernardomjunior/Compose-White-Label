@@ -70,7 +70,7 @@ data class Combat(
     fun add(draft: Combatant): Combat = copy(
         combatants = combatants + draft.copy(
             id = nextId,
-            hitPoints = draft.hitPoints.coerceIn(0, draft.maxHitPoints),
+            hitPoints = draft.hitPoints.coerceIn(minimumValue = 0, maximumValue = draft.maxHitPoints),
         ),
         nextId = nextId + 1,
     )

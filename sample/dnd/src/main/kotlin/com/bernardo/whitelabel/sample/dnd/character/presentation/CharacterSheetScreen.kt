@@ -91,7 +91,7 @@ fun CharacterSheetScreen(
             if (character != null) {
                 IconButton(onClick = { confirmDelete = true }) {
                     Icon(
-                        painterResource(Res.drawable.ic_delete),
+                        painter = painterResource(Res.drawable.ic_delete),
                         contentDescription = stringResource(Res.string.character_delete),
                     )
                 }
@@ -195,10 +195,9 @@ internal fun LazyListScope.characterSheet(character: Character) {
             SectionTitle(stringResource(Res.string.sheet_skills))
             Skill.entries.forEach { skill ->
                 SkillRow(
-                    skill,
-                    character.skillBonus(skill),
-                    proficient =
-                    skill in character.skills,
+                    skill = skill,
+                    bonus = character.skillBonus(skill),
+                    proficient = skill in character.skills,
                 )
             }
         }
@@ -207,14 +206,16 @@ internal fun LazyListScope.characterSheet(character: Character) {
         item(key = "equipment") {
             Column(modifier = section, verticalArrangement = Arrangement.spacedBy(4.dp)) {
                 SectionTitle(stringResource(Res.string.sheet_equipment))
-                character.equipment.forEach { Text("• ${it.label()}", style = MaterialTheme.typography.bodyLarge) }
+                character.equipment.forEach { Text(text = "• ${it.label()}", style = MaterialTheme.typography.bodyLarge) }
                 if (character.equipmentChoices.isNotEmpty()) {
                     Text(
-                        stringResource(Res.string.sheet_equipment_choices),
+                        text = stringResource(Res.string.sheet_equipment_choices),
                         style = MaterialTheme.typography.titleSmall,
                         modifier = Modifier.padding(top = 8.dp),
                     )
-                    character.equipmentChoices.forEach { Text("• $it", style = MaterialTheme.typography.bodyMedium) }
+                    character.equipmentChoices.forEach {
+                        Text(text = "• $it", style = MaterialTheme.typography.bodyMedium)
+                    }
                 }
             }
         }
@@ -224,7 +225,7 @@ internal fun LazyListScope.characterSheet(character: Character) {
 @Composable
 private fun SectionTitle(text: String) {
     Text(
-        text,
+        text = text,
         style = MaterialTheme.typography.titleLargeEmphasized,
         color = MaterialTheme.colorScheme.primary,
         modifier = Modifier.heading(),
@@ -244,13 +245,20 @@ private fun AbilityCard(character: Character, ability: Ability, modifier: Modifi
             modifier = Modifier.padding(horizontal = 16.dp, vertical = 12.dp),
             horizontalAlignment = Alignment.CenterHorizontally,
         ) {
-            Text(ability.shortLabel(), style = MaterialTheme.typography.labelLarge)
-            Text(formatModifier(character.modifier(ability)), style = MaterialTheme.typography.headlineSmallEmphasized)
-            Text(character.score(ability).toString(), style = MaterialTheme.typography.bodyMedium)
+            Text(text = ability.shortLabel(), style = MaterialTheme.typography.labelLarge)
+            Text(
+                text = formatModifier(character.modifier(ability)),
+                style = MaterialTheme.typography.headlineSmallEmphasized,
+            )
+            Text(text = character.score(ability).toString(), style = MaterialTheme.typography.bodyMedium)
             Text(
                 text = stringResource(Res.string.sheet_save, formatModifier(character.savingThrow(ability))),
                 style = MaterialTheme.typography.labelMedium,
-                color = if (proficientSave) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.onSurfaceVariant,
+                color = if (proficientSave) {
+                    MaterialTheme.colorScheme.primary
+                } else {
+                    MaterialTheme.colorScheme.onSurfaceVariant
+                },
                 fontWeight = if (proficientSave) FontWeight.Bold else null,
             )
         }
@@ -274,7 +282,7 @@ private fun SkillRow(skill: Skill, bonus: Int, proficient: Boolean, modifier: Mo
         )
         if (proficient) {
             Text(
-                stringResource(Res.string.sheet_proficient),
+                text = stringResource(Res.string.sheet_proficient),
                 style = MaterialTheme.typography.labelMedium,
                 color = MaterialTheme.colorScheme.primary,
             )
@@ -285,7 +293,7 @@ private fun SkillRow(skill: Skill, bonus: Int, proficient: Boolean, modifier: Mo
 @PreviewLightDark
 @Composable
 private fun CharacterSheetScreenLoadingPreview() {
-    PreviewTheme { Surface { CharacterSheetScreen(CharacterSheetUiState.Loading, onAction = {}, onBack = {}) } }
+    PreviewTheme { Surface { CharacterSheetScreen(state = CharacterSheetUiState.Loading, onAction = {}, onBack = {}) } }
 }
 
 @PreviewLightDark
@@ -293,7 +301,11 @@ private fun CharacterSheetScreenLoadingPreview() {
 private fun CharacterSheetScreenContentPreview() {
     PreviewTheme {
         Surface {
-            CharacterSheetScreen(CharacterSheetUiState.Content(PreviewCharacters.elara), onAction = {}, onBack = {})
+            CharacterSheetScreen(
+                state = CharacterSheetUiState.Content(PreviewCharacters.elara),
+                onAction = {},
+                onBack = {},
+            )
         }
     }
 }
@@ -301,5 +313,5 @@ private fun CharacterSheetScreenContentPreview() {
 @PreviewLightDark
 @Composable
 private fun CharacterSheetScreenMissingPreview() {
-    PreviewTheme { Surface { CharacterSheetScreen(CharacterSheetUiState.Missing, onAction = {}) } }
+    PreviewTheme { Surface { CharacterSheetScreen(state = CharacterSheetUiState.Missing, onAction = {}) } }
 }

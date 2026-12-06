@@ -35,8 +35,8 @@ fun AppTopBarLayout(
     val scrollBehavior = TopAppBarDefaults.exitUntilCollapsedScrollBehavior()
     Column(modifier = modifier.fillMaxSize().nestedScroll(scrollBehavior.nestedScrollConnection)) {
         LargeFlexibleTopAppBar(
-            title = { Text(title, maxLines = 2, overflow = TextOverflow.Ellipsis) },
-            subtitle = subtitle?.let { { Text(it, maxLines = 1, overflow = TextOverflow.Ellipsis) } },
+            title = { Text(text = title, maxLines = 2, overflow = TextOverflow.Ellipsis) },
+            subtitle = subtitle?.let { { Text(text = it, maxLines = 1, overflow = TextOverflow.Ellipsis) } },
             navigationIcon = navigationIcon,
             actions = actions,
             scrollBehavior = scrollBehavior,

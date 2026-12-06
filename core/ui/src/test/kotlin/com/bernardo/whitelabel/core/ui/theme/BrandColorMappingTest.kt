@@ -44,23 +44,26 @@ class BrandColorMappingTest {
     fun mapsEveryBrandTokenToItsMaterialRole() {
         val scheme = tokens.toColorScheme(dark = false)
 
-        assertEquals(Color(0xFF111111), scheme.primary)
-        assertEquals(Color(0xFF444444), scheme.onPrimaryContainer)
-        assertEquals(Color(0xFF777777), scheme.secondaryContainer)
-        assertEquals(Color(0xFFCCCCCC), scheme.onTertiaryContainer)
-        assertEquals(Color(0xFFDDDDDD), scheme.background)
-        assertEquals(Color(0xFF040404), scheme.onSurfaceVariant)
-        assertEquals(Color(0xFF050505), scheme.outline)
-        assertEquals(Color(0xFF060606), scheme.outlineVariant)
-        assertEquals(Color(0xFF090909), scheme.surfaceContainerLowest)
-        assertEquals(Color(0xFF0B0B0B), scheme.surfaceContainer)
-        assertEquals(Color(0xFF0D0D0D), scheme.surfaceContainerHighest)
-        assertEquals(Color(0xFF101010), scheme.inversePrimary)
-        assertEquals(Color(0xFF111111), scheme.surfaceTint)
+        assertEquals(expected = Color(0xFF111111), actual = scheme.primary)
+        assertEquals(expected = Color(0xFF444444), actual = scheme.onPrimaryContainer)
+        assertEquals(expected = Color(0xFF777777), actual = scheme.secondaryContainer)
+        assertEquals(expected = Color(0xFFCCCCCC), actual = scheme.onTertiaryContainer)
+        assertEquals(expected = Color(0xFFDDDDDD), actual = scheme.background)
+        assertEquals(expected = Color(0xFF040404), actual = scheme.onSurfaceVariant)
+        assertEquals(expected = Color(0xFF050505), actual = scheme.outline)
+        assertEquals(expected = Color(0xFF060606), actual = scheme.outlineVariant)
+        assertEquals(expected = Color(0xFF090909), actual = scheme.surfaceContainerLowest)
+        assertEquals(expected = Color(0xFF0B0B0B), actual = scheme.surfaceContainer)
+        assertEquals(expected = Color(0xFF0D0D0D), actual = scheme.surfaceContainerHighest)
+        assertEquals(expected = Color(0xFF101010), actual = scheme.inversePrimary)
+        assertEquals(expected = Color(0xFF111111), actual = scheme.surfaceTint)
     }
 
     @Test
     fun darkAndLightKeepTheSameBrandTokens() {
-        assertEquals(tokens.toColorScheme(dark = false).primary, tokens.toColorScheme(dark = true).primary)
+        assertEquals(
+            expected = tokens.toColorScheme(dark = false).primary,
+            actual = tokens.toColorScheme(dark = true).primary,
+        )
     }
 }

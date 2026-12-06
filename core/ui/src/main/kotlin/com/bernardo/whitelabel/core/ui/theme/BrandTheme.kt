@@ -19,10 +19,10 @@ import com.bernardo.whitelabel.core.brand.BrandPaper
 @Composable
 fun BrandTheme(brand: BrandConfig, darkTheme: Boolean = isSystemInDarkTheme(), content: @Composable () -> Unit) {
     val tokens = if (darkTheme) brand.colors.dark else brand.colors.light
-    val colorScheme = remember(tokens, darkTheme) { tokens.toColorScheme(darkTheme) }
+    val colorScheme = remember(key1 = tokens, key2 = darkTheme) { tokens.toColorScheme(darkTheme) }
     val fonts = LocalBrandFonts.current
     val baseTypography = MaterialTheme.typography
-    val typography = remember(fonts, baseTypography) {
+    val typography = remember(key1 = fonts, key2 = baseTypography) {
         if (fonts == null) baseTypography else baseTypography.withFonts(fonts)
     }
     CompositionLocalProvider(LocalPaper provides tokens.paper) {

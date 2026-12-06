@@ -16,7 +16,10 @@ import kotlin.time.Clock
 /** Koin bindings of the character builder feature. Included by `dndModule`. */
 internal val characterModule = module {
     single<CharacterRepository> {
-        CharacterRepositoryImpl(get<DndDatabase>().characterDao(), now = { Clock.System.now().toEpochMilliseconds() })
+        CharacterRepositoryImpl(
+            dao = get<DndDatabase>().characterDao(),
+            now = { Clock.System.now().toEpochMilliseconds() },
+        )
     }
     single<CharacterOptionsRepository> { CharacterOptionsRepositoryImpl(get()) }
     viewModelOf(::CharactersViewModel)

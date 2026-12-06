@@ -14,6 +14,9 @@ import org.jetbrains.compose.resources.stringResource
 internal fun BackNavigationIcon(onBack: (() -> Unit)?) {
     if (onBack == null) return
     IconButton(onClick = onBack) {
-        Icon(painterResource(Res.drawable.ic_arrow_back), contentDescription = stringResource(Res.string.action_back))
+        Icon(
+            painter = painterResource(Res.drawable.ic_arrow_back),
+            contentDescription = stringResource(Res.string.action_back),
+        )
     }
 }
