@@ -52,6 +52,7 @@ class MonsterDetailViewModel(
                     )
                 }
             }
+
             MonsterDetailAction.Retry -> load()
         }
     }

@@ -25,15 +25,15 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.tooling.preview.PreviewLightDark
 import androidx.compose.ui.unit.dp
-import com.bernardo.whitelabel.core.ui.layout.AppLazyColumn
 import com.bernardo.whitelabel.core.ui.components.AppTopBarLayout
 import com.bernardo.whitelabel.core.ui.components.pageListItemColors
+import com.bernardo.whitelabel.core.ui.layout.AppLazyColumn
 import com.bernardo.whitelabel.core.ui.theme.PreviewTheme
 import com.bernardo.whitelabel.sample.dnd.bestiary.domain.formatChallengeRating
 import com.bernardo.whitelabel.sample.dnd.common.domain.DataError
 import com.bernardo.whitelabel.sample.dnd.common.presentation.BackNavigationIcon
-import com.bernardo.whitelabel.sample.dnd.common.presentation.heading
 import com.bernardo.whitelabel.sample.dnd.common.presentation.StatCard
+import com.bernardo.whitelabel.sample.dnd.common.presentation.heading
 import com.bernardo.whitelabel.sample.dnd.common.presentation.message
 import com.bernardo.whitelabel.sample.dnd.encounter.domain.Difficulty
 import com.bernardo.whitelabel.sample.dnd.encounter.domain.EncounterAssessment
@@ -46,9 +46,9 @@ import com.bernardo.whitelabel.sample.dnd.generated.resources.encounter_adjusted
 import com.bernardo.whitelabel.sample.dnd.generated.resources.encounter_clear
 import com.bernardo.whitelabel.sample.dnd.generated.resources.encounter_decrease
 import com.bernardo.whitelabel.sample.dnd.generated.resources.encounter_difficulty
-import com.bernardo.whitelabel.sample.dnd.generated.resources.encounter_difficulty_empty
 import com.bernardo.whitelabel.sample.dnd.generated.resources.encounter_difficulty_deadly
 import com.bernardo.whitelabel.sample.dnd.generated.resources.encounter_difficulty_easy
+import com.bernardo.whitelabel.sample.dnd.generated.resources.encounter_difficulty_empty
 import com.bernardo.whitelabel.sample.dnd.generated.resources.encounter_difficulty_hard
 import com.bernardo.whitelabel.sample.dnd.generated.resources.encounter_difficulty_medium
 import com.bernardo.whitelabel.sample.dnd.generated.resources.encounter_difficulty_trivial
@@ -60,17 +60,17 @@ import com.bernardo.whitelabel.sample.dnd.generated.resources.encounter_monster_
 import com.bernardo.whitelabel.sample.dnd.generated.resources.encounter_monsters
 import com.bernardo.whitelabel.sample.dnd.generated.resources.encounter_multiplier
 import com.bernardo.whitelabel.sample.dnd.generated.resources.encounter_multiplier_value
+import com.bernardo.whitelabel.sample.dnd.generated.resources.encounter_open_tracker
 import com.bernardo.whitelabel.sample.dnd.generated.resources.encounter_party
 import com.bernardo.whitelabel.sample.dnd.generated.resources.encounter_party_level
 import com.bernardo.whitelabel.sample.dnd.generated.resources.encounter_party_size
 import com.bernardo.whitelabel.sample.dnd.generated.resources.encounter_remove
+import com.bernardo.whitelabel.sample.dnd.generated.resources.encounter_start_combat
 import com.bernardo.whitelabel.sample.dnd.generated.resources.encounter_threshold_deadly
 import com.bernardo.whitelabel.sample.dnd.generated.resources.encounter_threshold_easy
 import com.bernardo.whitelabel.sample.dnd.generated.resources.encounter_threshold_hard
 import com.bernardo.whitelabel.sample.dnd.generated.resources.encounter_threshold_medium
 import com.bernardo.whitelabel.sample.dnd.generated.resources.encounter_thresholds
-import com.bernardo.whitelabel.sample.dnd.generated.resources.encounter_open_tracker
-import com.bernardo.whitelabel.sample.dnd.generated.resources.encounter_start_combat
 import com.bernardo.whitelabel.sample.dnd.generated.resources.encounter_title
 import com.bernardo.whitelabel.sample.dnd.generated.resources.encounter_total_xp
 import com.bernardo.whitelabel.sample.dnd.generated.resources.encounter_xp_each
@@ -103,7 +103,10 @@ fun EncounterScreen(
         actions = {
             if (state.entries.isNotEmpty()) {
                 IconButton(onClick = { onAction(EncounterAction.Clear) }) {
-                    Icon(painterResource(Res.drawable.ic_delete), contentDescription = stringResource(Res.string.encounter_clear))
+                    Icon(
+                        painterResource(Res.drawable.ic_delete),
+                        contentDescription = stringResource(Res.string.encounter_clear),
+                    )
                 }
             }
         },
@@ -118,7 +121,11 @@ fun EncounterScreen(
             item { AssessmentCard(state.assessment) }
             item {
                 Row(horizontalArrangement = Arrangement.spacedBy(8.dp), modifier = Modifier.fillMaxWidth()) {
-                    Button(onClick = onStartCombat, enabled = state.entries.isNotEmpty(), modifier = Modifier.weight(1f)) {
+                    Button(
+                        onClick = onStartCombat,
+                        enabled = state.entries.isNotEmpty(),
+                        modifier = Modifier.weight(1f),
+                    ) {
                         Text(stringResource(Res.string.encounter_start_combat))
                     }
                     OutlinedButton(onClick = onOpenTracker) { Text(stringResource(Res.string.encounter_open_tracker)) }
@@ -132,8 +139,15 @@ fun EncounterScreen(
                         modifier = Modifier.weight(1f).heading(),
                     )
                     Button(onClick = onAddMonster) {
-                        Icon(painterResource(Res.drawable.ic_add), contentDescription = null, modifier = Modifier.size(18.dp))
-                        Text(stringResource(Res.string.encounter_add_monster), modifier = Modifier.padding(start = 8.dp))
+                        Icon(
+                            painterResource(Res.drawable.ic_add),
+                            contentDescription = null,
+                            modifier = Modifier.size(18.dp),
+                        )
+                        Text(
+                            stringResource(Res.string.encounter_add_monster),
+                            modifier = Modifier.padding(start = 8.dp),
+                        )
                     }
                 }
             }
@@ -225,7 +239,10 @@ private fun AssessmentCard(assessment: EncounterAssessment) {
             ) {
                 Column(modifier = Modifier.padding(16.dp)) {
                     if (isEmpty) {
-                        Text(stringResource(Res.string.encounter_difficulty_empty), style = MaterialTheme.typography.bodyLarge)
+                        Text(
+                            stringResource(Res.string.encounter_difficulty_empty),
+                            style = MaterialTheme.typography.bodyLarge,
+                        )
                     } else {
                         Text(assessment.difficulty.label(), style = MaterialTheme.typography.headlineMediumEmphasized)
                         Text(
@@ -236,13 +253,21 @@ private fun AssessmentCard(assessment: EncounterAssessment) {
                 }
             }
             Row(horizontalArrangement = Arrangement.spacedBy(8.dp), modifier = Modifier.fillMaxWidth()) {
-                StatCard(stringResource(Res.string.encounter_total_xp), assessment.totalXp.toString(), Modifier.weight(1f))
+                StatCard(
+                    stringResource(Res.string.encounter_total_xp),
+                    assessment.totalXp.toString(),
+                    Modifier.weight(1f),
+                )
                 StatCard(
                     stringResource(Res.string.encounter_multiplier),
                     stringResource(Res.string.encounter_multiplier_value, formatMultiplier(assessment.multiplier)),
                     Modifier.weight(1f),
                 )
-                StatCard(stringResource(Res.string.encounter_xp_each), assessment.xpPerCharacter.toString(), Modifier.weight(1f))
+                StatCard(
+                    stringResource(Res.string.encounter_xp_each),
+                    assessment.xpPerCharacter.toString(),
+                    Modifier.weight(1f),
+                )
             }
             Text(
                 stringResource(Res.string.encounter_thresholds),
@@ -305,17 +330,14 @@ private fun EntryRow(entry: EncounterEntry, onAction: (EncounterAction) -> Unit)
 
 /** A label, a value and minus and plus buttons. */
 @Composable
-private fun Stepper(
-    label: String,
-    value: Int,
-    canDecrease: Boolean,
-    canIncrease: Boolean,
-    onChange: (Int) -> Unit,
-) {
+private fun Stepper(label: String, value: Int, canDecrease: Boolean, canIncrease: Boolean, onChange: (Int) -> Unit) {
     Row(verticalAlignment = Alignment.CenterVertically, modifier = Modifier.fillMaxWidth()) {
         Text(label, style = MaterialTheme.typography.bodyLarge, modifier = Modifier.weight(1f))
         IconButton(onClick = { onChange(-1) }, enabled = canDecrease) {
-            Icon(painterResource(Res.drawable.ic_remove), contentDescription = stringResource(Res.string.encounter_decrease, label))
+            Icon(
+                painterResource(Res.drawable.ic_remove),
+                contentDescription = stringResource(Res.string.encounter_decrease, label),
+            )
         }
         Text(
             "$value",
@@ -323,7 +345,10 @@ private fun Stepper(
             modifier = Modifier.padding(horizontal = 8.dp),
         )
         IconButton(onClick = { onChange(+1) }, enabled = canIncrease) {
-            Icon(painterResource(Res.drawable.ic_add), contentDescription = stringResource(Res.string.encounter_increase, label))
+            Icon(
+                painterResource(Res.drawable.ic_add),
+                contentDescription = stringResource(Res.string.encounter_increase, label),
+            )
         }
     }
 }

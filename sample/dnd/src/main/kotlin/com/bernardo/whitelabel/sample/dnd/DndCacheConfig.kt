@@ -12,7 +12,4 @@ import kotlin.time.Duration.Companion.days
  * content almost never changes, so the default is long. A stale entry is still used as a fallback
  * when the API cannot be reached.
  */
-data class DndCacheConfig(
-    val enabled: Boolean = true,
-    val timeToLive: Duration = 7.days,
-)
+data class DndCacheConfig(val enabled: Boolean = true, val timeToLive: Duration = 7.days)

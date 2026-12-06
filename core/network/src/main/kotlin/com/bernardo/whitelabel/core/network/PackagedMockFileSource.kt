@@ -24,9 +24,7 @@ private const val PACKAGED_MOCKS_INDEX = "index.json"
 fun packagedMockFileSource(readBytes: suspend (path: String) -> ByteArray): MockFileSource =
     PackagedMockFileSource(readBytes)
 
-private class PackagedMockFileSource(
-    private val readBytes: suspend (path: String) -> ByteArray,
-) : MockFileSource {
+private class PackagedMockFileSource(private val readBytes: suspend (path: String) -> ByteArray) : MockFileSource {
 
     override suspend fun listMockFiles(): List<String> =
         Json.decodeFromString(ListSerializer(String.serializer()), read(PACKAGED_MOCKS_INDEX))

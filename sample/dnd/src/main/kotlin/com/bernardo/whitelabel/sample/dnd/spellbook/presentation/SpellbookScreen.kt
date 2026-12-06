@@ -16,12 +16,12 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.tooling.preview.PreviewLightDark
 import androidx.compose.ui.unit.dp
-import com.bernardo.whitelabel.core.ui.layout.AppLazyColumn
 import com.bernardo.whitelabel.core.ui.components.AppTopBarLayout
-import com.bernardo.whitelabel.core.ui.components.pageListItemColors
 import com.bernardo.whitelabel.core.ui.components.EmptyState
 import com.bernardo.whitelabel.core.ui.components.ErrorState
 import com.bernardo.whitelabel.core.ui.components.LoadingState
+import com.bernardo.whitelabel.core.ui.components.pageListItemColors
+import com.bernardo.whitelabel.core.ui.layout.AppLazyColumn
 import com.bernardo.whitelabel.core.ui.theme.PreviewTheme
 import com.bernardo.whitelabel.sample.dnd.common.domain.DataError
 import com.bernardo.whitelabel.sample.dnd.common.presentation.FavoriteToggle
@@ -95,16 +95,19 @@ fun SpellbookScreen(
         Box(modifier = Modifier.weight(1f)) {
             when (list) {
                 SpellListState.Loading -> LoadingState()
+
                 SpellListState.Empty -> EmptyState(
                     title = stringResource(Res.string.spellbook_empty_title),
                     message = stringResource(Res.string.spellbook_empty_message),
                 )
+
                 is SpellListState.Error -> ErrorState(
                     title = stringResource(Res.string.error_title),
                     message = list.error.message(),
                     retryLabel = stringResource(Res.string.action_retry),
                     onRetry = { onAction(SpellbookAction.Retry) },
                 )
+
                 is SpellListState.Content -> SpellList(
                     spells = list.spells,
                     favorites = state.favorites,

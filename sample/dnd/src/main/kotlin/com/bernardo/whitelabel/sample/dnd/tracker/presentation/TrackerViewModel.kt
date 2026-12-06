@@ -55,19 +55,32 @@ class TrackerViewModel(
     fun onAction(action: TrackerAction) {
         when (action) {
             is TrackerAction.AddEncounter -> action.entries.forEach { addMonster(it.index, it.name, it.count) }
+
             is TrackerAction.AddMonster -> addMonster(action.index, action.name, count = 1)
+
             is TrackerAction.AddCharacter -> addCharacter(action.characterId)
+
             is TrackerAction.SetInitiative -> mutate { it.setInitiative(action.id, action.initiative) }
+
             is TrackerAction.Damage -> mutate { it.damage(action.id, action.amount) }
+
             is TrackerAction.Heal -> mutate { it.heal(action.id, action.amount) }
+
             is TrackerAction.ToggleCondition -> mutate { it.toggleCondition(action.id, action.condition) }
+
             is TrackerAction.Remove -> mutate { it.remove(action.id) }
+
             TrackerAction.RollInitiatives -> mutate { it.rollMissingInitiatives(rollD20) }
+
             // Starting rolls for whoever has no initiative yet, so the order is complete.
             TrackerAction.Start -> mutate { it.rollMissingInitiatives(rollD20).start() }
+
             TrackerAction.NextTurn -> mutate { it.nextTurn() }
+
             TrackerAction.End -> mutate { it.end() }
+
             TrackerAction.Clear -> mutate { it.clear() }
+
             TrackerAction.DismissError -> _state.update { it.copy(error = null) }
         }
     }

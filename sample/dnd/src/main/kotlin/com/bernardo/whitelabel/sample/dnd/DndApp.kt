@@ -107,9 +107,11 @@ fun DndApp(modifier: Modifier = Modifier, onDarkThemeChange: (Boolean) -> Unit =
                 settingsOpen -> {
                     { SettingsRoute(onBack = closeSettings) }
                 }
+
                 encounterOpen && features.encounters -> {
                     { EncounterRoute(onBack = closeEncounter) }
                 }
+
                 else -> null
             },
             onDestinationSelected = {
@@ -125,6 +127,7 @@ fun DndApp(modifier: Modifier = Modifier, onDarkThemeChange: (Boolean) -> Unit =
                         null
                     },
                 )
+
                 DndDestination.Bestiary -> BestiaryRoute(
                     onOpenEncounter = if (features.encounters) {
                         { encounterOpen = true }
@@ -132,9 +135,13 @@ fun DndApp(modifier: Modifier = Modifier, onDarkThemeChange: (Boolean) -> Unit =
                         null
                     },
                 )
+
                 DndDestination.Spellbook -> SpellbookRoute()
+
                 DndDestination.Reference -> ReferenceRoute()
+
                 DndDestination.Favorites -> FavoritesRoute()
+
                 DndDestination.Settings -> SettingsRoute()
             }
         }
@@ -222,26 +229,31 @@ private fun DndDestination.toAppDestination(): AppDestination = when (this) {
         label = stringResource(Res.string.destination_characters),
         icon = { Icon(painterResource(Res.drawable.ic_character), contentDescription = null) },
     )
+
     DndDestination.Bestiary -> AppDestination(
         key = this,
         label = stringResource(Res.string.destination_bestiary),
         icon = { Icon(painterResource(Res.drawable.ic_bestiary), contentDescription = null) },
     )
+
     DndDestination.Spellbook -> AppDestination(
         key = this,
         label = stringResource(Res.string.destination_spellbook),
         icon = { Icon(painterResource(Res.drawable.ic_spellbook), contentDescription = null) },
     )
+
     DndDestination.Reference -> AppDestination(
         key = this,
         label = stringResource(Res.string.destination_reference),
         icon = { Icon(painterResource(Res.drawable.ic_reference), contentDescription = null) },
     )
+
     DndDestination.Favorites -> AppDestination(
         key = this,
         label = stringResource(Res.string.destination_favorites),
         icon = { Icon(painterResource(Res.drawable.ic_star), contentDescription = null) },
     )
+
     DndDestination.Settings -> AppDestination(
         key = this,
         label = stringResource(Res.string.destination_settings),

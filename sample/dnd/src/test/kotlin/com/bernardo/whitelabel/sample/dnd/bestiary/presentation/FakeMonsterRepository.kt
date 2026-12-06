@@ -8,7 +8,8 @@ import com.bernardo.whitelabel.sample.dnd.common.domain.DataError
 
 /** Records calls and answers with the next queued result (or the last one, once the queue is down to it). */
 internal class FakeMonsterRepository(
-    listResults: List<DataResult<List<MonsterSummary>, DataError>> = listOf(DataResult.Success(PreviewMonsters.summaries)),
+    listResults: List<DataResult<List<MonsterSummary>, DataError>> =
+        listOf(DataResult.Success(PreviewMonsters.summaries)),
     detailResults: List<DataResult<Monster, DataError>> = listOf(DataResult.Success(PreviewMonsters.goblin)),
 ) : MonsterRepository {
 
@@ -18,7 +19,10 @@ internal class FakeMonsterRepository(
     private val listQueue = ArrayDeque(listResults)
     private val detailQueue = ArrayDeque(detailResults)
 
-    override suspend fun monsters(query: String, challengeRating: Double?): DataResult<List<MonsterSummary>, DataError> {
+    override suspend fun monsters(
+        query: String,
+        challengeRating: Double?,
+    ): DataResult<List<MonsterSummary>, DataError> {
         listCalls += query to challengeRating
         return if (listQueue.size > 1) listQueue.removeFirst() else listQueue.first()
     }

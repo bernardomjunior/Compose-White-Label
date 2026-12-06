@@ -45,6 +45,7 @@ internal class MockRepository(
                     errors += "$path: ${result.error}"
                     null
                 }
+
                 is DataResult.Success -> result.value
             }
         }

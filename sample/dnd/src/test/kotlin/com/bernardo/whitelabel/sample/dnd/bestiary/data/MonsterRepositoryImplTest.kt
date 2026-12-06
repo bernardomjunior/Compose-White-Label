@@ -45,7 +45,9 @@ class MonsterRepositoryImplTest {
     fun detailIsMapped() = runTest {
         val client = FakeNetworkClient { FakeResponse.Ok(DETAIL_JSON) }
 
-        val monster = assertIs<DataResult.Success<Monster>>(MonsterRepositoryImpl(testSrdApi(client)).monster("lion")).value
+        val monster = assertIs<DataResult.Success<Monster>>(
+            MonsterRepositoryImpl(testSrdApi(client)).monster("lion"),
+        ).value
 
         assertEquals("/monsters/lion", client.requests.single().path)
         assertEquals("Lion", monster.name)
@@ -63,7 +65,9 @@ class MonsterRepositoryImplTest {
     fun theImagePathBecomesAFullUrlOnTheApiHost() = runTest {
         val client = FakeNetworkClient { FakeResponse.Ok(DETAIL_JSON) }
 
-        val monster = assertIs<DataResult.Success<Monster>>(MonsterRepositoryImpl(testSrdApi(client)).monster("lion")).value
+        val monster = assertIs<DataResult.Success<Monster>>(
+            MonsterRepositoryImpl(testSrdApi(client)).monster("lion"),
+        ).value
 
         assertEquals("$TEST_ORIGIN/api/images/monsters/lion.png", monster.imageUrl)
     }
@@ -73,7 +77,9 @@ class MonsterRepositoryImplTest {
         val noImage = DETAIL_JSON.replace(""""image":"/api/images/monsters/lion.png"""", """"image":null""")
         val client = FakeNetworkClient { FakeResponse.Ok(noImage) }
 
-        val monster = assertIs<DataResult.Success<Monster>>(MonsterRepositoryImpl(testSrdApi(client)).monster("lion")).value
+        val monster = assertIs<DataResult.Success<Monster>>(
+            MonsterRepositoryImpl(testSrdApi(client)).monster("lion"),
+        ).value
 
         assertNull(monster.imageUrl)
     }
@@ -85,7 +91,10 @@ class MonsterRepositoryImplTest {
         val timeout = MonsterRepositoryImpl(testSrdApi(FakeNetworkClient { FakeResponse.Timeout }))
 
         assertEquals(DataError.NotFound, assertIs<DataResult.Failure<DataError>>(notFound.monster("x")).error)
-        assertEquals(DataError.Unexpected, assertIs<DataResult.Failure<DataError>>(serverError.monsters("", null)).error)
+        assertEquals(
+            DataError.Unexpected,
+            assertIs<DataResult.Failure<DataError>>(serverError.monsters("", null)).error,
+        )
         assertEquals(DataError.Network, assertIs<DataResult.Failure<DataError>>(timeout.monsters("", null)).error)
     }
 

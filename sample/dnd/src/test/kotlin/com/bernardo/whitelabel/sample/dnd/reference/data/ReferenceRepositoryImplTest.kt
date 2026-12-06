@@ -20,14 +20,23 @@ import kotlin.test.assertTrue
 
 class ReferenceRepositoryImplTest {
 
-    private fun repository(body: String) = ReferenceRepositoryImpl(testSrdApi(FakeNetworkClient { FakeResponse.Ok(body) }))
+    private fun repository(body: String) = ReferenceRepositoryImpl(
+        testSrdApi(
+            FakeNetworkClient {
+                FakeResponse.Ok(body)
+            },
+        ),
+    )
 
     private suspend fun ReferenceRepositoryImpl.load(kind: ReferenceKind, index: String): ReferenceDocument =
         assertIs<DataResult.Success<ReferenceDocument>>(document(kind, index)).value
 
     private fun ReferenceDocument.fact(label: FactLabel) = facts.firstOrNull { it.label == label }?.value
 
-    private fun ReferenceDocument.section(title: SectionTitle): ReferenceSection? = sections.firstOrNull { it.title == title }
+    private fun ReferenceDocument.section(title: SectionTitle): ReferenceSection? = sections.firstOrNull {
+        it.title ==
+            title
+    }
 
     @Test
     fun aListIsSortedByNameAndRequestedWithoutFilters() = runTest {
@@ -41,7 +50,11 @@ class ReferenceRepositoryImplTest {
         val result = ReferenceRepositoryImpl(testSrdApi(client)).entries(ReferenceKind.Classes)
 
         assertEquals(
-            listOf(ReferenceEntry("bard", "Bard"), ReferenceEntry("cleric", "cleric"), ReferenceEntry("wizard", "Wizard")),
+            listOf(
+                ReferenceEntry("bard", "Bard"),
+                ReferenceEntry("cleric", "cleric"),
+                ReferenceEntry("wizard", "Wizard"),
+            ),
             assertIs<DataResult.Success<List<ReferenceEntry>>>(result).value,
         )
         assertEquals("/classes", client.requests.single().path)
@@ -156,8 +169,14 @@ class ReferenceRepositoryImplTest {
         val notFound = ReferenceRepositoryImpl(testSrdApi(FakeNetworkClient { FakeResponse.Status(404) }))
         val timeout = ReferenceRepositoryImpl(testSrdApi(FakeNetworkClient { FakeResponse.Timeout }))
 
-        assertEquals(DataError.NotFound, assertIs<DataResult.Failure<DataError>>(notFound.document(ReferenceKind.Races, "x")).error)
-        assertEquals(DataError.Network, assertIs<DataResult.Failure<DataError>>(timeout.entries(ReferenceKind.Rules)).error)
+        assertEquals(
+            DataError.NotFound,
+            assertIs<DataResult.Failure<DataError>>(notFound.document(ReferenceKind.Races, "x")).error,
+        )
+        assertEquals(
+            DataError.Network,
+            assertIs<DataResult.Failure<DataError>>(timeout.entries(ReferenceKind.Rules)).error,
+        )
         assertTrue(timeout.document(ReferenceKind.Classes, "x") is DataResult.Failure)
     }
 

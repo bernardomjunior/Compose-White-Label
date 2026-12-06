@@ -20,7 +20,9 @@ class SpellRepositoryImplTest {
     fun listIsMappedAndFiltersAreSentAsQueryParams() = runTest {
         val client = FakeNetworkClient { FakeResponse.Ok(LIST_JSON) }
 
-        val result = SpellRepositoryImpl(testSrdApi(client)).spells(query = " fire ", level = 3, school = SpellSchool.Evocation)
+        val result = SpellRepositoryImpl(
+            testSrdApi(client),
+        ).spells(query = " fire ", level = 3, school = SpellSchool.Evocation)
 
         assertEquals(
             listOf(SpellSummary("fire-bolt", "Fire Bolt", 0), SpellSummary("fireball", "Fireball", 3)),
@@ -66,7 +68,9 @@ class SpellRepositoryImplTest {
     fun cantripWithoutMaterialOrHigherLevel() = runTest {
         val client = FakeNetworkClient { FakeResponse.Ok(CANTRIP_JSON) }
 
-        val spell = assertIs<DataResult.Success<Spell>>(SpellRepositoryImpl(testSrdApi(client)).spell("fire-bolt")).value
+        val spell = assertIs<DataResult.Success<Spell>>(
+            SpellRepositoryImpl(testSrdApi(client)).spell("fire-bolt"),
+        ).value
 
         assertEquals(0, spell.level)
         assertNull(spell.material)

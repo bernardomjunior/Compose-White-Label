@@ -19,11 +19,11 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.tooling.preview.PreviewLightDark
 import androidx.compose.ui.unit.dp
-import com.bernardo.whitelabel.core.ui.layout.AppLazyColumn
 import com.bernardo.whitelabel.core.ui.components.AppTopBarLayout
-import com.bernardo.whitelabel.core.ui.components.pageListItemColors
 import com.bernardo.whitelabel.core.ui.components.EmptyState
 import com.bernardo.whitelabel.core.ui.components.LoadingState
+import com.bernardo.whitelabel.core.ui.components.pageListItemColors
+import com.bernardo.whitelabel.core.ui.layout.AppLazyColumn
 import com.bernardo.whitelabel.core.ui.theme.PreviewTheme
 import com.bernardo.whitelabel.sample.dnd.character.domain.Character
 import com.bernardo.whitelabel.sample.dnd.common.presentation.Monogram
@@ -76,10 +76,12 @@ fun CharactersScreen(
         Box(modifier = Modifier.weight(1f)) {
             when (state) {
                 CharactersUiState.Loading -> LoadingState()
+
                 CharactersUiState.Empty -> EmptyState(
                     title = stringResource(Res.string.characters_empty_title),
                     message = stringResource(Res.string.characters_empty_message),
                 )
+
                 is CharactersUiState.Content -> CharacterList(
                     characters = state.characters,
                     selectedKey = selectedKey,

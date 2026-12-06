@@ -13,12 +13,7 @@ enum class FavoriteKind { Monster, Spell }
  * @property index the API index (`goblin`, `fireball`).
  * @property level spell level (0 for a cantrip); null for monsters.
  */
-data class Favorite(
-    val kind: FavoriteKind,
-    val index: String,
-    val name: String,
-    val level: Int? = null,
-)
+data class Favorite(val kind: FavoriteKind, val index: String, val name: String, val level: Int? = null)
 
 /** Saved entries, newest first. Used by the bestiary, spellbook and favorites features. */
 interface FavoriteRepository {

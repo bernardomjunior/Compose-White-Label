@@ -39,9 +39,14 @@ internal val MockDefinition.isUrlTemplate: Boolean
 
 @Serializable
 internal enum class MockFailure {
-    @SerialName("timeout") TIMEOUT,
-    @SerialName("no-connection") NO_CONNECTION,
-    @SerialName("malformed-response") MALFORMED_RESPONSE,
+    @SerialName("timeout")
+    TIMEOUT,
+
+    @SerialName("no-connection")
+    NO_CONNECTION,
+
+    @SerialName("malformed-response")
+    MALFORMED_RESPONSE,
 }
 
 /** A validated mock together with where it came from. */

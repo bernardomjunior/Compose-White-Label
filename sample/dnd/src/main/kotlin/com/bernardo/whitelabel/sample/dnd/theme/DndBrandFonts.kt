@@ -48,11 +48,7 @@ internal fun sampleBrandFonts(): BrandFonts = BrandFonts(
 
 /** One weight of a variable font file, which holds every weight along its `wght` axis. */
 @Composable
-private fun variableFont(
-    resource: FontResource,
-    weight: FontWeight,
-    style: FontStyle = FontStyle.Normal,
-) = Font(
+private fun variableFont(resource: FontResource, weight: FontWeight, style: FontStyle = FontStyle.Normal) = Font(
     resource = resource,
     weight = weight,
     style = style,

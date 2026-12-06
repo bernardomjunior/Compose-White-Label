@@ -122,7 +122,10 @@ class SpellbookViewModelTest {
     @Test
     fun onlySpellFavoritesAreShownAsFavorites() = runTest(dispatcher) {
         val favorites = FakeFavoriteRepository(
-            listOf(Favorite(FavoriteKind.Monster, "lion", "Lion"), Favorite(FavoriteKind.Spell, "fireball", "Fireball", 3)),
+            listOf(
+                Favorite(FavoriteKind.Monster, "lion", "Lion"),
+                Favorite(FavoriteKind.Spell, "fireball", "Fireball", 3),
+            ),
         )
         val viewModel = SpellbookViewModel(FakeSpellRepository(), favorites)
         advanceUntilIdle()

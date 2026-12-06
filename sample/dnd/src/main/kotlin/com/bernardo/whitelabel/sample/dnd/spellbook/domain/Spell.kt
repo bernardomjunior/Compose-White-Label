@@ -1,11 +1,7 @@
 package com.bernardo.whitelabel.sample.dnd.spellbook.domain
 
 /** An entry of the spell list. [level] 0 is a cantrip. */
-data class SpellSummary(
-    val index: String,
-    val name: String,
-    val level: Int,
-)
+data class SpellSummary(val index: String, val name: String, val level: Int)
 
 /** A spell's full description. Texts are as the API sends them. */
 data class Spell(

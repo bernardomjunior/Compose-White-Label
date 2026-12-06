@@ -32,10 +32,7 @@ import kotlin.math.hypot
  * when it has one. Screens and bars above it stay transparent so the page shows through.
  */
 @Composable
-fun PageBackground(
-    modifier: Modifier = Modifier,
-    content: @Composable () -> Unit,
-) {
+fun PageBackground(modifier: Modifier = Modifier, content: @Composable () -> Unit) {
     val paper = LocalPaper.current
     Surface(modifier = modifier) {
         Box(propagateMinConstraints = true) {

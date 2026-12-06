@@ -9,11 +9,7 @@ data class CharacterOption(val index: String, val name: String)
 data class EquipmentItem(val name: String, val quantity: Int = 1)
 
 /** What the builder needs from a race. Subraces are not offered yet. */
-data class RaceOption(
-    val option: CharacterOption,
-    val speed: Int,
-    val abilityBonuses: Map<Ability, Int>,
-)
+data class RaceOption(val option: CharacterOption, val speed: Int, val abilityBonuses: Map<Ability, Int>)
 
 /** What the builder needs from a class at level 1. */
 data class ClassOption(
@@ -29,8 +25,4 @@ data class ClassOption(
 )
 
 /** What the builder needs from a background. */
-data class BackgroundOption(
-    val option: CharacterOption,
-    val skills: Set<Skill>,
-    val equipment: List<EquipmentItem>,
-)
+data class BackgroundOption(val option: CharacterOption, val skills: Set<Skill>, val equipment: List<EquipmentItem>)

@@ -17,11 +17,7 @@ import com.bernardo.whitelabel.core.brand.BrandPaper
  * typography only through `MaterialTheme`.
  */
 @Composable
-fun BrandTheme(
-    brand: BrandConfig,
-    darkTheme: Boolean = isSystemInDarkTheme(),
-    content: @Composable () -> Unit,
-) {
+fun BrandTheme(brand: BrandConfig, darkTheme: Boolean = isSystemInDarkTheme(), content: @Composable () -> Unit) {
     val tokens = if (darkTheme) brand.colors.dark else brand.colors.light
     val colorScheme = remember(tokens, darkTheme) { tokens.toColorScheme(darkTheme) }
     val fonts = LocalBrandFonts.current

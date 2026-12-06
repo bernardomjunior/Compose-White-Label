@@ -28,19 +28,19 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.tooling.preview.PreviewLightDark
 import androidx.compose.ui.unit.dp
-import com.bernardo.whitelabel.core.ui.layout.AppLazyColumn
 import com.bernardo.whitelabel.core.ui.components.AppTopBarLayout
 import com.bernardo.whitelabel.core.ui.components.EmptyState
 import com.bernardo.whitelabel.core.ui.components.LoadingState
+import com.bernardo.whitelabel.core.ui.layout.AppLazyColumn
 import com.bernardo.whitelabel.core.ui.layout.contentMaxWidth
 import com.bernardo.whitelabel.core.ui.theme.PreviewTheme
 import com.bernardo.whitelabel.sample.dnd.character.domain.Character
 import com.bernardo.whitelabel.sample.dnd.character.domain.Skill
 import com.bernardo.whitelabel.sample.dnd.common.domain.Ability
 import com.bernardo.whitelabel.sample.dnd.common.presentation.BackNavigationIcon
-import com.bernardo.whitelabel.sample.dnd.common.presentation.heading
 import com.bernardo.whitelabel.sample.dnd.common.presentation.StatCard
 import com.bernardo.whitelabel.sample.dnd.common.presentation.formatModifier
+import com.bernardo.whitelabel.sample.dnd.common.presentation.heading
 import com.bernardo.whitelabel.sample.dnd.common.presentation.shortLabel
 import com.bernardo.whitelabel.sample.dnd.generated.resources.Res
 import com.bernardo.whitelabel.sample.dnd.generated.resources.action_cancel
@@ -90,7 +90,10 @@ fun CharacterSheetScreen(
         actions = {
             if (character != null) {
                 IconButton(onClick = { confirmDelete = true }) {
-                    Icon(painterResource(Res.drawable.ic_delete), contentDescription = stringResource(Res.string.character_delete))
+                    Icon(
+                        painterResource(Res.drawable.ic_delete),
+                        contentDescription = stringResource(Res.string.character_delete),
+                    )
                 }
             }
         },
@@ -99,10 +102,12 @@ fun CharacterSheetScreen(
         Box(modifier = Modifier.weight(1f)) {
             when (state) {
                 CharacterSheetUiState.Loading -> LoadingState()
+
                 CharacterSheetUiState.Missing -> EmptyState(
                     title = stringResource(Res.string.character_missing_title),
                     message = stringResource(Res.string.character_missing_message),
                 )
+
                 is CharacterSheetUiState.Content -> AppLazyColumn(
                     modifier = Modifier.fillMaxSize(),
                     horizontalAlignment = Alignment.CenterHorizontally,
@@ -177,7 +182,10 @@ internal fun LazyListScope.characterSheet(character: Character) {
     item(key = "abilities") {
         Column(modifier = section, verticalArrangement = Arrangement.spacedBy(8.dp)) {
             SectionTitle(stringResource(Res.string.sheet_abilities))
-            FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+            FlowRow(
+                horizontalArrangement = Arrangement.spacedBy(8.dp),
+                verticalArrangement = Arrangement.spacedBy(8.dp),
+            ) {
                 Ability.entries.forEach { ability -> AbilityCard(character = character, ability = ability) }
             }
         }
@@ -185,7 +193,14 @@ internal fun LazyListScope.characterSheet(character: Character) {
     item(key = "skills") {
         Column(modifier = section, verticalArrangement = Arrangement.spacedBy(4.dp)) {
             SectionTitle(stringResource(Res.string.sheet_skills))
-            Skill.entries.forEach { skill -> SkillRow(skill, character.skillBonus(skill), proficient = skill in character.skills) }
+            Skill.entries.forEach { skill ->
+                SkillRow(
+                    skill,
+                    character.skillBonus(skill),
+                    proficient =
+                    skill in character.skills,
+                )
+            }
         }
     }
     if (character.equipment.isNotEmpty() || character.equipmentChoices.isNotEmpty()) {

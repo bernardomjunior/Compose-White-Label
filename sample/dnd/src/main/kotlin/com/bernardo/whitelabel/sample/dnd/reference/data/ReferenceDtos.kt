@@ -24,10 +24,7 @@ internal data class ClassDto(
 internal data class DescDto(val desc: String = "")
 
 @Serializable
-internal data class CountedEquipmentDto(
-    val equipment: ResourceRefDto,
-    val quantity: Int = 1,
-)
+internal data class CountedEquipmentDto(val equipment: ResourceRefDto, val quantity: Int = 1)
 
 @Serializable
 internal data class SpellcastingDto(
@@ -36,10 +33,7 @@ internal data class SpellcastingDto(
 )
 
 @Serializable
-internal data class SpellcastingInfoDto(
-    val name: String,
-    val desc: List<String> = emptyList(),
-)
+internal data class SpellcastingInfoDto(val name: String, val desc: List<String> = emptyList())
 
 @Serializable
 internal data class RaceDto(
@@ -58,10 +52,7 @@ internal data class RaceDto(
 )
 
 @Serializable
-internal data class AbilityBonusDto(
-    @SerialName("ability_score") val abilityScore: ResourceRefDto,
-    val bonus: Int,
-)
+internal data class AbilityBonusDto(@SerialName("ability_score") val abilityScore: ResourceRefDto, val bonus: Int)
 
 @Serializable
 internal data class EquipmentDto(
@@ -100,17 +91,10 @@ internal data class ArmorClassInfoDto(
 )
 
 @Serializable
-internal data class PackItemDto(
-    val item: ResourceRefDto,
-    val quantity: Int = 1,
-)
+internal data class PackItemDto(val item: ResourceRefDto, val quantity: Int = 1)
 
 @Serializable
-internal data class ConditionDto(
-    val index: String,
-    val name: String,
-    val desc: List<String> = emptyList(),
-)
+internal data class ConditionDto(val index: String, val name: String, val desc: List<String> = emptyList())
 
 @Serializable
 internal data class RuleDto(

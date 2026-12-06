@@ -32,11 +32,7 @@ fun LoadingState(modifier: Modifier = Modifier) {
 
 /** Full-size empty state (no results). The texts are localized by the caller. */
 @Composable
-fun EmptyState(
-    title: String,
-    message: String,
-    modifier: Modifier = Modifier,
-) {
+fun EmptyState(title: String, message: String, modifier: Modifier = Modifier) {
     StateMessage(title = title, message = message, modifier = modifier)
 }
 

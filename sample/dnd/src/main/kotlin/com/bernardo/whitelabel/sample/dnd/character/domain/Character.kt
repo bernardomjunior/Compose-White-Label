@@ -44,11 +44,9 @@ data class Character(
 
     val initiative: Int get() = modifier(Ability.Dexterity)
 
-    fun savingThrow(ability: Ability): Int =
-        modifier(ability) + if (ability in savingThrows) proficiencyBonus else 0
+    fun savingThrow(ability: Ability): Int = modifier(ability) + if (ability in savingThrows) proficiencyBonus else 0
 
-    fun skillBonus(skill: Skill): Int =
-        modifier(skill.ability) + if (skill in skills) proficiencyBonus else 0
+    fun skillBonus(skill: Skill): Int = modifier(skill.ability) + if (skill in skills) proficiencyBonus else 0
 
     val passivePerception: Int get() = 10 + skillBonus(Skill.Perception)
 }

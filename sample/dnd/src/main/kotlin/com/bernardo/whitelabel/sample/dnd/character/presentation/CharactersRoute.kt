@@ -55,6 +55,7 @@ fun CharactersRoute(modifier: Modifier = Modifier, onOpenSettings: (() -> Unit)?
                     }
                     CharacterBuilderScreen(state = state, onAction = viewModel::onAction, onClose = onBack)
                 }
+
                 characterId != null -> {
                     val viewModel = koinViewModel<CharacterSheetViewModel>(key = "character-$key") {
                         parametersOf(characterId)

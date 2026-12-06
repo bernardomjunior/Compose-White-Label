@@ -15,10 +15,10 @@ import androidx.compose.ui.unit.Dp
 internal expect val scrollbarThickness: Dp
 
 @Composable
-internal expect fun VerticalListScrollbar(state: LazyListState, modifier: Modifier)
+internal expect fun VerticalListScrollbar(state: LazyListState, modifier: Modifier = Modifier)
 
 @Composable
-internal expect fun VerticalColumnScrollbar(state: ScrollState, modifier: Modifier)
+internal expect fun VerticalColumnScrollbar(state: ScrollState, modifier: Modifier = Modifier)
 
 @Composable
-internal expect fun HorizontalListScrollbar(state: LazyListState, modifier: Modifier)
+internal expect fun HorizontalListScrollbar(state: LazyListState, modifier: Modifier = Modifier)

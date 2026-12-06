@@ -27,7 +27,9 @@ internal fun BuilderRaceDto.toRaceOption() = RaceOption(
  */
 internal fun BuilderClassDto.toClassOption(): ClassOption {
     val skillChoice = proficiencyChoices.firstNotNullOfOrNull { choice ->
-        val skills = choice.from?.options.orEmpty().mapNotNull { option -> option.item?.let { Skill.fromApiIndex(it.index) } }
+        val skills = choice.from?.options.orEmpty().mapNotNull { option ->
+            option.item?.let { Skill.fromApiIndex(it.index) }
+        }
         if (skills.isEmpty()) null else choice.choose to skills.distinct()
     }
     return ClassOption(

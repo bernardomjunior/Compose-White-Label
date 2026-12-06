@@ -46,7 +46,8 @@ class ReferenceViewModelTest {
 
     @Test
     fun selectingAKindLoadsItsList() = runTest(dispatcher) {
-        val repository = FakeReferenceRepository(mapOf(ReferenceKind.Conditions to listOf(DataResult.Success(conditions))))
+        val repository =
+            FakeReferenceRepository(mapOf(ReferenceKind.Conditions to listOf(DataResult.Success(conditions))))
         val viewModel = ReferenceViewModel(repository)
         advanceUntilIdle()
 
@@ -64,7 +65,15 @@ class ReferenceViewModelTest {
         val repository = object : ReferenceRepository {
             override suspend fun entries(kind: ReferenceKind): DataResult<List<ReferenceEntry>, DataError> {
                 if (kind == ReferenceKind.Conditions) gate.await()
-                return DataResult.Success(if (kind == ReferenceKind.Conditions) conditions else PreviewReference.classes)
+                return DataResult.Success(
+                    if (kind ==
+                        ReferenceKind.Conditions
+                    ) {
+                        conditions
+                    } else {
+                        PreviewReference.classes
+                    },
+                )
             }
 
             override suspend fun document(kind: ReferenceKind, index: String) = DataResult.Failure(DataError.NotFound)
@@ -149,7 +158,8 @@ class ReferenceViewModelTest {
 
     @Test
     fun theSearchStaysWhenTheKindChanges() = runTest(dispatcher) {
-        val repository = FakeReferenceRepository(mapOf(ReferenceKind.Conditions to listOf(DataResult.Success(conditions))))
+        val repository =
+            FakeReferenceRepository(mapOf(ReferenceKind.Conditions to listOf(DataResult.Success(conditions))))
         val viewModel = ReferenceViewModel(repository)
         advanceUntilIdle()
 

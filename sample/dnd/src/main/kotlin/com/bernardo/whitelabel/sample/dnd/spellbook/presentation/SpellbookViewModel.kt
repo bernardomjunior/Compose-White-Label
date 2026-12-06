@@ -24,10 +24,8 @@ import kotlinx.coroutines.launch
 internal const val SPELL_SEARCH_DEBOUNCE_MILLIS = 300L
 
 /** Spell list: search by name (debounced), filter by level and school, mark favorites. */
-class SpellbookViewModel(
-    private val repository: SpellRepository,
-    private val favorites: FavoriteRepository,
-) : ViewModel() {
+class SpellbookViewModel(private val repository: SpellRepository, private val favorites: FavoriteRepository) :
+    ViewModel() {
 
     private val _state = MutableStateFlow(SpellbookUiState())
     val state: StateFlow<SpellbookUiState> = _state.asStateFlow()
@@ -52,14 +50,17 @@ class SpellbookViewModel(
                 _state.update { it.copy(query = action.query) }
                 query.value = action.query
             }
+
             is SpellbookAction.LevelSelected -> {
                 _state.update { it.copy(level = action.level) }
                 level.value = action.level
             }
+
             is SpellbookAction.SchoolSelected -> {
                 _state.update { it.copy(school = action.school) }
                 school.value = action.school
             }
+
             is SpellbookAction.ToggleFavorite -> {
                 val spell = action.spell
                 val isFavorite = spell.index in _state.value.favorites
@@ -75,6 +76,7 @@ class SpellbookViewModel(
                     )
                 }
             }
+
             SpellbookAction.Retry -> retries.update { it + 1 }
         }
     }
@@ -89,6 +91,7 @@ class SpellbookViewModel(
                 val list = when (val result = repository.spells(query = text, level = lvl, school = sch)) {
                     is DataResult.Success ->
                         if (result.value.isEmpty()) SpellListState.Empty else SpellListState.Content(result.value)
+
                     is DataResult.Failure -> SpellListState.Error(result.error)
                 }
                 _state.update { it.copy(list = list) }

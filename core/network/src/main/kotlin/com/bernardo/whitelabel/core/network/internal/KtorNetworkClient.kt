@@ -49,19 +49,18 @@ internal class KtorNetworkClient(
         queryParams: Map<String, String>,
         headers: Map<String, String>,
         timeoutMillis: Long?,
-    ): NetworkResult<T> =
-        execute(
-            request = NetworkRequest(
-                method = HttpMethod.GET,
-                baseUrl = baseUrl,
-                path = path,
-                headers = headers,
-                queryParams = queryParams,
-                body = null,
-                timeoutMillis = timeoutMillis,
-            ),
-            responseType = responseType,
-        )
+    ): NetworkResult<T> = execute(
+        request = NetworkRequest(
+            method = HttpMethod.GET,
+            baseUrl = baseUrl,
+            path = path,
+            headers = headers,
+            queryParams = queryParams,
+            body = null,
+            timeoutMillis = timeoutMillis,
+        ),
+        responseType = responseType,
+    )
 
     override suspend fun <T> post(
         baseUrl: String,
@@ -71,19 +70,18 @@ internal class KtorNetworkClient(
         queryParams: Map<String, String>,
         headers: Map<String, String>,
         timeoutMillis: Long?,
-    ): NetworkResult<T> =
-        execute(
-            request = NetworkRequest(
-                method = HttpMethod.POST,
-                baseUrl = baseUrl,
-                path = path,
-                headers = headers,
-                queryParams = queryParams,
-                body = body,
-                timeoutMillis = timeoutMillis,
-            ),
-            responseType = responseType,
-        )
+    ): NetworkResult<T> = execute(
+        request = NetworkRequest(
+            method = HttpMethod.POST,
+            baseUrl = baseUrl,
+            path = path,
+            headers = headers,
+            queryParams = queryParams,
+            body = body,
+            timeoutMillis = timeoutMillis,
+        ),
+        responseType = responseType,
+    )
 
     override suspend fun <T> put(
         baseUrl: String,
@@ -93,19 +91,18 @@ internal class KtorNetworkClient(
         queryParams: Map<String, String>,
         headers: Map<String, String>,
         timeoutMillis: Long?,
-    ): NetworkResult<T> =
-        execute(
-            request = NetworkRequest(
-                method = HttpMethod.PUT,
-                baseUrl = baseUrl,
-                path = path,
-                headers = headers,
-                queryParams = queryParams,
-                body = body,
-                timeoutMillis = timeoutMillis,
-            ),
-            responseType = responseType,
-        )
+    ): NetworkResult<T> = execute(
+        request = NetworkRequest(
+            method = HttpMethod.PUT,
+            baseUrl = baseUrl,
+            path = path,
+            headers = headers,
+            queryParams = queryParams,
+            body = body,
+            timeoutMillis = timeoutMillis,
+        ),
+        responseType = responseType,
+    )
 
     override suspend fun <T> patch(
         baseUrl: String,
@@ -115,19 +112,18 @@ internal class KtorNetworkClient(
         queryParams: Map<String, String>,
         headers: Map<String, String>,
         timeoutMillis: Long?,
-    ): NetworkResult<T> =
-        execute(
-            request = NetworkRequest(
-                method = HttpMethod.PATCH,
-                baseUrl = baseUrl,
-                path = path,
-                headers = headers,
-                queryParams = queryParams,
-                body = body,
-                timeoutMillis = timeoutMillis,
-            ),
-            responseType = responseType,
-        )
+    ): NetworkResult<T> = execute(
+        request = NetworkRequest(
+            method = HttpMethod.PATCH,
+            baseUrl = baseUrl,
+            path = path,
+            headers = headers,
+            queryParams = queryParams,
+            body = body,
+            timeoutMillis = timeoutMillis,
+        ),
+        responseType = responseType,
+    )
 
     override suspend fun <T> delete(
         baseUrl: String,
@@ -137,19 +133,18 @@ internal class KtorNetworkClient(
         queryParams: Map<String, String>,
         headers: Map<String, String>,
         timeoutMillis: Long?,
-    ): NetworkResult<T> =
-        execute(
-            request = NetworkRequest(
-                method = HttpMethod.DELETE,
-                baseUrl = baseUrl,
-                path = path,
-                headers = headers,
-                queryParams = queryParams,
-                body = body,
-                timeoutMillis = timeoutMillis,
-            ),
-            responseType = responseType,
-        )
+    ): NetworkResult<T> = execute(
+        request = NetworkRequest(
+            method = HttpMethod.DELETE,
+            baseUrl = baseUrl,
+            path = path,
+            headers = headers,
+            queryParams = queryParams,
+            body = body,
+            timeoutMillis = timeoutMillis,
+        ),
+        responseType = responseType,
+    )
 
     override suspend fun head(
         baseUrl: String,
@@ -157,19 +152,18 @@ internal class KtorNetworkClient(
         queryParams: Map<String, String>,
         headers: Map<String, String>,
         timeoutMillis: Long?,
-    ): NetworkResult<Unit> =
-        execute(
-            request = NetworkRequest(
-                method = HttpMethod.HEAD,
-                baseUrl = baseUrl,
-                path = path,
-                headers = headers,
-                queryParams = queryParams,
-                body = null,
-                timeoutMillis = timeoutMillis,
-            ),
-            responseType = typeOf<Unit>(),
-        )
+    ): NetworkResult<Unit> = execute(
+        request = NetworkRequest(
+            method = HttpMethod.HEAD,
+            baseUrl = baseUrl,
+            path = path,
+            headers = headers,
+            queryParams = queryParams,
+            body = null,
+            timeoutMillis = timeoutMillis,
+        ),
+        responseType = typeOf<Unit>(),
+    )
 
     override suspend fun <T> options(
         baseUrl: String,
@@ -178,31 +172,29 @@ internal class KtorNetworkClient(
         queryParams: Map<String, String>,
         headers: Map<String, String>,
         timeoutMillis: Long?,
-    ): NetworkResult<T> =
-        execute(
-            request = NetworkRequest(
-                method = HttpMethod.OPTIONS,
-                baseUrl = baseUrl,
-                path = path,
-                headers = headers,
-                queryParams = queryParams,
-                body = null,
-                timeoutMillis = timeoutMillis,
-            ),
-            responseType = responseType,
-        )
+    ): NetworkResult<T> = execute(
+        request = NetworkRequest(
+            method = HttpMethod.OPTIONS,
+            baseUrl = baseUrl,
+            path = path,
+            headers = headers,
+            queryParams = queryParams,
+            body = null,
+            timeoutMillis = timeoutMillis,
+        ),
+        responseType = responseType,
+    )
 
     /** Sends [request] after the interceptors ran. Every verb function goes through here. */
-    private suspend fun <T> execute(request: NetworkRequest, responseType: KType): NetworkResult<T> =
-        try {
-            val prepared = interceptors.fold(request) { current, interceptor -> interceptor.intercept(current) }
-            val response = client.request { applyRequest(prepared) }
-            response.toResult(responseType)
-        } catch (cancellation: CancellationException) {
-            throw cancellation
-        } catch (throwable: Throwable) {
-            throwable.toFailure()
-        }
+    private suspend fun <T> execute(request: NetworkRequest, responseType: KType): NetworkResult<T> = try {
+        val prepared = interceptors.fold(request) { current, interceptor -> interceptor.intercept(current) }
+        val response = client.request { applyRequest(prepared) }
+        response.toResult(responseType)
+    } catch (cancellation: CancellationException) {
+        throw cancellation
+    } catch (throwable: Throwable) {
+        throwable.toFailure()
+    }
 
     private suspend fun <T> HttpResponse.toResult(responseType: KType): NetworkResult<T> {
         val responseHeaders = headers.entries().associate { (name, values) -> name to values }

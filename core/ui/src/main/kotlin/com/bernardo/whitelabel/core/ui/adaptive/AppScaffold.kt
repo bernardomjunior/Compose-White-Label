@@ -18,11 +18,7 @@ interface AppDestinationKey {
 }
 
 /** One top-level place in the app. [label] is already localized by the caller. */
-data class AppDestination(
-    val key: AppDestinationKey,
-    val label: String,
-    val icon: @Composable () -> Unit,
-)
+data class AppDestination(val key: AppDestinationKey, val label: String, val icon: @Composable () -> Unit)
 
 /**
  * The adaptive app shell. The navigation component follows the window size: a bottom bar on

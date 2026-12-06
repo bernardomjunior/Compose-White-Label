@@ -4,14 +4,14 @@ import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.bernardo.whitelabel.core.common.result.DataResult
 import com.bernardo.whitelabel.sample.dnd.bestiary.domain.MonsterRepository
+import com.bernardo.whitelabel.sample.dnd.bestiary.domain.MonsterSummary
 import com.bernardo.whitelabel.sample.dnd.bestiary.domain.toBrief
+import com.bernardo.whitelabel.sample.dnd.common.domain.DataError
 import com.bernardo.whitelabel.sample.dnd.common.domain.Favorite
 import com.bernardo.whitelabel.sample.dnd.common.domain.FavoriteKind
 import com.bernardo.whitelabel.sample.dnd.common.domain.FavoriteRepository
 import com.bernardo.whitelabel.sample.dnd.common.domain.observeIndexes
 import com.bernardo.whitelabel.sample.dnd.common.domain.toggle
-import com.bernardo.whitelabel.sample.dnd.bestiary.domain.MonsterSummary
-import com.bernardo.whitelabel.sample.dnd.common.domain.DataError
 import kotlinx.coroutines.FlowPreview
 import kotlinx.coroutines.async
 import kotlinx.coroutines.awaitAll
@@ -34,10 +34,8 @@ internal const val SEARCH_DEBOUNCE_MILLIS = 300L
 internal const val MAX_PARALLEL_BRIEFS = 4
 
 /** Monster list: search by name (debounced), filter by challenge rating, mark favorites. */
-class BestiaryViewModel(
-    private val repository: MonsterRepository,
-    private val favorites: FavoriteRepository,
-) : ViewModel() {
+class BestiaryViewModel(private val repository: MonsterRepository, private val favorites: FavoriteRepository) :
+    ViewModel() {
 
     private val _state = MutableStateFlow(BestiaryUiState())
     val state: StateFlow<BestiaryUiState> = _state.asStateFlow()
@@ -64,11 +62,14 @@ class BestiaryViewModel(
                 _state.update { it.copy(query = action.query) }
                 query.value = action.query
             }
+
             is BestiaryAction.ChallengeRatingSelected -> {
                 _state.update { it.copy(challengeRating = action.challengeRating) }
                 challengeRating.value = action.challengeRating
             }
+
             is BestiaryAction.OnlyChallengeRatings -> onlyRatings.value = action.ratings
+
             is BestiaryAction.ToggleFavorite -> {
                 val monster = action.monster
                 val isFavorite = monster.index in _state.value.favorites
@@ -79,7 +80,9 @@ class BestiaryViewModel(
                     )
                 }
             }
+
             is BestiaryAction.RowShown -> loadBrief(action.index)
+
             BestiaryAction.Retry -> retries.update { it + 1 }
         }
     }
@@ -96,6 +99,7 @@ class BestiaryViewModel(
                 when (val result = repository.monster(index)) {
                     is DataResult.Success ->
                         _state.update { it.copy(briefs = it.briefs + (index to result.value.toBrief())) }
+
                     // Allow another try the next time the row is shown.
                     is DataResult.Failure -> requestedBriefs.remove(index)
                 }
@@ -145,6 +149,7 @@ class BestiaryViewModel(
                 val list = when (result) {
                     is DataResult.Success ->
                         if (result.value.isEmpty()) MonsterListState.Empty else MonsterListState.Content(result.value)
+
                     is DataResult.Failure -> MonsterListState.Error(result.error)
                 }
                 _state.update { it.copy(list = list) }

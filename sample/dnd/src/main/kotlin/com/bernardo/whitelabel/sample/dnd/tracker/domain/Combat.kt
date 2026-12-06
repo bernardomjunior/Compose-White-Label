@@ -2,8 +2,21 @@ package com.bernardo.whitelabel.sample.dnd.tracker.domain
 
 /** The 15 conditions of the 5e rules a combatant can be under. */
 enum class CombatCondition {
-    Blinded, Charmed, Deafened, Exhaustion, Frightened, Grappled, Incapacitated, Invisible,
-    Paralyzed, Petrified, Poisoned, Prone, Restrained, Stunned, Unconscious,
+    Blinded,
+    Charmed,
+    Deafened,
+    Exhaustion,
+    Frightened,
+    Grappled,
+    Incapacitated,
+    Invisible,
+    Paralyzed,
+    Petrified,
+    Poisoned,
+    Prone,
+    Restrained,
+    Stunned,
+    Unconscious,
 }
 
 enum class CombatantKind { Monster, Character }
@@ -77,14 +90,24 @@ data class Combat(
     }
 
     /** Fills in the initiative of everyone who has none: `d20 + Dexterity modifier`, with [rollD20] giving the d20. */
-    fun rollMissingInitiatives(rollD20: () -> Int): Combat =
-        copy(combatants = combatants.map { if (it.initiative == null) it.copy(initiative = rollD20() + it.dexModifier) else it })
+    fun rollMissingInitiatives(rollD20: () -> Int): Combat = copy(
+        combatants = combatants.map {
+            if (it.initiative ==
+                null
+            ) {
+                it.copy(initiative = rollD20() + it.dexModifier)
+            } else {
+                it
+            }
+        },
+    )
 
     /** Removes a creature. If it was the active one, the turn passes to whoever comes next. */
     fun remove(id: Int): Combat {
         val remaining = combatants.filterNot { it.id == id }
         val newActive = when {
             activeId != id -> activeId
+
             else -> {
                 val ordered = order
                 val position = ordered.indexOfFirst { it.id == id }

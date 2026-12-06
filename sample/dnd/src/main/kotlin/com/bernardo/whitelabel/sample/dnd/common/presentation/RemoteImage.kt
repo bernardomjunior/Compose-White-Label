@@ -22,11 +22,7 @@ import coil3.compose.AsyncImage
  * covers it once loaded. A missing or failed picture just leaves the fallback.
  */
 @Composable
-internal fun AvatarImage(
-    imageUrl: String?,
-    fallback: @Composable () -> Unit,
-    modifier: Modifier = Modifier,
-) {
+internal fun AvatarImage(imageUrl: String?, fallback: @Composable () -> Unit, modifier: Modifier = Modifier) {
     Box(modifier = modifier.size(40.dp).clip(CircleShape), contentAlignment = Alignment.Center) {
         fallback()
         if (imageUrl != null) {
@@ -45,11 +41,7 @@ internal fun AvatarImage(
  * load, so a monster without a picture simply has no header.
  */
 @Composable
-internal fun HeroImage(
-    imageUrl: String?,
-    contentDescription: String,
-    modifier: Modifier = Modifier,
-) {
+internal fun HeroImage(imageUrl: String?, contentDescription: String, modifier: Modifier = Modifier) {
     if (imageUrl == null) return
     var failed by remember(imageUrl) { mutableStateOf(false) }
     if (failed) return

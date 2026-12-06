@@ -13,7 +13,16 @@ class CombatTest {
         dex: Int = 0,
         hp: Int = 10,
         kind: CombatantKind = CombatantKind.Monster,
-    ) = Combatant(0, name, kind, maxHitPoints = 10, hitPoints = hp, initiative = initiative, dexModifier = dex, armorClass = 12)
+    ) = Combatant(
+        0,
+        name,
+        kind,
+        maxHitPoints = 10,
+        hitPoints = hp,
+        initiative = initiative,
+        dexModifier = dex,
+        armorClass = 12,
+    )
 
     private fun combatOf(vararg creatures: Combatant): Combat = creatures.fold(Combat()) { combat, c -> combat.add(c) }
 

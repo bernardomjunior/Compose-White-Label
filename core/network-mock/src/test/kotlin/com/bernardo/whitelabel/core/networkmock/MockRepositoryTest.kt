@@ -8,8 +8,11 @@ import kotlin.test.assertTrue
 
 class MockRepositoryTest {
 
-    private fun repository(files: Map<String, String>, logger: RecordingLogger = RecordingLogger(), strict: Boolean = false) =
-        MockRepository(source = FakeMockFileSource(files), parser = MockParser(), logger = logger, strict = strict)
+    private fun repository(
+        files: Map<String, String>,
+        logger: RecordingLogger = RecordingLogger(),
+        strict: Boolean = false,
+    ) = MockRepository(source = FakeMockFileSource(files), parser = MockParser(), logger = logger, strict = strict)
 
     @Test
     fun loadsMocksFromTheRootAndNestedFoldersAtAnyDepth() = runTest {

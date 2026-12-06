@@ -27,7 +27,13 @@ class SrdApiTest {
     private fun api(client: FakeNetworkClient, config: DndCacheConfig = DndCacheConfig()) =
         testSrdApi(client, cache = cache, offline = offline, config = config, now = { clock })
 
-    private suspend fun SrdApi.thing(): DataResult<Thing, DataError> = get<Thing>("/things/a", mapOf("b" to "2", "a" to "1"))
+    private suspend fun SrdApi.thing(): DataResult<Thing, DataError> = get<Thing>(
+        "/things/a",
+        mapOf(
+            "b" to "2",
+            "a" to "1",
+        ),
+    )
 
     private val key = "/things/a?a=1&b=2"
 

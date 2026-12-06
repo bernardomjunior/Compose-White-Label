@@ -37,6 +37,7 @@ fun FavoritesRoute(modifier: Modifier = Modifier) {
         detail = { key, onBack, _ ->
             when (val parsed = parseFavoriteKey(key)) {
                 null -> Unit
+
                 else -> when (parsed.first) {
                     FavoriteKind.Monster -> MonsterDetailRoute(index = parsed.second, onBack = onBack)
                     FavoriteKind.Spell -> SpellDetailRoute(index = parsed.second, onBack = onBack)

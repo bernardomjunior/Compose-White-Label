@@ -47,7 +47,12 @@ internal object MockMatcher {
     private const val URL_RANK_WEIGHT = 10_000
 
     private fun urlMatches(request: MockRequestSnapshot, expected: MockDefinition): Boolean =
-        if (expected.isUrlTemplate) templateMatches(template = expected.url, actual = request.url) else request.url == expected.url
+        if (expected.isUrlTemplate) {
+            templateMatches(template = expected.url, actual = request.url)
+        } else {
+            request.url ==
+                expected.url
+        }
 
     /** `.../users/{id}` matches `.../users/42`: each `{name}` stands for exactly one non-empty segment. */
     private fun templateMatches(template: String, actual: String): Boolean {

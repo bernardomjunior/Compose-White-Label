@@ -38,13 +38,7 @@ internal data class MonsterDto(
 )
 
 @Serializable
-internal data class ArmorClassDto(
-    val type: String? = null,
-    val value: Int,
-)
+internal data class ArmorClassDto(val type: String? = null, val value: Int)
 
 @Serializable
-internal data class TraitDto(
-    val name: String,
-    val desc: String = "",
-)
+internal data class TraitDto(val name: String, val desc: String = "")

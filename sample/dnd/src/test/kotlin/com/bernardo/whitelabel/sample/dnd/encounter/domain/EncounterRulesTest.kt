@@ -23,7 +23,11 @@ class EncounterRulesTest {
 
     @Test
     fun multiplierGrowsWithTheNumberOfMonsters() {
-        val expected = mapOf(0 to 0.0, 1 to 1.0, 2 to 1.5, 3 to 2.0, 6 to 2.0, 7 to 2.5, 10 to 2.5, 11 to 3.0, 14 to 3.0, 15 to 4.0, 40 to 4.0)
+        val expected =
+            mapOf(
+                0 to 0.0, 1 to 1.0, 2 to 1.5, 3 to 2.0, 6 to 2.0, 7 to 2.5, 10 to 2.5, 11 to 3.0, 14 to 3.0,
+                15 to 4.0, 40 to 4.0,
+            )
         expected.forEach { (monsters, multiplier) ->
             assertEquals(multiplier, EncounterRules.multiplier(monsters, partySize = 4), "$monsters monsters")
         }
@@ -90,7 +94,10 @@ class EncounterRulesTest {
         assertEquals(listOf(0.0, 0.125, 0.25, 0.5), fittingChallengeRatings(party, emptyList(), Difficulty.Easy))
         assertEquals(listOf(0.0, 0.125, 0.25, 0.5, 1.0), fittingChallengeRatings(party, emptyList(), Difficulty.Medium))
         // Nothing falls between 200 XP (medium) and 450 XP (deadly) for this party.
-        assertEquals(fittingChallengeRatings(party, emptyList(), Difficulty.Medium), fittingChallengeRatings(party, emptyList(), Difficulty.Hard))
+        assertEquals(
+            fittingChallengeRatings(party, emptyList(), Difficulty.Medium),
+            fittingChallengeRatings(party, emptyList(), Difficulty.Hard),
+        )
         assertEquals(ChallengeRatings, fittingChallengeRatings(party, emptyList(), Difficulty.Deadly))
     }
 

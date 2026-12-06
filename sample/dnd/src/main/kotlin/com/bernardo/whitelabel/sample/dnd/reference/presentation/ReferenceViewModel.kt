@@ -20,9 +20,7 @@ import kotlinx.coroutines.launch
  * Browses one reference kind at a time. The whole list of a kind is loaded once (it is cached) and
  * the search runs on the device, so typing makes no requests.
  */
-class ReferenceViewModel(
-    private val repository: ReferenceRepository,
-) : ViewModel() {
+class ReferenceViewModel(private val repository: ReferenceRepository) : ViewModel() {
 
     private val kind = MutableStateFlow(ReferenceKind.Classes)
     private val query = MutableStateFlow("")
@@ -30,7 +28,12 @@ class ReferenceViewModel(
     private val retries = MutableStateFlow(0)
     private val loaded = MutableStateFlow<Loaded>(Loaded.Loading)
 
-    val state: StateFlow<ReferenceUiState> = combine(kind, query, searchOpen, loaded) { selectedKind, text, open, load ->
+    val state: StateFlow<ReferenceUiState> = combine(kind, query, searchOpen, loaded) {
+            selectedKind,
+            text,
+            open,
+            load,
+        ->
         ReferenceUiState(kind = selectedKind, query = text, isSearchOpen = open, list = load.toListState(text))
     }.stateIn(viewModelScope, SharingStarted.Eagerly, ReferenceUiState())
 
@@ -54,12 +57,16 @@ class ReferenceViewModel(
                 loaded.value = Loaded.Loading
                 kind.value = action.kind
             }
+
             is ReferenceAction.QueryChanged -> query.value = action.query
+
             ReferenceAction.SearchOpened -> searchOpen.value = true
+
             ReferenceAction.SearchClosed -> {
                 searchOpen.value = false
                 query.value = ""
             }
+
             ReferenceAction.Retry -> retries.update { it + 1 }
         }
     }
@@ -71,7 +78,9 @@ class ReferenceViewModel(
 
         fun toListState(query: String): ReferenceListState = when (this) {
             Loading -> ReferenceListState.Loading
+
             is Failed -> ReferenceListState.Error(error)
+
             is Ready -> {
                 val matches = entries.filter { it.name.contains(query.trim(), ignoreCase = true) }
                 if (matches.isEmpty()) ReferenceListState.Empty else ReferenceListState.Content(matches)

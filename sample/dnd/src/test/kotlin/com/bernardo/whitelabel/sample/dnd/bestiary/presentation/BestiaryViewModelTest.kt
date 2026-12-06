@@ -6,9 +6,9 @@ import com.bernardo.whitelabel.sample.dnd.bestiary.domain.MonsterBrief
 import com.bernardo.whitelabel.sample.dnd.bestiary.domain.MonsterRepository
 import com.bernardo.whitelabel.sample.dnd.bestiary.domain.MonsterSummary
 import com.bernardo.whitelabel.sample.dnd.common.FakeFavoriteRepository
+import com.bernardo.whitelabel.sample.dnd.common.domain.DataError
 import com.bernardo.whitelabel.sample.dnd.common.domain.Favorite
 import com.bernardo.whitelabel.sample.dnd.common.domain.FavoriteKind
-import com.bernardo.whitelabel.sample.dnd.common.domain.DataError
 import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.ExperimentalCoroutinesApi
@@ -169,7 +169,10 @@ class BestiaryViewModelTest {
     @Test
     fun onlyMonsterFavoritesAreShownAsFavorites() = runTest(dispatcher) {
         val favorites = FakeFavoriteRepository(
-            listOf(Favorite(FavoriteKind.Spell, "fireball", "Fireball", 3), Favorite(FavoriteKind.Monster, "lion", "Lion")),
+            listOf(
+                Favorite(FavoriteKind.Spell, "fireball", "Fireball", 3),
+                Favorite(FavoriteKind.Monster, "lion", "Lion"),
+            ),
         )
         val viewModel = BestiaryViewModel(FakeMonsterRepository(), favorites)
         advanceUntilIdle()
@@ -243,8 +246,10 @@ private class GatedMonsterRepository : MonsterRepository {
     var maxRunning = 0
         private set
 
-    override suspend fun monsters(query: String, challengeRating: Double?): DataResult<List<MonsterSummary>, DataError> =
-        DataResult.Success(emptyList())
+    override suspend fun monsters(
+        query: String,
+        challengeRating: Double?,
+    ): DataResult<List<MonsterSummary>, DataError> = DataResult.Success(emptyList())
 
     override suspend fun monster(index: String): DataResult<Monster, DataError> {
         running++

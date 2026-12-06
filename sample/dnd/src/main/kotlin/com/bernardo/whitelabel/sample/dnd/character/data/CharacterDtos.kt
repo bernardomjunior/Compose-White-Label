@@ -35,29 +35,17 @@ internal data class BuilderBackgroundDto(
 )
 
 @Serializable
-internal data class BonusDto(
-    @SerialName("ability_score") val abilityScore: ResourceRefDto,
-    val bonus: Int,
-)
+internal data class BonusDto(@SerialName("ability_score") val abilityScore: ResourceRefDto, val bonus: Int)
 
 @Serializable
-internal data class CountedRefDto(
-    val equipment: ResourceRefDto,
-    val quantity: Int = 1,
-)
+internal data class CountedRefDto(val equipment: ResourceRefDto, val quantity: Int = 1)
 
 /** An API "choice": pick [choose] from [from]. Only plain references are read from the options. */
 @Serializable
-internal data class ChoiceDto(
-    val desc: String? = null,
-    val choose: Int = 0,
-    val from: OptionSetDto? = null,
-)
+internal data class ChoiceDto(val desc: String? = null, val choose: Int = 0, val from: OptionSetDto? = null)
 
 @Serializable
-internal data class OptionSetDto(
-    val options: List<OptionDto> = emptyList(),
-)
+internal data class OptionSetDto(val options: List<OptionDto> = emptyList())
 
 @Serializable
 internal data class OptionDto(

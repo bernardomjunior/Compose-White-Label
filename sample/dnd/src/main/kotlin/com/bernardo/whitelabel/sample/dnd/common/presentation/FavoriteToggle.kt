@@ -14,15 +14,13 @@ import org.jetbrains.compose.resources.stringResource
 
 /** A star that adds or removes a favorite: filled when [isFavorite]. */
 @Composable
-internal fun FavoriteToggle(
-    isFavorite: Boolean,
-    onToggle: () -> Unit,
-    modifier: Modifier = Modifier,
-) {
+internal fun FavoriteToggle(isFavorite: Boolean, onToggle: () -> Unit, modifier: Modifier = Modifier) {
     IconToggleButton(checked = isFavorite, onCheckedChange = { onToggle() }, modifier = modifier) {
         Icon(
             painter = painterResource(if (isFavorite) Res.drawable.ic_star else Res.drawable.ic_star_border),
-            contentDescription = stringResource(if (isFavorite) Res.string.favorite_remove else Res.string.favorite_add),
+            contentDescription = stringResource(
+                if (isFavorite) Res.string.favorite_remove else Res.string.favorite_add,
+            ),
         )
     }
 }

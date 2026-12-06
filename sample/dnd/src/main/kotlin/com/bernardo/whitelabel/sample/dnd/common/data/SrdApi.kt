@@ -55,28 +55,36 @@ internal class SrdApi(
         return when (val result = client.get<String>(baseUrl, path, queryParams = query)) {
             is NetworkResult.Success -> {
                 offline.report(false)
-                val value = decode(body = result.data, serializer = serializer) ?: return DataResult.Failure(DataError.Unexpected)
-                if (config.enabled) cache.put(CachedResponseEntity(cacheKey = key, body = result.data, fetchedAt = now()))
+                val value =
+                    decode(body = result.data, serializer = serializer)
+                        ?: return DataResult.Failure(DataError.Unexpected)
+                if (config.enabled) {
+                    cache.put(
+                        CachedResponseEntity(cacheKey = key, body = result.data, fetchedAt = now()),
+                    )
+                }
                 DataResult.Success(value)
             }
+
             is NetworkResult.Failure -> {
                 val error = result.toDataError()
                 // Only a missing connection means "offline"; any answer from the server means we reached it.
                 offline.report(error == DataError.Network)
-                val fallback = cached?.takeIf { error != DataError.NotFound }?.let { decode(body = it.body, serializer = serializer) }
+                val fallback = cached?.takeIf {
+                    error != DataError.NotFound
+                }?.let { decode(body = it.body, serializer = serializer) }
                 if (fallback != null) DataResult.Success(fallback) else DataResult.Failure(error)
             }
         }
     }
 
     /** Null when [body] is not valid for [serializer]. */
-    private fun <T> decode(body: String, serializer: KSerializer<T>): T? =
-        try {
-            json.decodeFromString(serializer, body)
-        } catch (_: IllegalArgumentException) {
-            // kotlinx.serialization's SerializationException is an IllegalArgumentException.
-            null
-        }
+    private fun <T> decode(body: String, serializer: KSerializer<T>): T? = try {
+        json.decodeFromString(serializer, body)
+    } catch (_: IllegalArgumentException) {
+        // kotlinx.serialization's SerializationException is an IllegalArgumentException.
+        null
+    }
 }
 
 /** [SrdApi.get] with the serializer taken from the type. */
@@ -86,12 +94,11 @@ internal suspend inline fun <reified T> SrdApi.get(
 ): DataResult<T, DataError> = get(path = path, query = query, serializer = serializer<T>())
 
 /** Stable cache key for a request: the path and its query parameters in alphabetical order. */
-internal fun cacheKey(path: String, query: Map<String, String>): String =
-    if (query.isEmpty()) {
-        path
-    } else {
-        path + "?" + query.toSortedMap().entries.joinToString("&") { (name, value) -> "$name=$value" }
-    }
+internal fun cacheKey(path: String, query: Map<String, String>): String = if (query.isEmpty()) {
+    path
+} else {
+    path + "?" + query.toSortedMap().entries.joinToString("&") { (name, value) -> "$name=$value" }
+}
 
 /** Scheme and host (and port) of [url]: `https://host/api/2014` becomes `https://host`. */
 internal fun originOf(url: String): String {
@@ -102,5 +109,4 @@ internal fun originOf(url: String): String {
 }
 
 /** Number as the API expects it in a query: `1.0` becomes `1`, `0.25` stays `0.25`. */
-internal fun Double.toQueryValue(): String =
-    if (this % 1.0 == 0.0) toLong().toString() else toString()
+internal fun Double.toQueryValue(): String = if (this % 1.0 == 0.0) toLong().toString() else toString()

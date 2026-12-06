@@ -24,9 +24,9 @@ import androidx.compose.ui.input.pointer.util.VelocityTracker
 import androidx.compose.ui.platform.LocalLayoutDirection
 import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.unit.Velocity
-import kotlin.math.abs
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.launch
+import kotlin.math.abs
 
 /**
  * Lets a scrolling container be dragged with the mouse: hold the left button and move. Compose
@@ -53,8 +53,7 @@ fun Modifier.mouseDragScroll(state: ScrollableState, orientation: Orientation): 
     val connection = remember { object : NestedScrollConnection {} }
     return nestedScroll(connection, dispatcher).pointerInput(state, orientation, sign, flingBehavior) {
         fun Offset.along() = if (orientation == Orientation.Vertical) y else x
-        fun offset(value: Float) =
-            if (orientation == Orientation.Vertical) Offset(0f, value) else Offset(value, 0f)
+        fun offset(value: Float) = if (orientation == Orientation.Vertical) Offset(0f, value) else Offset(value, 0f)
         fun velocity(value: Float) =
             if (orientation == Orientation.Vertical) Velocity(0f, value) else Velocity(value, 0f)
 
@@ -75,11 +74,10 @@ fun Modifier.mouseDragScroll(state: ScrollableState, orientation: Orientation): 
             state.scroll {
                 val container = this
                 val nested = object : ScrollScope {
-                    override fun scrollBy(pixels: Float): Float =
-                        scrollNested(
-                            delta = pixels * sign,
-                            source = NestedScrollSource.SideEffect,
-                        ) { container.scrollBy(it) } * sign
+                    override fun scrollBy(pixels: Float): Float = scrollNested(
+                        delta = pixels * sign,
+                        source = NestedScrollSource.SideEffect,
+                    ) { container.scrollBy(it) } * sign
                 }
                 left = with(flingBehavior) { nested.performFling(available * sign) } * sign
             }

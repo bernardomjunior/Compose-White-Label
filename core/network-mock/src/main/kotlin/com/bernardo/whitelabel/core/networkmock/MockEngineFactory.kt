@@ -45,10 +45,7 @@ fun createMockEngine(
 internal class MockNoConnectionException(message: String) : IllegalStateException(message)
 
 /** Builds the Ktor [MockEngine] that answers every call from [MockRepository]. */
-internal class MockEngineFactory(
-    private val repository: MockRepository,
-    private val logger: AppLogger,
-) {
+internal class MockEngineFactory(private val repository: MockRepository, private val logger: AppLogger) {
 
     fun create(): HttpClientEngine = MockEngine { request -> answer(request) }
 
@@ -56,7 +53,9 @@ internal class MockEngineFactory(
         val snapshot = request.toSnapshot()
         val mocks = repository.mocks()
 
-        val match = MockMatcher.match(request = snapshot, mocks = mocks) as? MockMatch.Found ?: return respondMockNotAvailable(request)
+        val match =
+            MockMatcher.match(request = snapshot, mocks = mocks) as? MockMatch.Found
+                ?: return respondMockNotAvailable(request)
         val mock = match.mock
         if (match.tied.isNotEmpty()) {
             val ignored = match.tied.joinToString { it.path }
@@ -72,12 +71,15 @@ internal class MockEngineFactory(
 
         when (mock.definition.failure) {
             MockFailure.TIMEOUT -> throw HttpRequestTimeoutException(request.url.toString(), null)
+
             MockFailure.NO_CONNECTION -> throw MockNoConnectionException("Simulated no connection for $snapshot")
+
             MockFailure.MALFORMED_RESPONSE -> return respond(
                 content = MALFORMED_BODY,
                 status = HttpStatusCode.fromValue(response?.statusCode ?: HttpStatusCode.OK.value),
                 headers = headersOf(HttpHeaders.ContentType, JSON_CONTENT_TYPE),
             )
+
             null -> Unit
         }
 
@@ -113,13 +115,12 @@ internal class MockEngineFactory(
     }
 
     /** Returns the body text and the content type to use when the mock does not declare one. */
-    private fun bodyOf(response: MockResponse): Pair<String, String?> =
-        when (val body = response.body) {
-            null -> "" to null
-            is JsonPrimitive if body.isString -> body.content to TEXT_CONTENT_TYPE
-            is JsonObject, is JsonArray -> Json.encodeToString(JsonElement.serializer(), body) to JSON_CONTENT_TYPE
-            else -> body.toString() to JSON_CONTENT_TYPE
-        }
+    private fun bodyOf(response: MockResponse): Pair<String, String?> = when (val body = response.body) {
+        null -> "" to null
+        is JsonPrimitive if body.isString -> body.content to TEXT_CONTENT_TYPE
+        is JsonObject, is JsonArray -> Json.encodeToString(JsonElement.serializer(), body) to JSON_CONTENT_TYPE
+        else -> body.toString() to JSON_CONTENT_TYPE
+    }
 
     private companion object {
         const val TAG = "MockEngine"
@@ -131,9 +132,8 @@ internal class MockEngineFactory(
 }
 
 /** Converts a Ktor request into the library-independent [MockRequestSnapshot]. */
-internal fun HttpRequestData.toSnapshot(): MockRequestSnapshot =
-    MockRequestSnapshot(
-        method = method.value,
-        url = url.toString().substringBefore('?').substringBefore('#'),
-        queryParams = url.parameters.entries().associate { (name, values) -> name to values },
-    )
+internal fun HttpRequestData.toSnapshot(): MockRequestSnapshot = MockRequestSnapshot(
+    method = method.value,
+    url = url.toString().substringBefore('?').substringBefore('#'),
+    queryParams = url.parameters.entries().associate { (name, values) -> name to values },
+)

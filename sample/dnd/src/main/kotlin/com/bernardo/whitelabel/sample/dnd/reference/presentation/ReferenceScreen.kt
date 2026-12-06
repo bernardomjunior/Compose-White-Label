@@ -26,12 +26,12 @@ import androidx.compose.ui.platform.LocalFocusManager
 import androidx.compose.ui.platform.LocalSoftwareKeyboardController
 import androidx.compose.ui.tooling.preview.PreviewLightDark
 import androidx.compose.ui.unit.dp
-import com.bernardo.whitelabel.core.ui.layout.AppLazyColumn
 import com.bernardo.whitelabel.core.ui.components.AppTopBarLayout
-import com.bernardo.whitelabel.core.ui.components.pageListItemColors
 import com.bernardo.whitelabel.core.ui.components.EmptyState
 import com.bernardo.whitelabel.core.ui.components.ErrorState
 import com.bernardo.whitelabel.core.ui.components.LoadingState
+import com.bernardo.whitelabel.core.ui.components.pageListItemColors
+import com.bernardo.whitelabel.core.ui.layout.AppLazyColumn
 import com.bernardo.whitelabel.core.ui.theme.PreviewTheme
 import com.bernardo.whitelabel.sample.dnd.common.domain.DataError
 import com.bernardo.whitelabel.sample.dnd.common.presentation.SearchField
@@ -40,9 +40,9 @@ import com.bernardo.whitelabel.sample.dnd.generated.resources.Res
 import com.bernardo.whitelabel.sample.dnd.generated.resources.action_close_search
 import com.bernardo.whitelabel.sample.dnd.generated.resources.action_retry
 import com.bernardo.whitelabel.sample.dnd.generated.resources.action_search
+import com.bernardo.whitelabel.sample.dnd.generated.resources.error_title
 import com.bernardo.whitelabel.sample.dnd.generated.resources.ic_close
 import com.bernardo.whitelabel.sample.dnd.generated.resources.ic_search
-import com.bernardo.whitelabel.sample.dnd.generated.resources.error_title
 import com.bernardo.whitelabel.sample.dnd.generated.resources.reference_count
 import com.bernardo.whitelabel.sample.dnd.generated.resources.reference_empty_message
 import com.bernardo.whitelabel.sample.dnd.generated.resources.reference_empty_title
@@ -90,11 +90,17 @@ fun ReferenceScreen(
         actions = {
             if (state.isSearchOpen) {
                 IconButton(onClick = { onAction(ReferenceAction.SearchClosed) }) {
-                    Icon(painterResource(Res.drawable.ic_close), contentDescription = stringResource(Res.string.action_close_search))
+                    Icon(
+                        painterResource(Res.drawable.ic_close),
+                        contentDescription = stringResource(Res.string.action_close_search),
+                    )
                 }
             } else {
                 IconButton(onClick = { onAction(ReferenceAction.SearchOpened) }) {
-                    Icon(painterResource(Res.drawable.ic_search), contentDescription = stringResource(Res.string.action_search))
+                    Icon(
+                        painterResource(Res.drawable.ic_search),
+                        contentDescription = stringResource(Res.string.action_search),
+                    )
                 }
             }
         },
@@ -122,16 +128,19 @@ fun ReferenceScreen(
         Box(modifier = Modifier.weight(1f)) {
             when (list) {
                 ReferenceListState.Loading -> LoadingState()
+
                 ReferenceListState.Empty -> EmptyState(
                     title = stringResource(Res.string.reference_empty_title),
                     message = stringResource(Res.string.reference_empty_message),
                 )
+
                 is ReferenceListState.Error -> ErrorState(
                     title = stringResource(Res.string.error_title),
                     message = list.error.message(),
                     retryLabel = stringResource(Res.string.action_retry),
                     onRetry = { onAction(ReferenceAction.Retry) },
                 )
+
                 is ReferenceListState.Content -> EntryList(
                     kind = state.kind,
                     entries = list.entries,
@@ -145,11 +154,7 @@ fun ReferenceScreen(
 
 /** One chip per kind; the chips wrap onto more lines when they do not fit the width. */
 @Composable
-private fun KindSelector(
-    selected: ReferenceKind,
-    onSelected: (ReferenceKind) -> Unit,
-    modifier: Modifier = Modifier,
-) {
+private fun KindSelector(selected: ReferenceKind, onSelected: (ReferenceKind) -> Unit, modifier: Modifier = Modifier) {
     FlowRow(
         modifier = modifier.fillMaxWidth(),
         horizontalArrangement = Arrangement.spacedBy(8.dp),

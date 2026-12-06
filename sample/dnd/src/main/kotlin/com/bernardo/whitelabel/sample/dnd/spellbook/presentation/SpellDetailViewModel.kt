@@ -57,6 +57,7 @@ class SpellDetailViewModel(
                     )
                 }
             }
+
             SpellDetailAction.Retry -> load()
         }
     }

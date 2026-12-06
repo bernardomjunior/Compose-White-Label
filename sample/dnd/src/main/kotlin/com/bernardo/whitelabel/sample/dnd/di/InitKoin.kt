@@ -14,9 +14,7 @@ import org.koin.core.context.startKoin
  *
  * @param extraModules bindings supplied by the platform entry point.
  */
-fun initKoin(
-    extraModules: List<org.koin.core.module.Module> = emptyList(),
-): KoinApplication = startKoin {
+fun initKoin(extraModules: List<org.koin.core.module.Module> = emptyList()): KoinApplication = startKoin {
     modules(
         commonModule,
         networkModule,

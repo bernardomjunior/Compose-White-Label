@@ -25,7 +25,9 @@ class CharacterOptionsRepositoryImplTest {
     @Test
     fun listsAreSortedByNameFromTheirEndpoints() = runTest {
         val client = FakeNetworkClient {
-            FakeResponse.Ok("""{"count":2,"results":[{"index":"sage","name":"Sage"},{"index":"acolyte","name":"Acolyte"}]}""")
+            FakeResponse.Ok(
+                """{"count":2,"results":[{"index":"sage","name":"Sage"},{"index":"acolyte","name":"Acolyte"}]}""",
+            )
         }
 
         val result = CharacterOptionsRepositoryImpl(testSrdApi(client)).backgrounds()

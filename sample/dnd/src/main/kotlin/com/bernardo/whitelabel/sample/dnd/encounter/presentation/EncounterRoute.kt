@@ -17,11 +17,11 @@ import com.bernardo.whitelabel.sample.dnd.common.presentation.FilterMenuChip
 import com.bernardo.whitelabel.sample.dnd.encounter.domain.Difficulty
 import com.bernardo.whitelabel.sample.dnd.generated.resources.Res
 import com.bernardo.whitelabel.sample.dnd.generated.resources.encounter_pick_title
+import com.bernardo.whitelabel.sample.dnd.generated.resources.encounter_recommend_any
+import com.bernardo.whitelabel.sample.dnd.generated.resources.encounter_recommend_value
 import com.bernardo.whitelabel.sample.dnd.tracker.presentation.TrackerAction
 import com.bernardo.whitelabel.sample.dnd.tracker.presentation.TrackerRoute
 import com.bernardo.whitelabel.sample.dnd.tracker.presentation.TrackerViewModel
-import com.bernardo.whitelabel.sample.dnd.generated.resources.encounter_recommend_any
-import com.bernardo.whitelabel.sample.dnd.generated.resources.encounter_recommend_value
 import org.jetbrains.compose.resources.stringResource
 import org.koin.compose.viewmodel.koinViewModel
 

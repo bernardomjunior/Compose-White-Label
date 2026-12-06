@@ -10,10 +10,7 @@ enum class ReferenceKind(val path: String) {
 }
 
 /** An entry of a reference list. */
-data class ReferenceEntry(
-    val index: String,
-    val name: String,
-)
+data class ReferenceEntry(val index: String, val name: String)
 
 /** What a fact is about. The UI turns it into a localized label; the value is data from the API. */
 enum class FactLabel {
@@ -52,20 +49,13 @@ enum class SectionTitle {
     SubRules,
 }
 
-data class ReferenceFact(
-    val label: FactLabel,
-    val value: String,
-)
+data class ReferenceFact(val label: FactLabel, val value: String)
 
 /**
  * A block of text. It has either a localized [title], or a [heading] that came from the API
  * (a spellcasting rule called "Cantrips"), or neither.
  */
-data class ReferenceSection(
-    val title: SectionTitle? = null,
-    val heading: String? = null,
-    val paragraphs: List<String>,
-)
+data class ReferenceSection(val title: SectionTitle? = null, val heading: String? = null, val paragraphs: List<String>)
 
 /**
  * Any reference entry in one shape, so a single screen shows classes, races, equipment, conditions

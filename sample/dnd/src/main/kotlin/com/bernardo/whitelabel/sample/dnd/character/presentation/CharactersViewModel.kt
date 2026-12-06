@@ -13,15 +13,14 @@ import kotlinx.coroutines.launch
 class CharactersViewModel(repository: CharacterRepository) : ViewModel() {
 
     val state: StateFlow<CharactersUiState> = repository.observeAll()
-        .map { characters -> if (characters.isEmpty()) CharactersUiState.Empty else CharactersUiState.Content(characters) }
+        .map { characters ->
+            if (characters.isEmpty()) CharactersUiState.Empty else CharactersUiState.Content(characters)
+        }
         .stateIn(viewModelScope, SharingStarted.Eagerly, CharactersUiState.Loading)
 }
 
 /** One saved character. Deleting it turns the state to [CharacterSheetUiState.Missing]. */
-class CharacterSheetViewModel(
-    private val id: Long,
-    private val repository: CharacterRepository,
-) : ViewModel() {
+class CharacterSheetViewModel(private val id: Long, private val repository: CharacterRepository) : ViewModel() {
 
     val state: StateFlow<CharacterSheetUiState> = repository.observe(id)
         .map { character -> character?.let { CharacterSheetUiState.Content(it) } ?: CharacterSheetUiState.Missing }

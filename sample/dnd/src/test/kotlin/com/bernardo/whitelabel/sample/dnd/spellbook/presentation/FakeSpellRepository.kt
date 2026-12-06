@@ -22,7 +22,11 @@ internal class FakeSpellRepository(
     private val listQueue = ArrayDeque(listResults)
     private val detailQueue = ArrayDeque(detailResults)
 
-    override suspend fun spells(query: String, level: Int?, school: SpellSchool?): DataResult<List<SpellSummary>, DataError> {
+    override suspend fun spells(
+        query: String,
+        level: Int?,
+        school: SpellSchool?,
+    ): DataResult<List<SpellSummary>, DataError> {
         listCalls += SpellQuery(query, level, school)
         return if (listQueue.size > 1) listQueue.removeFirst() else listQueue.first()
     }

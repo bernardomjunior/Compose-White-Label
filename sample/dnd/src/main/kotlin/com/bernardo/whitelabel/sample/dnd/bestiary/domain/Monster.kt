@@ -1,10 +1,7 @@
 package com.bernardo.whitelabel.sample.dnd.bestiary.domain
 
 /** An entry of the monster list. */
-data class MonsterSummary(
-    val index: String,
-    val name: String,
-)
+data class MonsterSummary(val index: String, val name: String)
 
 /** A monster's stat block. Texts (size, type, descriptions) are as the API sends them. */
 data class Monster(
@@ -37,19 +34,12 @@ data class Monster(
  * What a list row shows about a monster beyond its name. The list endpoint only returns names, so
  * a brief is taken from the monster's detail (loaded, and cached, as the row comes into view).
  */
-data class MonsterBrief(
-    val type: String,
-    val challengeRating: Double,
-    val imageUrl: String?,
-)
+data class MonsterBrief(val type: String, val challengeRating: Double, val imageUrl: String?)
 
 fun Monster.toBrief() = MonsterBrief(type = type, challengeRating = challengeRating, imageUrl = imageUrl)
 
 /** A named block of rules text: a trait, an action, a reaction. */
-data class MonsterTrait(
-    val name: String,
-    val description: String,
-)
+data class MonsterTrait(val name: String, val description: String)
 
 data class AbilityScores(
     val strength: Int,

@@ -18,23 +18,23 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.tooling.preview.PreviewLightDark
 import androidx.compose.ui.unit.dp
-import com.bernardo.whitelabel.core.ui.layout.AppLazyColumn
 import com.bernardo.whitelabel.core.ui.components.AppTopBarLayout
 import com.bernardo.whitelabel.core.ui.components.ErrorState
 import com.bernardo.whitelabel.core.ui.components.LoadingState
+import com.bernardo.whitelabel.core.ui.layout.AppLazyColumn
 import com.bernardo.whitelabel.core.ui.layout.contentMaxWidth
 import com.bernardo.whitelabel.core.ui.theme.PreviewTheme
 import com.bernardo.whitelabel.sample.dnd.bestiary.domain.Monster
 import com.bernardo.whitelabel.sample.dnd.bestiary.domain.MonsterTrait
 import com.bernardo.whitelabel.sample.dnd.bestiary.domain.formatChallengeRating
-import com.bernardo.whitelabel.sample.dnd.common.domain.abilityModifier
-import com.bernardo.whitelabel.sample.dnd.common.presentation.formatModifier
-import com.bernardo.whitelabel.sample.dnd.common.presentation.heading
 import com.bernardo.whitelabel.sample.dnd.common.domain.DataError
+import com.bernardo.whitelabel.sample.dnd.common.domain.abilityModifier
 import com.bernardo.whitelabel.sample.dnd.common.presentation.BackNavigationIcon
 import com.bernardo.whitelabel.sample.dnd.common.presentation.FavoriteToggle
 import com.bernardo.whitelabel.sample.dnd.common.presentation.HeroImage
 import com.bernardo.whitelabel.sample.dnd.common.presentation.StatCard
+import com.bernardo.whitelabel.sample.dnd.common.presentation.formatModifier
+import com.bernardo.whitelabel.sample.dnd.common.presentation.heading
 import com.bernardo.whitelabel.sample.dnd.common.presentation.message
 import com.bernardo.whitelabel.sample.dnd.generated.resources.Res
 import com.bernardo.whitelabel.sample.dnd.generated.resources.ability_charisma
@@ -94,12 +94,14 @@ fun MonsterDetailScreen(
         Box(modifier = Modifier.weight(1f)) {
             when (state) {
                 MonsterDetailUiState.Loading -> LoadingState()
+
                 is MonsterDetailUiState.Error -> ErrorState(
                     title = stringResource(Res.string.error_title),
                     message = state.error.message(),
                     retryLabel = stringResource(Res.string.action_retry),
                     onRetry = { onAction(MonsterDetailAction.Retry) },
                 )
+
                 is MonsterDetailUiState.Content -> StatBlock(state.monster)
             }
         }
@@ -107,18 +109,17 @@ fun MonsterDetailScreen(
 }
 
 @Composable
-private fun monsterSubtitle(monster: Monster): String =
-    if (monster.subtype == null) {
-        stringResource(Res.string.monster_subtitle, monster.size, monster.type, monster.alignment)
-    } else {
-        stringResource(
-            Res.string.monster_subtitle_with_subtype,
-            monster.size,
-            monster.type,
-            monster.subtype,
-            monster.alignment,
-        )
-    }
+private fun monsterSubtitle(monster: Monster): String = if (monster.subtype == null) {
+    stringResource(Res.string.monster_subtitle, monster.size, monster.type, monster.alignment)
+} else {
+    stringResource(
+        Res.string.monster_subtitle_with_subtype,
+        monster.size,
+        monster.type,
+        monster.subtype,
+        monster.alignment,
+    )
+}
 
 @Composable
 private fun StatBlock(monster: Monster, modifier: Modifier = Modifier) {

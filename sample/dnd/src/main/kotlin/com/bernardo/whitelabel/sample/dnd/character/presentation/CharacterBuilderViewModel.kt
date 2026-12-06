@@ -91,17 +91,26 @@ class CharacterBuilderViewModel(
                     if (state.isReachable(action.step)) state.copy(step = action.step) else state
                 }
             }
+
             is CharacterBuilderAction.RacePicked -> {
                 mutableState.update { it.copy(selectedRace = action.index) }
                 raceDetails.pick(action.index)
             }
+
             is CharacterBuilderAction.ClassPicked -> {
                 // Skills come from the class, so a new class starts with none picked.
                 mutableState.update { state ->
-                    if (state.selectedClass == action.index) state else state.copy(selectedClass = action.index, skills = emptySet())
+                    if (state.selectedClass ==
+                        action.index
+                    ) {
+                        state
+                    } else {
+                        state.copy(selectedClass = action.index, skills = emptySet())
+                    }
                 }
                 classDetails.pick(action.index)
             }
+
             is CharacterBuilderAction.BackgroundPicked -> {
                 mutableState.update { state ->
                     val given = state.backgroundDetails[action.index]?.valueOrNull()?.skills.orEmpty()
@@ -109,6 +118,7 @@ class CharacterBuilderViewModel(
                 }
                 backgroundDetails.pick(action.index)
             }
+
             is CharacterBuilderAction.MethodSelected -> mutableState.update { state ->
                 if (state.method == action.method) {
                     state
@@ -116,6 +126,7 @@ class CharacterBuilderViewModel(
                     state.copy(method = action.method, scores = AbilityScoreRules.initialScores(action.method))
                 }
             }
+
             is CharacterBuilderAction.ScoreAssigned -> mutableState.update { state ->
                 if (state.method != ScoreMethod.StandardArray) {
                     state
@@ -129,6 +140,7 @@ class CharacterBuilderViewModel(
                     )
                 }
             }
+
             is CharacterBuilderAction.ScoreChanged -> mutableState.update { state ->
                 state.copy(
                     scores = AbilityScoreRules.adjust(
@@ -139,21 +151,28 @@ class CharacterBuilderViewModel(
                     ),
                 )
             }
+
             is CharacterBuilderAction.SkillToggled -> mutableState.update { state ->
                 val chosenClass = state.characterClass.valueOrNull() ?: return@update state
                 val skill = action.skill
                 when {
                     skill in state.skills -> state.copy(skills = state.skills - skill)
+
                     skill !in SkillRules.choosable(
                         characterClass = chosenClass,
                         background = state.background.valueOrNull(),
                     ) -> state
+
                     state.skills.size >= state.skillsRequired -> state
+
                     else -> state.copy(skills = state.skills + skill)
                 }
             }
+
             is CharacterBuilderAction.NameChanged -> mutableState.update { it.copy(name = action.name) }
+
             CharacterBuilderAction.Save -> save()
+
             CharacterBuilderAction.Retry -> {
                 loadLists(onlyFailed = true)
                 raceDetails.retryFailed()
@@ -189,6 +208,7 @@ class CharacterBuilderViewModel(
                     mutableState.update { it.set(OptionList.Ready(result.value)) }
                     result.value.forEach { details.load(it.index) }
                 }
+
                 is DataResult.Failure -> mutableState.update { it.set(OptionList.Failed(result.error)) }
             }
         }

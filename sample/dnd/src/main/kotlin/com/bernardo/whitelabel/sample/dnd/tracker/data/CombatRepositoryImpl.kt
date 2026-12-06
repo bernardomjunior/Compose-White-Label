@@ -17,9 +17,7 @@ import kotlinx.serialization.json.Json
  * [CombatRepository] on DataStore Preferences: the whole fight is one JSON text. Damaged text, or
  * values from a newer version, give an empty fight instead of a crash.
  */
-internal class CombatRepositoryImpl(
-    private val dataStore: DataStore<Preferences>,
-) : CombatRepository {
+internal class CombatRepositoryImpl(private val dataStore: DataStore<Preferences>) : CombatRepository {
 
     override suspend fun load(): Combat {
         val text = dataStore.data.first()[COMBAT] ?: return Combat()

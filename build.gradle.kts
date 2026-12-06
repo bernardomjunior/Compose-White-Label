@@ -1,3 +1,4 @@
+import dev.detekt.gradle.Detekt
 import dev.detekt.gradle.extensions.DetektExtension
 import org.jetbrains.kotlin.gradle.dsl.KotlinMultiplatformExtension
 import org.jlleitschuh.gradle.ktlint.KtlintExtension
@@ -68,5 +69,11 @@ subprojects {
         parallel.set(true)
         config.setFrom(rootProject.file("config/detekt/detekt.yml"))
         source.setFrom(fileTree("src") { include("**/*.kt", "**/*.kts") })
+    }
+    // The type-resolved tasks (detektMainJvm, ...) also see generated sources (Compose resources, KSP).
+    // Glob patterns are relative to each source root (generated roots live under build/), so the
+    // check is on the absolute path.
+    tasks.withType<Detekt>().configureEach {
+        exclude { it.file.invariantSeparatorsPath.contains("/build/") }
     }
 }

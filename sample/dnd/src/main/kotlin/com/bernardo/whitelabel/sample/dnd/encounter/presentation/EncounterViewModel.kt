@@ -20,9 +20,7 @@ internal const val MAX_COPIES = 20
  * detail (cached, so usually instant) gives the XP. The plan lives as long as the ViewModel; it is
  * not saved.
  */
-class EncounterViewModel(
-    private val monsters: MonsterRepository,
-) : ViewModel() {
+class EncounterViewModel(private val monsters: MonsterRepository) : ViewModel() {
 
     private val _state = MutableStateFlow(EncounterUiState())
     val state: StateFlow<EncounterUiState> = _state.asStateFlow()
@@ -30,16 +28,40 @@ class EncounterViewModel(
     fun onAction(action: EncounterAction) {
         when (action) {
             is EncounterAction.SetPartySize -> _state.update {
-                it.copy(party = it.party.copy(size = action.size.coerceIn(EncounterRules.MIN_PARTY_SIZE, EncounterRules.MAX_PARTY_SIZE)))
+                it.copy(
+                    party = it.party.copy(
+                        size = action.size.coerceIn(EncounterRules.MIN_PARTY_SIZE, EncounterRules.MAX_PARTY_SIZE),
+                    ),
+                )
             }
+
             is EncounterAction.SetPartyLevel -> _state.update {
-                it.copy(party = it.party.copy(level = action.level.coerceIn(EncounterRules.MIN_LEVEL, EncounterRules.MAX_LEVEL)))
+                it.copy(
+                    party = it.party.copy(
+                        level = action.level.coerceIn(EncounterRules.MIN_LEVEL, EncounterRules.MAX_LEVEL),
+                    ),
+                )
             }
+
             is EncounterAction.AddMonster -> add(action.index, action.name)
-            is EncounterAction.ChangeCount -> _state.update { it.copy(entries = it.entries.changeCount(action.index, action.delta)) }
-            is EncounterAction.Remove -> _state.update { state -> state.copy(entries = state.entries.filterNot { it.index == action.index }) }
+
+            is EncounterAction.ChangeCount -> _state.update {
+                it.copy(entries = it.entries.changeCount(action.index, action.delta))
+            }
+
+            is EncounterAction.Remove -> _state.update { state ->
+                state.copy(
+                    entries = state.entries.filterNot {
+                        it.index ==
+                            action.index
+                    },
+                )
+            }
+
             EncounterAction.Clear -> _state.update { it.copy(entries = emptyList(), error = null) }
+
             is EncounterAction.SetRecommendation -> _state.update { it.copy(recommendFor = action.difficulty) }
+
             EncounterAction.DismissError -> _state.update { it.copy(error = null) }
         }
     }
@@ -58,7 +80,8 @@ class EncounterViewModel(
                 when (result) {
                     is DataResult.Success -> {
                         val monster = result.value
-                        val entry = EncounterEntry(monster.index, monster.name, monster.challengeRating, monster.xp, count = 1)
+                        val entry =
+                            EncounterEntry(monster.index, monster.name, monster.challengeRating, monster.xp, count = 1)
                         // The same monster may have been added again while this one loaded.
                         val entries = if (withoutLoading.entries.any { it.index == index }) {
                             withoutLoading.entries.changeCount(index, +1)
@@ -67,6 +90,7 @@ class EncounterViewModel(
                         }
                         withoutLoading.copy(entries = entries)
                     }
+
                     is DataResult.Failure -> withoutLoading.copy(error = result.error)
                 }
             }

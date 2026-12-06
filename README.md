@@ -41,7 +41,7 @@ Compose Multiplatform and Material 3 are on `1.13.0-rc01` (public Expressive API
 make run desktop    # run the Desktop app
 make run android    # install and launch on a connected device or emulator
 make test           # all unit tests (JVM, Android host and the network Gradle plugin)
-make lint           # ktlint + detekt on every module
+make lint           # ktlint + detekt (with and without type resolution) on every module
 make format         # fix ktlint formatting in place
 ```
 
@@ -49,6 +49,8 @@ make format         # fix ktlint formatting in place
 
 - **ktlint** (formatting, plus the Compose rules from `io.nlopez.compose.rules`): rules in `.editorconfig`.
 - **detekt** (code smells): overrides of the default rules in `config/detekt/detekt.yml`.
+
+`NamedArguments` (a call with more than one argument must name all of them, even when the variable has the same name as the parameter) is on in strict mode. It needs type resolution, so it only runs in the `detekt<Main|Test><Target>` tasks (for example `detektMainJvm`), which `make lint` includes; the plain `detekt` task skips it.
 
 Both are applied to every module from the root `build.gradle.kts`; versions are in `gradle/libs.versions.toml`. Reports are written to each module's `build/reports/`.
 

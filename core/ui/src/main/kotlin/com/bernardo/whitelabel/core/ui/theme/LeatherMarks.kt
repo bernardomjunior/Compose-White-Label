@@ -13,10 +13,7 @@ internal data class LeatherPebble(val x: Float, val y: Float, val radiusX: Float
 /** A soft tonal patch of the hide, lighter or darker than the rest. [strength] (0 to 1) scales its tint. */
 internal data class LeatherPatch(val x: Float, val y: Float, val radius: Float, val strength: Float, val light: Boolean)
 
-internal data class LeatherMarks(
-    val patches: List<LeatherPatch>,
-    val pebbles: List<LeatherPebble>,
-)
+internal data class LeatherMarks(val patches: List<LeatherPatch>, val pebbles: List<LeatherPebble>)
 
 private const val PATCHES = 10
 private const val PEBBLE_SPACING = 5.5f

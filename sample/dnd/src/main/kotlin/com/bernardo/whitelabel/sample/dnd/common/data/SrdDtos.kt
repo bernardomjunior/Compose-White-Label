@@ -4,10 +4,7 @@ import kotlinx.serialization.Serializable
 
 /** `{ "count": n, "results": [...] }`, the shape of every list endpoint. */
 @Serializable
-internal data class ResourceListDto(
-    val count: Int,
-    val results: List<ResourceRefDto>,
-)
+internal data class ResourceListDto(val count: Int, val results: List<ResourceRefDto>)
 
 /** A link to another resource: `{ "index", "name", "url" }`. */
 @Serializable

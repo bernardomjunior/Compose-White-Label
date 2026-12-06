@@ -14,11 +14,7 @@ import androidx.compose.ui.text.font.FontFamily
  * @param body running text.
  * @param label buttons, chips, tabs and other small interface text.
  */
-data class BrandFonts(
-    val heading: FontFamily,
-    val body: FontFamily,
-    val label: FontFamily,
-)
+data class BrandFonts(val heading: FontFamily, val body: FontFamily, val label: FontFamily)
 
 /** The fonts `BrandTheme` applies. Without a value the Material default fonts are kept. */
 val LocalBrandFonts = staticCompositionLocalOf<BrandFonts?> { null }

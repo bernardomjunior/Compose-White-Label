@@ -6,9 +6,7 @@ import kotlinx.serialization.json.Json
 import kotlinx.serialization.json.JsonObject
 
 /** Parses and validates one mock file. Errors are returned as readable reasons, never thrown. */
-internal class MockParser(
-    private val json: Json = Json { ignoreUnknownKeys = false },
-) {
+internal class MockParser(private val json: Json = Json { ignoreUnknownKeys = false }) {
 
     fun parse(path: String, content: String): DataResult<LoadedMock, String> {
         val root = try {
@@ -39,7 +37,11 @@ internal class MockParser(
             add("\"method\" ${definition.method} is not one of ${HTTP_METHODS.joinToString()}")
         }
         if (!isFullUrl(definition.url)) add("\"url\" must be a full URL starting with http:// or https://")
-        if (definition.url.split('/').any { segment -> segment.any { it == '{' || it == '}' } && !isUrlPlaceholder(segment) }) {
+        if (definition.url.split('/').any { segment ->
+                segment.any { it == '{' || it == '}' } &&
+                    !isUrlPlaceholder(segment)
+            }
+        ) {
             add("\"url\" may only use braces for a whole segment, such as /{id}")
         }
         if (definition.failure == null && response == null) add("\"response\" is required unless \"failure\" is set")

@@ -208,7 +208,13 @@ class NetworkContractTest {
         }
 
         assertSent(method = HttpMethod.GET, sentBody = null) {
-            client.get<Unit>(baseUrl = BASE, path = "/users", queryParams = query, headers = headers, timeoutMillis = 500)
+            client.get<Unit>(
+                baseUrl = BASE,
+                path = "/users",
+                queryParams = query,
+                headers = headers,
+                timeoutMillis = 500,
+            )
         }
         assertSent(method = HttpMethod.POST, sentBody = body) {
             client.post<Unit>(

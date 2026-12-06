@@ -18,25 +18,22 @@ private const val LOG_TAG = "Network"
  * The [engine] decides how calls are answered (real network or mock), everything else
  * is identical for both.
  */
-internal fun createHttpClient(
-    engine: HttpClientEngine,
-    config: NetworkConfig,
-    logger: AppLogger,
-): HttpClient = HttpClient(engine) {
-    // HTTP errors are mapped to NetworkResult.Failure.Http by KtorNetworkClient.
-    expectSuccess = false
+internal fun createHttpClient(engine: HttpClientEngine, config: NetworkConfig, logger: AppLogger): HttpClient =
+    HttpClient(engine) {
+        // HTTP errors are mapped to NetworkResult.Failure.Http by KtorNetworkClient.
+        expectSuccess = false
 
-    install(HttpTimeout) {
-        connectTimeoutMillis = config.connectTimeoutMillis
-        requestTimeoutMillis = config.requestTimeoutMillis
-    }
+        install(HttpTimeout) {
+            connectTimeoutMillis = config.connectTimeoutMillis
+            requestTimeoutMillis = config.requestTimeoutMillis
+        }
 
-    install(Logging) {
-        this.logger = AppLoggerAdapter(logger)
-        level = if (config.loggingEnabled) LogLevel.ALL else LogLevel.NONE
-        sanitizeHeader { header -> header.equals(HttpHeaders.Authorization, ignoreCase = true) }
+        install(Logging) {
+            this.logger = AppLoggerAdapter(logger)
+            level = if (config.loggingEnabled) LogLevel.ALL else LogLevel.NONE
+            sanitizeHeader { header -> header.equals(HttpHeaders.Authorization, ignoreCase = true) }
+        }
     }
-}
 
 private class AppLoggerAdapter(private val logger: AppLogger) : Logger {
     override fun log(message: String) {

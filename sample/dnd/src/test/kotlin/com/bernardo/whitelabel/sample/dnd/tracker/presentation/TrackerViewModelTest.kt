@@ -10,6 +10,7 @@ import com.bernardo.whitelabel.sample.dnd.encounter.domain.EncounterEntry
 import com.bernardo.whitelabel.sample.dnd.tracker.domain.Combat
 import com.bernardo.whitelabel.sample.dnd.tracker.domain.CombatCondition
 import com.bernardo.whitelabel.sample.dnd.tracker.domain.CombatRepository
+import com.bernardo.whitelabel.sample.dnd.tracker.domain.Combatant
 import com.bernardo.whitelabel.sample.dnd.tracker.domain.CombatantKind
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.ExperimentalCoroutinesApi
@@ -59,7 +60,16 @@ class TrackerViewModelTest {
     @Test
     fun readsTheSavedFightOnStart() = runTest(dispatcher) {
         val saved = Combat().add(
-            com.bernardo.whitelabel.sample.dnd.tracker.domain.Combatant(0, "Saved", CombatantKind.Monster, 5, 5, 3, 0, null),
+            Combatant(
+                0,
+                "Saved",
+                CombatantKind.Monster,
+                5,
+                5,
+                3,
+                0,
+                null,
+            ),
         )
         val viewModel = viewModel(FakeCombatRepository(saved))
         assertFalse(viewModel.state.value.isLoaded)
@@ -219,7 +229,16 @@ class TrackerViewModelTest {
     @Test
     fun changesMadeBeforeTheSavedFightLoadedAreAppliedToIt() = runTest(dispatcher) {
         val saved = Combat().add(
-            com.bernardo.whitelabel.sample.dnd.tracker.domain.Combatant(0, "Saved", CombatantKind.Monster, 5, 5, 3, 0, null),
+            Combatant(
+                0,
+                "Saved",
+                CombatantKind.Monster,
+                5,
+                5,
+                3,
+                0,
+                null,
+            ),
         )
         val viewModel = viewModel(FakeCombatRepository(saved))
 

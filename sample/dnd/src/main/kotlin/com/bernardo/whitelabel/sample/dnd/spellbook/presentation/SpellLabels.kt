@@ -17,8 +17,13 @@ import org.jetbrains.compose.resources.stringResource
 
 /** `Cantrip` for level 0, `Level 3` otherwise. */
 @Composable
-internal fun spellLevelLabel(level: Int): String =
-    if (level == 0) stringResource(Res.string.spellbook_level_cantrip) else stringResource(Res.string.spellbook_level_value, level)
+internal fun spellLevelLabel(level: Int): String = if (level ==
+    0
+) {
+    stringResource(Res.string.spellbook_level_cantrip)
+} else {
+    stringResource(Res.string.spellbook_level_value, level)
+}
 
 @Composable
 internal fun SpellSchool.label(): String = stringResource(

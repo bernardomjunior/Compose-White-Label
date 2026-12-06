@@ -45,13 +45,13 @@ import androidx.compose.ui.tooling.preview.PreviewLightDark
 import androidx.compose.ui.unit.dp
 import com.bernardo.whitelabel.core.ui.components.AppDropdownMenu
 import com.bernardo.whitelabel.core.ui.components.AppTopBarLayout
-import com.bernardo.whitelabel.core.ui.components.pageListItemColors
 import com.bernardo.whitelabel.core.ui.components.ErrorState
 import com.bernardo.whitelabel.core.ui.components.LoadingState
-import com.bernardo.whitelabel.core.ui.layout.contentMaxWidth
+import com.bernardo.whitelabel.core.ui.components.pageListItemColors
 import com.bernardo.whitelabel.core.ui.layout.AppLazyColumn
 import com.bernardo.whitelabel.core.ui.layout.AppLazyRow
 import com.bernardo.whitelabel.core.ui.layout.AppScrollColumn
+import com.bernardo.whitelabel.core.ui.layout.contentMaxWidth
 import com.bernardo.whitelabel.core.ui.theme.PreviewTheme
 import com.bernardo.whitelabel.sample.dnd.character.domain.AbilityScoreRules
 import com.bernardo.whitelabel.sample.dnd.character.domain.BackgroundOption
@@ -135,6 +135,7 @@ fun CharacterBuilderScreen(
                     onRetry = retry,
                     info = { race -> raceInfo(race) },
                 )
+
                 BuilderStep.Class -> OptionStep(
                     list = state.classes,
                     details = state.classDetails,
@@ -143,6 +144,7 @@ fun CharacterBuilderScreen(
                     onRetry = retry,
                     info = { characterClass -> classInfo(characterClass) },
                 )
+
                 BuilderStep.Background -> OptionStep(
                     list = state.backgrounds,
                     details = state.backgroundDetails,
@@ -151,8 +153,11 @@ fun CharacterBuilderScreen(
                     onRetry = retry,
                     info = { background -> backgroundInfo(background) },
                 )
+
                 BuilderStep.Abilities -> AbilitiesStep(state = state, onAction = onAction)
+
                 BuilderStep.Skills -> SkillsStep(state = state, onAction = onAction)
+
                 BuilderStep.Review -> ReviewStep(state = state, onAction = onAction)
             }
             if (state.step == BuilderStep.Review) {
@@ -230,7 +235,12 @@ private fun StepList(
                     )
                 },
                 leadingIcon = if (complete) {
-                    { Icon(painterResource(Res.drawable.ic_check), contentDescription = stringResource(Res.string.builder_step_done)) }
+                    {
+                        Icon(
+                            painterResource(Res.drawable.ic_check),
+                            contentDescription = stringResource(Res.string.builder_step_done),
+                        )
+                    }
                 } else {
                     null
                 },
@@ -255,6 +265,7 @@ private fun <T> OptionStep(
 ) {
     when (list) {
         OptionList.Loading -> LoadingState(modifier)
+
         is OptionList.Failed -> ErrorState(
             title = stringResource(Res.string.error_title),
             message = list.error.message(),
@@ -262,6 +273,7 @@ private fun <T> OptionStep(
             onRetry = onRetry,
             modifier = modifier,
         )
+
         is OptionList.Ready -> AppLazyColumn(
             modifier = modifier.fillMaxSize(),
             contentPadding = PaddingValues(horizontal = 12.dp, vertical = 8.dp),
@@ -293,8 +305,11 @@ private fun <T> OptionStep(
 private fun <T> PickedDetails(picked: Picked<T>, onRetry: () -> Unit, info: @Composable (T) -> String) {
     when (picked) {
         Picked.None -> Unit
+
         is Picked.Loading -> Text(stringResource(Res.string.builder_loading_details))
+
         is Picked.Ready -> Text(info(picked.value))
+
         is Picked.Failed -> Row(verticalAlignment = Alignment.CenterVertically) {
             Text(picked.error.message(), modifier = Modifier.weight(1f), color = MaterialTheme.colorScheme.error)
             TextButton(onClick = onRetry) { Text(stringResource(Res.string.action_retry)) }
@@ -407,7 +422,12 @@ private fun AbilityRow(
                     scores = state.scores,
                     ability = ability,
                 ),
-            ) { Icon(painterResource(Res.drawable.ic_remove), contentDescription = stringResource(Res.string.builder_lower, label)) }
+            ) {
+                Icon(
+                    painterResource(Res.drawable.ic_remove),
+                    contentDescription = stringResource(Res.string.builder_lower, label),
+                )
+            }
             Text(
                 base.toString(),
                 style = MaterialTheme.typography.titleLarge,
@@ -420,7 +440,12 @@ private fun AbilityRow(
                     scores = state.scores,
                     ability = ability,
                 ),
-            ) { Icon(painterResource(Res.drawable.ic_add), contentDescription = stringResource(Res.string.builder_raise, label)) }
+            ) {
+                Icon(
+                    painterResource(Res.drawable.ic_add),
+                    contentDescription = stringResource(Res.string.builder_raise, label),
+                )
+            }
         }
         Spacer(Modifier.weight(1f))
         Column(horizontalAlignment = Alignment.End) {
@@ -480,7 +505,10 @@ private fun SkillsStep(state: CharacterBuilderUiState, onAction: (CharacterBuild
     val required = state.skillsRequired
     FormColumn {
         if (background != null && background.skills.isNotEmpty()) {
-            Text(stringResource(Res.string.builder_skills_from_background), style = MaterialTheme.typography.titleMedium)
+            Text(
+                stringResource(Res.string.builder_skills_from_background),
+                style = MaterialTheme.typography.titleMedium,
+            )
             Skill.entries.filter { it in background.skills }.forEach { skill ->
                 SkillCheckRow(skill = skill, checked = true, enabled = false, onToggle = {})
             }

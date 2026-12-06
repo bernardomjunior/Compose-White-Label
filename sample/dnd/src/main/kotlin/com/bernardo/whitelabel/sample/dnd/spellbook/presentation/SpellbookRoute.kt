@@ -31,7 +31,7 @@ fun SpellbookRoute(modifier: Modifier = Modifier) {
                 selectedIndex = selectedKey,
             )
         },
-        detail = { index, onBack, _ ->SpellDetailRoute(index = index, onBack = onBack) },
+        detail = { index, onBack, _ -> SpellDetailRoute(index = index, onBack = onBack) },
         emptyDetail = {
             EmptyState(
                 title = stringResource(Res.string.spellbook_select_title),
@@ -46,11 +46,7 @@ fun SpellbookRoute(modifier: Modifier = Modifier) {
  * features (favorites) can show it.
  */
 @Composable
-fun SpellDetailRoute(
-    index: String,
-    onBack: (() -> Unit)?,
-    modifier: Modifier = Modifier,
-) {
+fun SpellDetailRoute(index: String, onBack: (() -> Unit)?, modifier: Modifier = Modifier) {
     val viewModel = koinViewModel<SpellDetailViewModel>(key = "spell-$index") { parametersOf(index) }
     val state by viewModel.state.collectAsState()
     SpellDetailScreen(state = state, onAction = viewModel::onAction, onBack = onBack, modifier = modifier)

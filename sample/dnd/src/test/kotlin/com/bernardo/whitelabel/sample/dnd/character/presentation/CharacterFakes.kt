@@ -57,7 +57,10 @@ internal class FakeCharacterOptionsRepository : CharacterOptionsRepository {
 
     override suspend fun races() = races.next(PreviewCharacters.races).also { requested += "races" }
     override suspend fun classes() = classes.next(PreviewCharacters.classes).also { requested += "classes" }
-    override suspend fun backgrounds() = backgrounds.next(PreviewCharacters.backgrounds).also { requested += "backgrounds" }
+    override suspend fun backgrounds() = backgrounds.next(PreviewCharacters.backgrounds).also {
+        requested +=
+            "backgrounds"
+    }
 
     override suspend fun race(index: String) = raceDetails.next(
         index,

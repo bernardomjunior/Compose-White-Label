@@ -10,9 +10,7 @@ import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.map
 
 /** [SettingsRepository] on DataStore Preferences. An unknown stored value falls back to [ThemeMode.System]. */
-internal class SettingsRepositoryImpl(
-    private val dataStore: DataStore<Preferences>,
-) : SettingsRepository {
+internal class SettingsRepositoryImpl(private val dataStore: DataStore<Preferences>) : SettingsRepository {
 
     override val themeMode: Flow<ThemeMode> = dataStore.data.map { preferences ->
         ThemeMode.entries.firstOrNull { it.name == preferences[THEME_MODE] } ?: ThemeMode.System

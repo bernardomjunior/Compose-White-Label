@@ -37,9 +37,7 @@ class KtorNetworkClientTest {
     @Serializable
     private data class User(val id: Int, val name: String)
 
-    private class TestConfig(
-        override val defaultHeaders: Map<String, String> = emptyMap(),
-    ) : NetworkConfig {
+    private class TestConfig(override val defaultHeaders: Map<String, String> = emptyMap()) : NetworkConfig {
         override val connectTimeoutMillis: Long = 5_000
         override val requestTimeoutMillis: Long = 10_000
         override val loggingEnabled: Boolean = false

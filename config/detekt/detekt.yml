@@ -17,6 +17,13 @@ complexity:
     ignoreDefaultParameters: true
   LongMethod:
     ignoreAnnotated: ['Composable']
+  NamedArguments:
+    # Strict: a call with more than one argument must name every argument, even when the variable
+    # already has the parameter's name. Needs type resolution (the detekt<Main|Test><Target> tasks,
+    # not plain detekt).
+    active: true
+    allowedArguments: 1
+    ignoreArgumentsMatchingNames: false
 
 style:
   MagicNumber:

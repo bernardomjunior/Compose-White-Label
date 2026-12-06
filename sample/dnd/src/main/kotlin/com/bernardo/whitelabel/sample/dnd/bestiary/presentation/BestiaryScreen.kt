@@ -19,12 +19,12 @@ import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.tooling.preview.PreviewLightDark
 import androidx.compose.ui.unit.dp
-import com.bernardo.whitelabel.core.ui.layout.AppLazyColumn
 import com.bernardo.whitelabel.core.ui.components.AppTopBarLayout
-import com.bernardo.whitelabel.core.ui.components.pageListItemColors
 import com.bernardo.whitelabel.core.ui.components.EmptyState
 import com.bernardo.whitelabel.core.ui.components.ErrorState
 import com.bernardo.whitelabel.core.ui.components.LoadingState
+import com.bernardo.whitelabel.core.ui.components.pageListItemColors
+import com.bernardo.whitelabel.core.ui.layout.AppLazyColumn
 import com.bernardo.whitelabel.core.ui.theme.PreviewTheme
 import com.bernardo.whitelabel.sample.dnd.bestiary.domain.ChallengeRatings
 import com.bernardo.whitelabel.sample.dnd.bestiary.domain.MonsterBrief
@@ -124,16 +124,19 @@ fun BestiaryScreen(
         Box(modifier = Modifier.weight(1f)) {
             when (list) {
                 MonsterListState.Loading -> LoadingState()
+
                 MonsterListState.Empty -> EmptyState(
                     title = stringResource(Res.string.bestiary_empty_title),
                     message = stringResource(Res.string.bestiary_empty_message),
                 )
+
                 is MonsterListState.Error -> ErrorState(
                     title = stringResource(Res.string.error_title),
                     message = list.error.message(),
                     retryLabel = stringResource(Res.string.action_retry),
                     onRetry = { onAction(BestiaryAction.Retry) },
                 )
+
                 is MonsterListState.Content -> MonsterList(
                     monsters = list.monsters,
                     favorites = state.favorites,

@@ -16,11 +16,11 @@ import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.tooling.preview.PreviewLightDark
 import androidx.compose.ui.unit.dp
-import com.bernardo.whitelabel.core.ui.layout.AppLazyColumn
 import com.bernardo.whitelabel.core.ui.components.AppTopBarLayout
-import com.bernardo.whitelabel.core.ui.components.pageListItemColors
 import com.bernardo.whitelabel.core.ui.components.EmptyState
 import com.bernardo.whitelabel.core.ui.components.LoadingState
+import com.bernardo.whitelabel.core.ui.components.pageListItemColors
+import com.bernardo.whitelabel.core.ui.layout.AppLazyColumn
 import com.bernardo.whitelabel.core.ui.theme.PreviewTheme
 import com.bernardo.whitelabel.sample.dnd.common.domain.Favorite
 import com.bernardo.whitelabel.sample.dnd.common.domain.FavoriteKind
@@ -64,10 +64,12 @@ fun FavoritesScreen(
     ) {
         when (state) {
             FavoritesUiState.Loading -> LoadingState()
+
             FavoritesUiState.Empty -> EmptyState(
                 title = stringResource(Res.string.favorites_empty_title),
                 message = stringResource(Res.string.favorites_empty_message),
             )
+
             is FavoritesUiState.Content -> FavoritesList(
                 state = state,
                 selectedKey = selectedKey,

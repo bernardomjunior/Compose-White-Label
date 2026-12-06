@@ -1,10 +1,7 @@
 package com.bernardo.whitelabel.core.brand
 
 /** The color tokens of a brand, one set per mode. */
-data class BrandColors(
-    val light: BrandColorScheme,
-    val dark: BrandColorScheme,
-)
+data class BrandColors(val light: BrandColorScheme, val dark: BrandColorScheme)
 
 /**
  * Color roles a brand defines, as ARGB values (`0xFF6750A4`). The UI layer turns them into a
@@ -53,8 +50,4 @@ data class BrandColorScheme(
  * @property grain fibers and specks.
  * @property edge darkening towards the borders of the screen.
  */
-data class BrandPaper(
-    val stain: Long,
-    val grain: Long,
-    val edge: Long,
-)
+data class BrandPaper(val stain: Long, val grain: Long, val edge: Long)

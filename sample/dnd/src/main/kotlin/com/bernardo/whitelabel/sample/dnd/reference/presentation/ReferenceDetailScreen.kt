@@ -16,16 +16,16 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.tooling.preview.PreviewLightDark
 import androidx.compose.ui.unit.dp
-import com.bernardo.whitelabel.core.ui.layout.AppLazyColumn
 import com.bernardo.whitelabel.core.ui.components.AppTopBarLayout
 import com.bernardo.whitelabel.core.ui.components.ErrorState
 import com.bernardo.whitelabel.core.ui.components.LoadingState
+import com.bernardo.whitelabel.core.ui.layout.AppLazyColumn
 import com.bernardo.whitelabel.core.ui.layout.contentMaxWidth
 import com.bernardo.whitelabel.core.ui.theme.PreviewTheme
 import com.bernardo.whitelabel.sample.dnd.common.domain.DataError
 import com.bernardo.whitelabel.sample.dnd.common.presentation.BackNavigationIcon
-import com.bernardo.whitelabel.sample.dnd.common.presentation.heading
 import com.bernardo.whitelabel.sample.dnd.common.presentation.StatCard
+import com.bernardo.whitelabel.sample.dnd.common.presentation.heading
 import com.bernardo.whitelabel.sample.dnd.common.presentation.message
 import com.bernardo.whitelabel.sample.dnd.generated.resources.Res
 import com.bernardo.whitelabel.sample.dnd.generated.resources.action_retry
@@ -57,12 +57,14 @@ fun ReferenceDetailScreen(
         Box(modifier = Modifier.weight(1f)) {
             when (state) {
                 ReferenceDetailUiState.Loading -> LoadingState()
+
                 is ReferenceDetailUiState.Error -> ErrorState(
                     title = stringResource(Res.string.error_title),
                     message = state.error.message(),
                     retryLabel = stringResource(Res.string.action_retry),
                     onRetry = { onAction(ReferenceDetailAction.Retry) },
                 )
+
                 is ReferenceDetailUiState.Content -> DocumentBody(state.document)
             }
         }

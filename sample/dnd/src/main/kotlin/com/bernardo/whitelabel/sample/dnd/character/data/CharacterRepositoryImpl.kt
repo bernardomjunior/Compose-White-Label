@@ -13,10 +13,8 @@ import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.map
 
 /** Room-backed [CharacterRepository]. [now] returns epoch milliseconds (replaceable in tests). */
-internal class CharacterRepositoryImpl(
-    private val dao: CharacterDao,
-    private val now: () -> Long,
-) : CharacterRepository {
+internal class CharacterRepositoryImpl(private val dao: CharacterDao, private val now: () -> Long) :
+    CharacterRepository {
 
     override fun observeAll(): Flow<List<Character>> =
         dao.observeAll().map { entities -> entities.map { it.toCharacter() } }
@@ -65,7 +63,13 @@ internal fun CharacterEntity.toCharacter() = Character(
     skills = skills.splitList().mapNotNull(Skill::fromApiIndex).toSet(),
     equipment = equipment.lines().filter(String::isNotBlank).map { line ->
         val quantity = line.substringBefore('\t').toIntOrNull()
-        if (quantity == null) EquipmentItem(line) else EquipmentItem(name = line.substringAfter('\t'), quantity = quantity)
+        if (quantity ==
+            null
+        ) {
+            EquipmentItem(line)
+        } else {
+            EquipmentItem(name = line.substringAfter('\t'), quantity = quantity)
+        }
     },
     equipmentChoices = equipmentChoices.lines().filter(String::isNotBlank),
 )
@@ -74,7 +78,9 @@ private fun Map<Ability, Int>.encodeScores(): String = Ability.entries.joinToStr
 
 private fun String.decodeScores(default: Int): Map<Ability, Int> {
     val values = split(',').map { it.trim().toIntOrNull() }
-    return Ability.entries.mapIndexed { position, ability -> ability to (values.getOrNull(position) ?: default) }.toMap()
+    return Ability.entries.mapIndexed { position, ability ->
+        ability to (values.getOrNull(position) ?: default)
+    }.toMap()
 }
 
 private fun String.splitList(): List<String> = split(',').map(String::trim).filter(String::isNotEmpty)

@@ -7,20 +7,13 @@ package com.bernardo.whitelabel.core.network
 sealed interface NetworkResult<out T> {
 
     /** The call succeeded with a 2xx response and the body was decoded as [T]. */
-    data class Success<out T>(
-        val data: T,
-        val statusCode: Int,
-        val headers: Map<String, List<String>>,
-    ) : NetworkResult<T>
+    data class Success<out T>(val data: T, val statusCode: Int, val headers: Map<String, List<String>>) :
+        NetworkResult<T>
 
     sealed interface Failure : NetworkResult<Nothing> {
 
         /** The server answered with a non-2xx status code. */
-        data class Http(
-            val statusCode: Int,
-            val body: String?,
-            val headers: Map<String, List<String>>,
-        ) : Failure
+        data class Http(val statusCode: Int, val body: String?, val headers: Map<String, List<String>>) : Failure
 
         /** Any failure not covered by a more specific subtype: no connectivity, DNS, TLS, or an unexpected error. */
         data class Generic(val cause: Throwable) : Failure

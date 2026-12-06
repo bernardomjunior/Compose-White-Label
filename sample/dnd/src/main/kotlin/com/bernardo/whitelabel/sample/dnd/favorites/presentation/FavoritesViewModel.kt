@@ -18,10 +18,8 @@ import kotlinx.coroutines.sync.withPermit
 private const val MAX_PARALLEL_IMAGES = 4
 
 /** The saved monsters and spells, newest first within each group. */
-class FavoritesViewModel(
-    private val favorites: FavoriteRepository,
-    private val monsters: MonsterRepository,
-) : ViewModel() {
+class FavoritesViewModel(private val favorites: FavoriteRepository, private val monsters: MonsterRepository) :
+    ViewModel() {
 
     private val _state = MutableStateFlow<FavoritesUiState>(FavoritesUiState.Loading)
     val state: StateFlow<FavoritesUiState> = _state.asStateFlow()
@@ -51,6 +49,7 @@ class FavoritesViewModel(
             is FavoritesAction.Remove -> viewModelScope.launch {
                 favorites.remove(kind = action.favorite.kind, index = action.favorite.index)
             }
+
             is FavoritesAction.MonsterShown -> loadImage(action.index)
         }
     }
@@ -71,6 +70,7 @@ class FavoritesViewModel(
                             }
                         }
                     }
+
                     // Allow another try the next time the row is shown.
                     is DataResult.Failure -> requestedImages.remove(index)
                 }

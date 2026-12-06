@@ -96,7 +96,10 @@ fun SettingsScreen(
                     )
                 }
             }
-            SnackbarHost(hostState = snackbarHostState, modifier = Modifier.align(Alignment.BottomCenter).padding(16.dp))
+            SnackbarHost(
+                hostState = snackbarHostState,
+                modifier = Modifier.align(Alignment.BottomCenter).padding(16.dp),
+            )
         }
     }
 }
@@ -107,11 +110,7 @@ fun SettingsScreen(
  * with its description, is the tap target.
  */
 @Composable
-private fun ThemeModeChoice(
-    selected: ThemeMode,
-    onSelected: (ThemeMode) -> Unit,
-    modifier: Modifier = Modifier,
-) {
+private fun ThemeModeChoice(selected: ThemeMode, onSelected: (ThemeMode) -> Unit, modifier: Modifier = Modifier) {
     Column(modifier = modifier.fillMaxWidth().selectableGroup(), verticalArrangement = Arrangement.spacedBy(4.dp)) {
         ThemeMode.entries.forEach { mode ->
             val isSelected = mode == selected
@@ -157,7 +156,9 @@ private fun ThemeMode.descriptionRes(): StringResource = when (this) {
 @PreviewLightDark
 @Composable
 private fun SettingsScreenSystemPreview() {
-    PreviewTheme { Surface(modifier = Modifier.fillMaxSize()) { SettingsScreen(state = SettingsUiState(), onAction = {}) } }
+    PreviewTheme {
+        Surface(modifier = Modifier.fillMaxSize()) { SettingsScreen(state = SettingsUiState(), onAction = {}) }
+    }
 }
 
 @PreviewLightDark

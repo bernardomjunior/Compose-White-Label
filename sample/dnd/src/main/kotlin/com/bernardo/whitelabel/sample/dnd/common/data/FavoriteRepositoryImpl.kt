@@ -9,10 +9,7 @@ import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.map
 
 /** Room-backed [FavoriteRepository]. [now] returns epoch milliseconds (replaceable in tests). */
-internal class FavoriteRepositoryImpl(
-    private val dao: FavoriteDao,
-    private val now: () -> Long,
-) : FavoriteRepository {
+internal class FavoriteRepositoryImpl(private val dao: FavoriteDao, private val now: () -> Long) : FavoriteRepository {
 
     override fun observeAll(): Flow<List<Favorite>> =
         dao.observeAll().map { entities -> entities.map { it.toFavorite() } }

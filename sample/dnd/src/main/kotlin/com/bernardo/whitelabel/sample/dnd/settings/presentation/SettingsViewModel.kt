@@ -10,9 +10,7 @@ import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 
 /** Reads and changes the user's settings. */
-class SettingsViewModel(
-    private val settings: SettingsRepository,
-) : ViewModel() {
+class SettingsViewModel(private val settings: SettingsRepository) : ViewModel() {
 
     private val _state = MutableStateFlow(SettingsUiState())
     val state: StateFlow<SettingsUiState> = _state.asStateFlow()

@@ -20,10 +20,7 @@ import org.koin.core.parameter.parametersOf
  * @param onOpenEncounter shows an encounter builder button on the list when non-null.
  */
 @Composable
-fun BestiaryRoute(
-    modifier: Modifier = Modifier,
-    onOpenEncounter: (() -> Unit)? = null,
-) {
+fun BestiaryRoute(modifier: Modifier = Modifier, onOpenEncounter: (() -> Unit)? = null) {
     ListDetailLayout(
         modifier = modifier,
         list = { selectedKey, onSelect ->
@@ -37,7 +34,7 @@ fun BestiaryRoute(
                 onOpenEncounter = onOpenEncounter,
             )
         },
-        detail = { index, onBack, _ ->MonsterDetailRoute(index = index, onBack = onBack) },
+        detail = { index, onBack, _ -> MonsterDetailRoute(index = index, onBack = onBack) },
         emptyDetail = {
             EmptyState(
                 title = stringResource(Res.string.bestiary_select_title),
@@ -52,11 +49,7 @@ fun BestiaryRoute(
  * features (favorites) can show it.
  */
 @Composable
-fun MonsterDetailRoute(
-    index: String,
-    onBack: (() -> Unit)?,
-    modifier: Modifier = Modifier,
-) {
+fun MonsterDetailRoute(index: String, onBack: (() -> Unit)?, modifier: Modifier = Modifier) {
     val viewModel = koinViewModel<MonsterDetailViewModel>(key = "monster-$index") { parametersOf(index) }
     val state by viewModel.state.collectAsState()
     MonsterDetailScreen(state = state, onAction = viewModel::onAction, onBack = onBack, modifier = modifier)

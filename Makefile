@@ -3,7 +3,7 @@
 #   make run desktop   Run the Desktop app (Windows / Linux)
 #   make run android   Install and launch the Android app on a connected device or emulator
 #   make test          Run all unit tests (JVM and Android host)
-#   make lint          Run ktlint and detekt on every module
+#   make lint          Run ktlint and detekt (plain and with type resolution) on every module
 #   make format        Fix ktlint formatting issues in place
 
 # Gradle wrapper that matches the OS.
@@ -42,8 +42,10 @@ desktop android:
 test:
 	$(GRADLE) jvmTest testAndroidHostTest :network-gradle-plugin:test
 
+# `detekt` has no type resolution. The detekt<Main|Test><Target> tasks do, which rules such as
+# NamedArguments need. Gradle runs each name in every module that has it.
 lint:
-	$(GRADLE) ktlintCheck detekt --continue
+	$(GRADLE) ktlintCheck detekt detektMainJvm detektTestJvm detektMainAndroid detektHostTestAndroid --continue
 
 format:
 	$(GRADLE) ktlintFormat

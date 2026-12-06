@@ -86,7 +86,10 @@ data class CharacterBuilderUiState(
         }
 
     val skillsRequired: Int
-        get() = characterClass.valueOrNull()?.let { SkillRules.required(characterClass = it, background = background.valueOrNull()) } ?: 0
+        get() = characterClass.valueOrNull()?.let {
+            SkillRules.required(characterClass = it, background = background.valueOrNull())
+        }
+            ?: 0
 
     val skillsValid: Boolean
         get() {

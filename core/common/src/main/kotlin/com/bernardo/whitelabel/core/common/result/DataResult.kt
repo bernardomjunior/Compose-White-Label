@@ -39,11 +39,10 @@ inline fun <T, E, F> DataResult<T, E>.mapError(transform: (E) -> F): DataResult<
     is DataResult.Failure -> DataResult.Failure(transform(error))
 }
 
-inline fun <T, E, R> DataResult<T, E>.flatMap(transform: (T) -> DataResult<R, E>): DataResult<R, E> =
-    when (this) {
-        is DataResult.Success -> transform(value)
-        is DataResult.Failure -> this
-    }
+inline fun <T, E, R> DataResult<T, E>.flatMap(transform: (T) -> DataResult<R, E>): DataResult<R, E> = when (this) {
+    is DataResult.Success -> transform(value)
+    is DataResult.Failure -> this
+}
 
 inline fun <T, E, R> DataResult<T, E>.fold(onSuccess: (T) -> R, onFailure: (E) -> R): R = when (this) {
     is DataResult.Success -> onSuccess(value)

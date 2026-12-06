@@ -10,10 +10,7 @@ import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.stateIn
 
 /** App-wide state that sits above every destination: the color mode and the offline banner. */
-class AppViewModel(
-    settings: SettingsRepository,
-    offlineStatus: OfflineStatus,
-) : ViewModel() {
+class AppViewModel(settings: SettingsRepository, offlineStatus: OfflineStatus) : ViewModel() {
 
     val themeMode: StateFlow<ThemeMode> =
         settings.themeMode.stateIn(viewModelScope, SharingStarted.Eagerly, ThemeMode.System)

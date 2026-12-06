@@ -37,23 +37,23 @@ import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.text.style.TextDecoration
 import androidx.compose.ui.tooling.preview.PreviewLightDark
 import androidx.compose.ui.unit.dp
-import com.bernardo.whitelabel.core.ui.layout.AppLazyColumn
 import com.bernardo.whitelabel.core.ui.components.AppTopBarLayout
-import com.bernardo.whitelabel.core.ui.layout.AppScrollColumn
 import com.bernardo.whitelabel.core.ui.components.LoadingState
+import com.bernardo.whitelabel.core.ui.layout.AppLazyColumn
+import com.bernardo.whitelabel.core.ui.layout.AppScrollColumn
 import com.bernardo.whitelabel.core.ui.theme.PreviewTheme
 import com.bernardo.whitelabel.sample.dnd.character.domain.Character
 import com.bernardo.whitelabel.sample.dnd.common.domain.DataError
 import com.bernardo.whitelabel.sample.dnd.common.presentation.BackNavigationIcon
-import com.bernardo.whitelabel.sample.dnd.common.presentation.heading
 import com.bernardo.whitelabel.sample.dnd.common.presentation.Monogram
+import com.bernardo.whitelabel.sample.dnd.common.presentation.heading
 import com.bernardo.whitelabel.sample.dnd.common.presentation.message
 import com.bernardo.whitelabel.sample.dnd.generated.resources.Res
 import com.bernardo.whitelabel.sample.dnd.generated.resources.encounter_dismiss
 import com.bernardo.whitelabel.sample.dnd.generated.resources.ic_add
 import com.bernardo.whitelabel.sample.dnd.generated.resources.ic_delete
-import com.bernardo.whitelabel.sample.dnd.generated.resources.tracker_active
 import com.bernardo.whitelabel.sample.dnd.generated.resources.tracker_ac
+import com.bernardo.whitelabel.sample.dnd.generated.resources.tracker_active
 import com.bernardo.whitelabel.sample.dnd.generated.resources.tracker_add_character
 import com.bernardo.whitelabel.sample.dnd.generated.resources.tracker_add_monster
 import com.bernardo.whitelabel.sample.dnd.generated.resources.tracker_amount
@@ -113,7 +113,10 @@ fun TrackerScreen(
         actions = {
             if (combat.combatants.isNotEmpty()) {
                 IconButton(onClick = { onAction(TrackerAction.Clear) }) {
-                    Icon(painterResource(Res.drawable.ic_delete), contentDescription = stringResource(Res.string.tracker_clear))
+                    Icon(
+                        painterResource(Res.drawable.ic_delete),
+                        contentDescription = stringResource(Res.string.tracker_clear),
+                    )
                 }
             }
         },
@@ -132,12 +135,23 @@ fun TrackerScreen(
             item {
                 Row(horizontalArrangement = Arrangement.spacedBy(8.dp), modifier = Modifier.fillMaxWidth()) {
                     OutlinedButton(onClick = onAddMonster, modifier = Modifier.weight(1f)) {
-                        Icon(painterResource(Res.drawable.ic_add), contentDescription = null, modifier = Modifier.size(18.dp))
+                        Icon(
+                            painterResource(Res.drawable.ic_add),
+                            contentDescription = null,
+                            modifier = Modifier.size(18.dp),
+                        )
                         Text(stringResource(Res.string.tracker_add_monster), modifier = Modifier.padding(start = 8.dp))
                     }
                     OutlinedButton(onClick = { pickingCharacter = true }, modifier = Modifier.weight(1f)) {
-                        Icon(painterResource(Res.drawable.ic_add), contentDescription = null, modifier = Modifier.size(18.dp))
-                        Text(stringResource(Res.string.tracker_add_character), modifier = Modifier.padding(start = 8.dp))
+                        Icon(
+                            painterResource(Res.drawable.ic_add),
+                            contentDescription = null,
+                            modifier = Modifier.size(18.dp),
+                        )
+                        Text(
+                            stringResource(Res.string.tracker_add_character),
+                            modifier = Modifier.padding(start = 8.dp),
+                        )
                     }
                 }
             }
@@ -173,7 +187,10 @@ fun TrackerScreen(
                 )
             }
             items(state.loading) { name ->
-                Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+                Row(
+                    verticalAlignment = Alignment.CenterVertically,
+                    horizontalArrangement = Arrangement.spacedBy(12.dp),
+                ) {
                     CircularProgressIndicator(modifier = Modifier.size(24.dp), strokeWidth = 2.dp)
                     Text(stringResource(Res.string.tracker_loading_monster, name))
                 }
@@ -280,11 +297,7 @@ private fun CombatantCard(combatant: Combatant, isActive: Boolean, onClick: () -
 }
 
 @Composable
-private fun CombatantDialog(
-    combatant: Combatant,
-    onAction: (TrackerAction) -> Unit,
-    onDismiss: () -> Unit,
-) {
+private fun CombatantDialog(combatant: Combatant, onAction: (TrackerAction) -> Unit, onDismiss: () -> Unit) {
     var amount by remember(combatant.id) { mutableStateOf("") }
     var initiative by remember(combatant.id) { mutableStateOf(combatant.initiative?.toString().orEmpty()) }
     val value = amount.toIntOrNull()
@@ -366,11 +379,7 @@ private fun CombatantDialog(
 }
 
 @Composable
-private fun CharacterPickerDialog(
-    characters: List<Character>,
-    onPick: (Long) -> Unit,
-    onDismiss: () -> Unit,
-) {
+private fun CharacterPickerDialog(characters: List<Character>, onPick: (Long) -> Unit, onDismiss: () -> Unit) {
     AlertDialog(
         onDismissRequest = onDismiss,
         title = { Text(stringResource(Res.string.tracker_pick_character)) },

@@ -48,7 +48,10 @@ class FavoritesViewModelTest {
         val viewModel = FavoritesViewModel(FakeFavoriteRepository(listOf(fireball, goblin)), FakeMonsterRepository())
         advanceUntilIdle()
 
-        assertEquals(FavoritesUiState.Content(monsters = listOf(goblin), spells = listOf(fireball)), viewModel.state.value)
+        assertEquals(
+            FavoritesUiState.Content(monsters = listOf(goblin), spells = listOf(fireball)),
+            viewModel.state.value,
+        )
     }
 
     @Test
@@ -67,7 +70,9 @@ class FavoritesViewModelTest {
     @Test
     fun aShownMonsterGetsItsPictureOnce() = runTest(dispatcher) {
         val monsters = FakeMonsterRepository(
-            detailResults = listOf(DataResult.Success(PreviewMonsters.goblin.copy(imageUrl = "https://example.test/goblin.png"))),
+            detailResults = listOf(
+                DataResult.Success(PreviewMonsters.goblin.copy(imageUrl = "https://example.test/goblin.png")),
+            ),
         )
         val viewModel = FavoritesViewModel(FakeFavoriteRepository(listOf(goblin)), monsters)
         advanceUntilIdle()

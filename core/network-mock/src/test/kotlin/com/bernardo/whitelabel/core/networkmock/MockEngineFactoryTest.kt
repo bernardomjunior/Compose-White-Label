@@ -43,7 +43,15 @@ class MockEngineFactoryTest {
 
     @Test
     fun stringBodiesAreSentAsText() = runTest {
-        val client = clientFor(mapOf("health.json" to mockJson(url = "$BASE/health", response = """{ "statusCode": 200, "body": "OK" }""")))
+        val client =
+            clientFor(
+                mapOf(
+                    "health.json" to mockJson(
+                        url = "$BASE/health",
+                        response = """{ "statusCode": 200, "body": "OK" }""",
+                    ),
+                ),
+            )
 
         val response = client.get("$BASE/health")
 
@@ -54,7 +62,13 @@ class MockEngineFactoryTest {
     @Test
     fun nonSuccessStatusIsReturnedAsIs() = runTest {
         val client = clientFor(
-            mapOf("missing.json" to mockJson(url = "$BASE/users/9", response = """{ "statusCode": 404, "body": { "error": "missing" } }""")),
+            mapOf(
+                "missing.json" to
+                    mockJson(
+                        url = "$BASE/users/9",
+                        response = """{ "statusCode": 404, "body": { "error": "missing" } }""",
+                    ),
+            ),
         )
 
         val response = client.get("$BASE/users/9")
@@ -65,8 +79,7 @@ class MockEngineFactoryTest {
 
     @Test
     fun simulatedFailures() = runTest {
-        fun failing(url: String, type: String) =
-            """{ "method": "GET", "url": "$BASE$url", "failure": "$type" }"""
+        fun failing(url: String, type: String) = """{ "method": "GET", "url": "$BASE$url", "failure": "$type" }"""
 
         val client = clientFor(
             mapOf(

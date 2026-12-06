@@ -109,8 +109,10 @@ internal class FakeNetworkClient(private val respond: (NetworkRequest) -> FakeRe
         queryParams: Map<String, String>,
         headers: Map<String, String>,
         timeoutMillis: Long?,
-    ): NetworkResult<T> =
-        answer(NetworkRequest(HttpMethod.DELETE, baseUrl, path, headers, queryParams, body, timeoutMillis), responseType)
+    ): NetworkResult<T> = answer(
+        NetworkRequest(HttpMethod.DELETE, baseUrl, path, headers, queryParams, body, timeoutMillis),
+        responseType,
+    )
 
     override suspend fun head(
         baseUrl: String,
@@ -118,8 +120,10 @@ internal class FakeNetworkClient(private val respond: (NetworkRequest) -> FakeRe
         queryParams: Map<String, String>,
         headers: Map<String, String>,
         timeoutMillis: Long?,
-    ): NetworkResult<Unit> =
-        answer(NetworkRequest(HttpMethod.HEAD, baseUrl, path, headers, queryParams, null, timeoutMillis), typeOf<Unit>())
+    ): NetworkResult<Unit> = answer(
+        NetworkRequest(HttpMethod.HEAD, baseUrl, path, headers, queryParams, null, timeoutMillis),
+        typeOf<Unit>(),
+    )
 
     override suspend fun <T> options(
         baseUrl: String,
@@ -128,8 +132,10 @@ internal class FakeNetworkClient(private val respond: (NetworkRequest) -> FakeRe
         queryParams: Map<String, String>,
         headers: Map<String, String>,
         timeoutMillis: Long?,
-    ): NetworkResult<T> =
-        answer(NetworkRequest(HttpMethod.OPTIONS, baseUrl, path, headers, queryParams, null, timeoutMillis), responseType)
+    ): NetworkResult<T> = answer(
+        NetworkRequest(HttpMethod.OPTIONS, baseUrl, path, headers, queryParams, null, timeoutMillis),
+        responseType,
+    )
 
     @Suppress("UNCHECKED_CAST")
     private fun <T> answer(request: NetworkRequest, responseType: KType): NetworkResult<T> {
@@ -144,7 +150,9 @@ internal class FakeNetworkClient(private val respond: (NetworkRequest) -> FakeRe
                 statusCode = 200,
                 headers = emptyMap(),
             )
+
             is FakeResponse.Status -> NetworkResult.Failure.Http(response.code, null, emptyMap())
+
             FakeResponse.Timeout -> NetworkResult.Failure.Timeout(IllegalStateException("timeout"))
         }
     }

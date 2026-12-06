@@ -51,5 +51,14 @@ fun dndModule(cache: DndCacheConfig = DndCacheConfig()): Module = module {
     single<FavoriteRepository> { FavoriteRepositoryImpl(get(), now = { Clock.System.now().toEpochMilliseconds() }) }
     single<SettingsRepository> { SettingsRepositoryImpl(get()) }
     viewModelOf(::AppViewModel)
-    includes(bestiaryModule, spellbookModule, referenceModule, characterModule, encounterModule, trackerModule, favoritesModule, settingsModule)
+    includes(
+        bestiaryModule,
+        spellbookModule,
+        referenceModule,
+        characterModule,
+        encounterModule,
+        trackerModule,
+        favoritesModule,
+        settingsModule,
+    )
 }
