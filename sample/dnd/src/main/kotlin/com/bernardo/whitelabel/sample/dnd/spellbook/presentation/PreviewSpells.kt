@@ -26,11 +26,13 @@ internal object PreviewSpells {
         concentration = false,
         ritual = false,
         description = listOf(
-            "A bright streak flashes from your pointing finger to a point you choose within range and then blossoms with a low roar into an explosion of flame.",
+            "A bright streak flashes from your pointing finger to a point you choose within range " +
+                "and then blossoms with a low roar into an explosion of flame.",
             "The fire spreads around corners.",
         ),
         higherLevel = listOf(
-            "When you cast this spell using a spell slot of 4th level or higher, the damage increases by 1d6 for each slot level above 3rd.",
+            "When you cast this spell using a spell slot of 4th level or higher, the damage " +
+                "increases by 1d6 for each slot level above 3rd.",
         ),
         classes = listOf("Sorcerer", "Wizard"),
     )

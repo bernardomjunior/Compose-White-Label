@@ -18,10 +18,10 @@ import androidx.compose.ui.tooling.preview.PreviewLightDark
 import com.bernardo.whitelabel.core.ui.theme.PreviewTheme
 
 /**
- * A screen with the expressive large top app bar (with optional [actions]) above [content]. When scrollable content (a lazy
- * list, a vertical scroll) scrolls down, the bar collapses to its small size, and it expands again
- * when scrolled back to the top. Texts are localized by the caller. Wraps the experimental Material
- * APIs so features do not need the opt-ins.
+ * A screen with the expressive large top app bar (with optional [actions]) above [content]. When
+ * scrollable content (a lazy list, a vertical scroll) scrolls down, the bar collapses to its small
+ * size, and it expands again when scrolled back to the top. Texts are localized by the caller.
+ * Wraps the experimental Material APIs so features do not need the opt-ins.
  */
 @Composable
 fun AppTopBarLayout(
