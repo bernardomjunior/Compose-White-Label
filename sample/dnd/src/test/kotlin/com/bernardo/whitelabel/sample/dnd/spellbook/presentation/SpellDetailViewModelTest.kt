@@ -80,7 +80,7 @@ class SpellDetailViewModelTest {
         advanceUntilIdle()
 
         assertEquals(
-            expected = SpellDetailUiState.Content(PreviewSpells.fireball, isFavorite = true),
+            expected = SpellDetailUiState.Content(spell = PreviewSpells.fireball, isFavorite = true),
             actual = viewModel.state.value,
         )
     }

@@ -122,7 +122,7 @@ fun ReferenceScreen(
         }
         KindSelector(
             selected = state.kind,
-            onSelected = { onAction(ReferenceAction.KindSelected(it)) },
+            onSelect = { onAction(ReferenceAction.KindSelected(it)) },
             modifier = Modifier.padding(horizontal = 16.dp, vertical = 4.dp),
         )
         Box(modifier = Modifier.weight(1f)) {
@@ -154,7 +154,7 @@ fun ReferenceScreen(
 
 /** One chip per kind; the chips wrap onto more lines when they do not fit the width. */
 @Composable
-private fun KindSelector(selected: ReferenceKind, onSelected: (ReferenceKind) -> Unit, modifier: Modifier = Modifier) {
+private fun KindSelector(selected: ReferenceKind, onSelect: (ReferenceKind) -> Unit, modifier: Modifier = Modifier) {
     FlowRow(
         modifier = modifier.fillMaxWidth(),
         horizontalArrangement = Arrangement.spacedBy(8.dp),
@@ -162,7 +162,7 @@ private fun KindSelector(selected: ReferenceKind, onSelected: (ReferenceKind) ->
         ReferenceKind.entries.forEach { kind ->
             FilterChip(
                 selected = kind == selected,
-                onClick = { onSelected(kind) },
+                onClick = { onSelect(kind) },
                 label = { Text(kind.label()) },
             )
         }

@@ -4,6 +4,7 @@ import com.bernardo.whitelabel.sample.dnd.character.domain.AbilityScoreRules
 import com.bernardo.whitelabel.sample.dnd.character.domain.BackgroundOption
 import com.bernardo.whitelabel.sample.dnd.character.domain.Character
 import com.bernardo.whitelabel.sample.dnd.character.domain.CharacterOption
+import com.bernardo.whitelabel.sample.dnd.character.domain.CharacterOrigin
 import com.bernardo.whitelabel.sample.dnd.character.domain.ClassOption
 import com.bernardo.whitelabel.sample.dnd.character.domain.RaceOption
 import com.bernardo.whitelabel.sample.dnd.character.domain.ScoreMethod
@@ -123,9 +124,11 @@ data class CharacterBuilderUiState(
             if (!AbilityScoreRules.isValid(method = method, scores = scores) || !skillsValid) return null
             return buildCharacter(
                 name = name,
-                race = chosenRace,
-                characterClass = chosenClass,
-                background = chosenBackground,
+                origin = CharacterOrigin(
+                    race = chosenRace,
+                    characterClass = chosenClass,
+                    background = chosenBackground,
+                ),
                 method = method,
                 baseScores = scores,
                 chosenSkills = skills,

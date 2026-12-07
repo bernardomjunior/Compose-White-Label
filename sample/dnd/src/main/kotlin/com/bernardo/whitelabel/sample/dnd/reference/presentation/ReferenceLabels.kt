@@ -39,6 +39,7 @@ import com.bernardo.whitelabel.sample.dnd.generated.resources.section_traits
 import com.bernardo.whitelabel.sample.dnd.reference.domain.FactLabel
 import com.bernardo.whitelabel.sample.dnd.reference.domain.ReferenceKind
 import com.bernardo.whitelabel.sample.dnd.reference.domain.SectionTitle
+import org.jetbrains.compose.resources.StringResource
 import org.jetbrains.compose.resources.stringResource
 
 @Composable
@@ -52,27 +53,28 @@ internal fun ReferenceKind.label(): String = stringResource(
     },
 )
 
-@Composable
-internal fun FactLabel.label(): String = stringResource(
-    when (this) {
-        FactLabel.HitDie -> Res.string.fact_hit_die
-        FactLabel.SavingThrows -> Res.string.fact_saving_throws
-        FactLabel.SpellcastingAbility -> Res.string.fact_spellcasting_ability
-        FactLabel.Speed -> Res.string.fact_speed
-        FactLabel.Size -> Res.string.fact_size
-        FactLabel.AbilityBonuses -> Res.string.fact_ability_bonuses
-        FactLabel.Languages -> Res.string.fact_languages
-        FactLabel.Category -> Res.string.fact_category
-        FactLabel.Cost -> Res.string.fact_cost
-        FactLabel.Weight -> Res.string.fact_weight
-        FactLabel.WeaponType -> Res.string.fact_weapon_type
-        FactLabel.Damage -> Res.string.fact_damage
-        FactLabel.TwoHandedDamage -> Res.string.fact_two_handed_damage
-        FactLabel.Range -> Res.string.fact_range
-        FactLabel.ArmorClass -> Res.string.fact_armor_class
-        FactLabel.Properties -> Res.string.fact_properties
-    },
+/** The name of every fact. `ReferenceLabelsTest` checks that no fact is missing. */
+internal val factLabels: Map<FactLabel, StringResource> = mapOf(
+    FactLabel.HitDie to Res.string.fact_hit_die,
+    FactLabel.SavingThrows to Res.string.fact_saving_throws,
+    FactLabel.SpellcastingAbility to Res.string.fact_spellcasting_ability,
+    FactLabel.Speed to Res.string.fact_speed,
+    FactLabel.Size to Res.string.fact_size,
+    FactLabel.AbilityBonuses to Res.string.fact_ability_bonuses,
+    FactLabel.Languages to Res.string.fact_languages,
+    FactLabel.Category to Res.string.fact_category,
+    FactLabel.Cost to Res.string.fact_cost,
+    FactLabel.Weight to Res.string.fact_weight,
+    FactLabel.WeaponType to Res.string.fact_weapon_type,
+    FactLabel.Damage to Res.string.fact_damage,
+    FactLabel.TwoHandedDamage to Res.string.fact_two_handed_damage,
+    FactLabel.Range to Res.string.fact_range,
+    FactLabel.ArmorClass to Res.string.fact_armor_class,
+    FactLabel.Properties to Res.string.fact_properties,
 )
+
+@Composable
+internal fun FactLabel.label(): String = stringResource(factLabels.getValue(this))
 
 @Composable
 internal fun SectionTitle.label(): String = stringResource(

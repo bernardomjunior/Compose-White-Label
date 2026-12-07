@@ -53,27 +53,25 @@ internal class FakeCharacterOptionsRepository : CharacterOptionsRepository {
     private fun <T> MutableMap<String, MutableList<DataResult<T, DataError>>>.next(index: String, default: T) =
         getOrPut(index) { mutableListOf() }.next(default)
 
-    private fun option(index: String) = CharacterOption(index, index.replaceFirstChar { it.uppercase() })
+    private fun option(index: String) = CharacterOption(index = index, name = index.replaceFirstChar { it.uppercase() })
 
     override suspend fun races() = races.next(PreviewCharacters.races).also { requested += "races" }
     override suspend fun classes() = classes.next(PreviewCharacters.classes).also { requested += "classes" }
-    override suspend fun backgrounds() = backgrounds.next(PreviewCharacters.backgrounds).also {
-        requested +=
-            "backgrounds"
-    }
+    override suspend fun backgrounds() =
+        backgrounds.next(PreviewCharacters.backgrounds).also { requested += "backgrounds" }
 
     override suspend fun race(index: String) = raceDetails.next(
-        index,
-        if (index == "elf") PreviewCharacters.elf else PreviewCharacters.elf.copy(option = option(index)),
+        index = index,
+        default = PreviewCharacters.elf.let { if (index == "elf") it else it.copy(option = option(index)) },
     ).also { requested += "race/$index" }
 
     override suspend fun characterClass(index: String) = classDetails.next(
-        index,
-        if (index == "wizard") PreviewCharacters.wizard else PreviewCharacters.wizard.copy(option = option(index)),
+        index = index,
+        default = PreviewCharacters.wizard.let { if (index == "wizard") it else it.copy(option = option(index)) },
     ).also { requested += "class/$index" }
 
     override suspend fun background(index: String) = backgroundDetails.next(
-        index,
-        if (index == "acolyte") PreviewCharacters.acolyte else PreviewCharacters.acolyte.copy(option = option(index)),
+        index = index,
+        default = PreviewCharacters.acolyte.let { if (index == "acolyte") it else it.copy(option = option(index)) },
     ).also { requested += "background/$index" }
 }

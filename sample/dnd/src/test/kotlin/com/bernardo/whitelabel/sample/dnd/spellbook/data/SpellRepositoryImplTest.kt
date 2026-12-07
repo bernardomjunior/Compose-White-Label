@@ -20,17 +20,22 @@ class SpellRepositoryImplTest {
     fun listIsMappedAndFiltersAreSentAsQueryParams() = runTest {
         val client = FakeNetworkClient { FakeResponse.Ok(LIST_JSON) }
 
-        val result = SpellRepositoryImpl(
-            testSrdApi(client),
-        ).spells(query = " fire ", level = 3, school = SpellSchool.Evocation)
+        val result = SpellRepositoryImpl(testSrdApi(client))
+            .spells(query = " fire ", level = 3, school = SpellSchool.Evocation)
 
         assertEquals(
-            listOf(SpellSummary("fire-bolt", "Fire Bolt", 0), SpellSummary("fireball", "Fireball", 3)),
-            assertIs<DataResult.Success<List<SpellSummary>>>(result).value,
+            expected = listOf(
+                SpellSummary(index = "fire-bolt", name = "Fire Bolt", level = 0),
+                SpellSummary(index = "fireball", name = "Fireball", level = 3),
+            ),
+            actual = assertIs<DataResult.Success<List<SpellSummary>>>(result).value,
         )
         val request = client.requests.single()
-        assertEquals("/spells", request.path)
-        assertEquals(mapOf("name" to "fire", "level" to "3", "school" to "evocation"), request.queryParams)
+        assertEquals(expected = "/spells", actual = request.path)
+        assertEquals(
+            expected = mapOf("name" to "fire", "level" to "3", "school" to "evocation"),
+            actual = request.queryParams,
+        )
     }
 
     @Test
@@ -41,8 +46,8 @@ class SpellRepositoryImplTest {
         repository.spells(query = "", level = 0, school = null)
         repository.spells(query = "", level = null, school = null)
 
-        assertEquals(mapOf("level" to "0"), client.requests[0].queryParams)
-        assertEquals(emptyMap(), client.requests[1].queryParams)
+        assertEquals(expected = mapOf("level" to "0"), actual = client.requests[0].queryParams)
+        assertEquals(expected = emptyMap(), actual = client.requests[1].queryParams)
     }
 
     @Test
@@ -52,16 +57,16 @@ class SpellRepositoryImplTest {
         val result = SpellRepositoryImpl(testSrdApi(client)).spell("fireball")
 
         val spell: Spell = assertIs<DataResult.Success<Spell>>(result).value
-        assertEquals("/spells/fireball", client.requests.single().path)
-        assertEquals("Fireball", spell.name)
-        assertEquals(3, spell.level)
-        assertEquals("Evocation", spell.school)
-        assertEquals("1 action", spell.castingTime)
-        assertEquals(listOf("V", "S", "M"), spell.components)
-        assertEquals("A tiny ball of bat guano and sulfur.", spell.material)
-        assertEquals(2, spell.description.size)
-        assertEquals(1, spell.higherLevel.size)
-        assertEquals(listOf("Sorcerer", "Wizard"), spell.classes)
+        assertEquals(expected = "/spells/fireball", actual = client.requests.single().path)
+        assertEquals(expected = "Fireball", actual = spell.name)
+        assertEquals(expected = 3, actual = spell.level)
+        assertEquals(expected = "Evocation", actual = spell.school)
+        assertEquals(expected = "1 action", actual = spell.castingTime)
+        assertEquals(expected = listOf("V", "S", "M"), actual = spell.components)
+        assertEquals(expected = "A tiny ball of bat guano and sulfur.", actual = spell.material)
+        assertEquals(expected = 2, actual = spell.description.size)
+        assertEquals(expected = 1, actual = spell.higherLevel.size)
+        assertEquals(expected = listOf("Sorcerer", "Wizard"), actual = spell.classes)
     }
 
     @Test
@@ -72,9 +77,9 @@ class SpellRepositoryImplTest {
             SpellRepositoryImpl(testSrdApi(client)).spell("fire-bolt"),
         ).value
 
-        assertEquals(0, spell.level)
+        assertEquals(expected = 0, actual = spell.level)
         assertNull(spell.material)
-        assertEquals(emptyList(), spell.higherLevel)
+        assertEquals(expected = emptyList(), actual = spell.higherLevel)
     }
 
     @Test
@@ -82,8 +87,16 @@ class SpellRepositoryImplTest {
         val notFound = SpellRepositoryImpl(testSrdApi(FakeNetworkClient { FakeResponse.Status(404) }))
         val timeout = SpellRepositoryImpl(testSrdApi(FakeNetworkClient { FakeResponse.Timeout }))
 
-        assertEquals(DataError.NotFound, assertIs<DataResult.Failure<DataError>>(notFound.spell("x")).error)
-        assertEquals(DataError.Network, assertIs<DataResult.Failure<DataError>>(timeout.spells("", null, null)).error)
+        assertEquals(
+            expected = DataError.NotFound,
+            actual = assertIs<DataResult.Failure<DataError>>(notFound.spell("x")).error,
+        )
+        assertEquals(
+            expected = DataError.Network,
+            actual = assertIs<DataResult.Failure<DataError>>(
+                timeout.spells(query = "", level = null, school = null),
+            ).error,
+        )
     }
 
     private companion object {

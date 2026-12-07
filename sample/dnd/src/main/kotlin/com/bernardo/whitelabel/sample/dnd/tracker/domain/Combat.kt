@@ -56,7 +56,10 @@ data class Combat(
     val activeId: Int? = null,
     val nextId: Int = 1,
 ) {
-    /** Turn order: highest initiative first, then highest Dexterity modifier, then who was added first. No initiative goes last. */
+    /**
+     * Turn order: highest initiative first, then highest Dexterity modifier, then who was added first.
+     * No initiative goes last.
+     */
     val order: List<Combatant>
         get() = combatants.sortedWith(
             compareByDescending<Combatant> { it.initiative ?: Int.MIN_VALUE }
@@ -92,13 +95,7 @@ data class Combat(
     /** Fills in the initiative of everyone who has none: `d20 + Dexterity modifier`, with [rollD20] giving the d20. */
     fun rollMissingInitiatives(rollD20: () -> Int): Combat = copy(
         combatants = combatants.map {
-            if (it.initiative ==
-                null
-            ) {
-                it.copy(initiative = rollD20() + it.dexModifier)
-            } else {
-                it
-            }
+            if (it.initiative == null) it.copy(initiative = rollD20() + it.dexModifier) else it
         },
     )
 
@@ -129,35 +126,36 @@ data class Combat(
      * If everyone would be skipped, the turn goes to the next creature anyway.
      */
     fun nextTurn(): Combat {
-        if (!started) return this
         val ordered = order
-        if (ordered.isEmpty()) return this
         val current = ordered.indexOfFirst { it.id == activeId }
-        // No valid active creature (should not happen): begin again from the first one.
-        if (current < 0) return copy(activeId = ordered.first().id)
-        var position = current
-        var round = this.round
-        repeat(ordered.size) {
-            position = (position + 1) % ordered.size
-            if (position == 0) round++
-            val candidate = ordered[position]
-            if (!(candidate.isDefeated && candidate.kind == CombatantKind.Monster)) {
-                return copy(activeId = candidate.id, round = round)
-            }
+        return when {
+            !started || ordered.isEmpty() -> this
+
+            // No valid active creature (should not happen): begin again from the first one.
+            current < 0 -> copy(activeId = ordered.first().id)
+
+            else -> advance(ordered = ordered, current = current)
         }
-        // Everyone is a defeated monster: move one step so the turn still advances.
-        val step = (current + 1) % ordered.size
-        return copy(activeId = ordered[step].id, round = if (step == 0) this.round + 1 else this.round)
     }
 
     /** Ends the fight: back to round 1 with no active turn. Combatants stay as they are. */
     fun end(): Combat = copy(started = false, round = 1, activeId = null)
+}
 
-    /** Removes everyone and ends the fight. */
-    fun clear(): Combat = Combat()
+private fun Combat.change(id: Int, transform: (Combatant) -> Combatant): Combat =
+    copy(combatants = combatants.map { if (it.id == id) transform(it) else it })
 
-    private fun change(id: Int, transform: (Combatant) -> Combatant): Combat =
-        copy(combatants = combatants.map { if (it.id == id) transform(it) else it })
+/**
+ * Gives the turn to the first creature after [current] in [ordered] that may act, wrapping around
+ * (which starts a new round). Defeated monsters may not act; if nobody may, it moves one step.
+ */
+private fun Combat.advance(ordered: List<Combatant>, current: Int): Combat {
+    val steps = (1..ordered.size).firstOrNull { step ->
+        val candidate = ordered[(current + step) % ordered.size]
+        !(candidate.isDefeated && candidate.kind == CombatantKind.Monster)
+    } ?: 1
+    val wrapped = current + steps >= ordered.size
+    return copy(activeId = ordered[(current + steps) % ordered.size].id, round = if (wrapped) round + 1 else round)
 }
 
 /**
@@ -165,7 +163,6 @@ data class Combat(
  * `Goblin 1`, `Goblin 2`, ... continuing after the highest number in use (a plain `Goblin` counts as 1).
  */
 fun numberedNames(base: String, existing: List<String>, count: Int): List<String> {
-    if (count <= 0) return emptyList()
     val inUse = existing.mapNotNull { name ->
         when {
             name == base -> 1
@@ -173,7 +170,10 @@ fun numberedNames(base: String, existing: List<String>, count: Int): List<String
             else -> null
         }
     }
-    if (inUse.isEmpty() && count == 1) return listOf(base)
     val start = (inUse.maxOrNull() ?: 0) + 1
-    return (start until start + count).map { "$base $it" }
+    return when {
+        count <= 0 -> emptyList()
+        inUse.isEmpty() && count == 1 -> listOf(base)
+        else -> (start until start + count).map { "$base $it" }
+    }
 }

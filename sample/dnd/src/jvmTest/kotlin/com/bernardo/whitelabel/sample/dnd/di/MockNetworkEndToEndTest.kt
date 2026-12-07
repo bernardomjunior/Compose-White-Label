@@ -29,19 +29,19 @@ class MockNetworkEndToEndTest {
     /** The started app's client, with the brand's API base URL every call has to name. */
     private class Api(private val client: NetworkClient, private val baseUrl: String) {
         suspend fun get(path: String, query: Map<String, String> = emptyMap()): NetworkResult<String> =
-            client.get<String>(baseUrl, path, query)
+            client.get<String>(baseUrl = baseUrl, path = path, queryParams = query)
     }
 
     private fun api(): Api {
         val koin = initKoin().koin
-        return Api(koin.get(), koin.get<BrandConfig>().apiBaseUrl)
+        return Api(client = koin.get(), baseUrl = koin.get<BrandConfig>().apiBaseUrl)
     }
 
     @Test
     fun networkModeFollowsTheBuildEnvironment() {
-        val requested = System.getenv("USE_MOCK_NETWORK").orEmpty().trim().equals("true", ignoreCase = true)
+        val requested = System.getenv("USE_MOCK_NETWORK").orEmpty().trim().equals(other = "true", ignoreCase = true)
 
-        assertEquals(requested, NetworkMode.USE_MOCK_NETWORK)
+        assertEquals(expected = requested, actual = NetworkMode.USE_MOCK_NETWORK)
     }
 
     @Test
@@ -50,7 +50,7 @@ class MockNetworkEndToEndTest {
 
         val failure = assertIs<NetworkResult.Failure.Http>(api().get("/magic-items"))
 
-        assertEquals(501, failure.statusCode)
+        assertEquals(expected = 501, actual = failure.statusCode)
         assertTrue("Mock not available" in failure.body.orEmpty())
     }
 
@@ -61,7 +61,7 @@ class MockNetworkEndToEndTest {
 
         val all = assertIs<NetworkResult.Success<String>>(api.get("/monsters")).data
         val cr1 = assertIs<NetworkResult.Success<String>>(
-            api.get("/monsters", mapOf("challenge_rating" to "1")),
+            api.get(path = "/monsters", query = mapOf("challenge_rating" to "1")),
         ).data
 
         assertTrue("goblin" in all && "unknown-horror" in all)
@@ -75,14 +75,17 @@ class MockNetworkEndToEndTest {
 
         val all = assertIs<NetworkResult.Success<String>>(api.get("/spells")).data
         val level3 = assertIs<NetworkResult.Success<String>>(
-            api.get("/spells", mapOf("level" to "3")),
+            api.get(path = "/spells", query = mapOf("level" to "3")),
         ).data
 
         assertTrue("fire-bolt" in all && "forgotten-spell" in all)
         assertTrue("fireball" in level3 && "fire-bolt" !in level3)
         assertTrue("bat guano" in assertIs<NetworkResult.Success<String>>(api.get("/spells/fireball")).data)
         assertTrue("cantrip" !in assertIs<NetworkResult.Success<String>>(api.get("/spells/fire-bolt")).data)
-        assertEquals(404, assertIs<NetworkResult.Failure.Http>(api.get("/spells/forgotten-spell")).statusCode)
+        assertEquals(
+            expected = 404,
+            actual = assertIs<NetworkResult.Failure.Http>(api.get("/spells/forgotten-spell")).statusCode,
+        )
     }
 
     @Test
@@ -100,7 +103,11 @@ class MockNetworkEndToEndTest {
         assertTrue("**minutes**" in body("/rules/time"))
         val missing = listOf("/classes/bard", "/races/dwarf", "/equipment/dagger", "/conditions/prone", "/rules/traps")
         missing.forEach { path ->
-            assertEquals(404, assertIs<NetworkResult.Failure.Http>(api.get(path)).statusCode, path)
+            assertEquals(
+                expected = 404,
+                actual = assertIs<NetworkResult.Failure.Http>(api.get(path)).statusCode,
+                message = path,
+            )
         }
     }
 
@@ -115,7 +122,10 @@ class MockNetworkEndToEndTest {
         assertTrue("skill-religion" in body("/backgrounds/acolyte"))
         assertTrue("skill-investigation" in body("/classes/wizard"))
         assertTrue("ability_bonuses" in body("/races/elf"))
-        assertEquals(404, assertIs<NetworkResult.Failure.Http>(api.get("/backgrounds/sage")).statusCode)
+        assertEquals(
+            expected = 404,
+            actual = assertIs<NetworkResult.Failure.Http>(api.get("/backgrounds/sage")).statusCode,
+        )
     }
 
     @Test
@@ -125,7 +135,10 @@ class MockNetworkEndToEndTest {
 
         assertTrue("Pack Tactics" in assertIs<NetworkResult.Success<String>>(api.get("/monsters/lion")).data)
         assertTrue("goblinoid" in assertIs<NetworkResult.Success<String>>(api.get("/monsters/goblin")).data)
-        assertEquals(404, assertIs<NetworkResult.Failure.Http>(api.get("/monsters/unknown-horror")).statusCode)
+        assertEquals(
+            expected = 404,
+            actual = assertIs<NetworkResult.Failure.Http>(api.get("/monsters/unknown-horror")).statusCode,
+        )
         assertIs<NetworkResult.Failure.Timeout>(api.get("/monsters/tarrasque"))
     }
 }

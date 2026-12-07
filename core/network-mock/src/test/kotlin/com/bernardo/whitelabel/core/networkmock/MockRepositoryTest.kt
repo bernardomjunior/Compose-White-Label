@@ -45,7 +45,12 @@ class MockRepositoryTest {
             ),
         )
 
-        assertEquals(expected = listOf("orders/get.json", "users/get.json"), actual = repository.mocks().map { it.path })
+        assertEquals(
+            expected = listOf("orders/get.json", "users/get.json"),
+            actual = repository.mocks().map {
+                it.path
+            },
+        )
     }
 
     @Test

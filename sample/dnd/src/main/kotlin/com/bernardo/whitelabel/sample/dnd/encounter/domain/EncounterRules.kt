@@ -83,7 +83,10 @@ object EncounterRules {
     private val multiplierSteps = listOf(0.5, 1.0, 1.5, 2.0, 2.5, 3.0, 4.0, 5.0)
 
     /** XP thresholds for one character of [level] (out of range levels are brought into 1 to 20). */
-    fun thresholds(level: Int): XpThresholds = thresholdsByLevel[level.coerceIn(minimumValue = MIN_LEVEL, maximumValue = MAX_LEVEL) - 1]
+    fun thresholds(level: Int): XpThresholds = thresholdsByLevel[
+        level.coerceIn(minimumValue = MIN_LEVEL, maximumValue = MAX_LEVEL) -
+            1,
+    ]
 
     /** XP thresholds for the whole [party]. */
     fun thresholds(party: Party): XpThresholds = thresholds(party.level) * party.size.coerceAtLeast(0)
@@ -121,7 +124,10 @@ object EncounterRules {
     }
 }
 
-/** XP of one monster by challenge rating, from the DMG (the API gives it per monster, but a filter needs it per rating). */
+/**
+ * XP of one monster by challenge rating, from the DMG (the API gives it per monster, but a filter
+ * needs it per rating).
+ */
 private val xpByChallengeRating: Map<Double, Int> = mapOf(
     0.0 to 10, 0.125 to 25, 0.25 to 50, 0.5 to 100,
     1.0 to 200, 2.0 to 450, 3.0 to 700, 4.0 to 1100, 5.0 to 1800,

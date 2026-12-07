@@ -47,36 +47,45 @@ internal class SrdApi(
     ): DataResult<T, DataError> {
         val key = cacheKey(path = path, query = query)
         val cached = if (config.enabled) cache.get(key) else null
+        val fresh = cached
+            ?.takeIf { now() - it.fetchedAt < config.timeToLive.inWholeMilliseconds }
+            ?.let { decode(body = it.body, serializer = serializer) }
 
-        if (cached != null && now() - cached.fetchedAt < config.timeToLive.inWholeMilliseconds) {
-            decode(body = cached.body, serializer = serializer)?.let { return DataResult.Success(it) }
+        return if (fresh != null) {
+            DataResult.Success(fresh)
+        } else {
+            fetch(path = path, query = query, cached = cached, serializer = serializer)
         }
+    }
 
-        return when (val result = client.get<String>(baseUrl = baseUrl, path = path, queryParams = query)) {
+    /** Asks the API, caches a success, and falls back to [cached] when the API cannot be reached. */
+    private suspend fun <T> fetch(
+        path: String,
+        query: Map<String, String>,
+        cached: CachedResponseEntity?,
+        serializer: KSerializer<T>,
+    ): DataResult<T, DataError> =
+        when (val result = client.get<String>(baseUrl = baseUrl, path = path, queryParams = query)) {
             is NetworkResult.Success -> {
                 offline.report(false)
-                val value =
-                    decode(body = result.data, serializer = serializer)
-                        ?: return DataResult.Failure(DataError.Unexpected)
-                if (config.enabled) {
-                    cache.put(
-                        CachedResponseEntity(cacheKey = key, body = result.data, fetchedAt = now()),
-                    )
+                val value = decode(body = result.data, serializer = serializer)
+                if (value != null && config.enabled) {
+                    val key = cacheKey(path = path, query = query)
+                    cache.put(CachedResponseEntity(cacheKey = key, body = result.data, fetchedAt = now()))
                 }
-                DataResult.Success(value)
+                if (value != null) DataResult.Success(value) else DataResult.Failure(DataError.Unexpected)
             }
 
             is NetworkResult.Failure -> {
                 val error = result.toDataError()
                 // Only a missing connection means "offline"; any answer from the server means we reached it.
                 offline.report(error == DataError.Network)
-                val fallback = cached?.takeIf {
-                    error != DataError.NotFound
-                }?.let { decode(body = it.body, serializer = serializer) }
+                val fallback = cached
+                    ?.takeIf { error != DataError.NotFound }
+                    ?.let { decode(body = it.body, serializer = serializer) }
                 if (fallback != null) DataResult.Success(fallback) else DataResult.Failure(error)
             }
         }
-    }
 
     /** Null when [body] is not valid for [serializer]. */
     private fun <T> decode(body: String, serializer: KSerializer<T>): T? = try {

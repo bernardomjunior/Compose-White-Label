@@ -299,6 +299,9 @@ private fun CombatantCard(combatant: Combatant, isActive: Boolean, onClick: () -
     }
 }
 
+/** Damage and healing amounts go up to 9999. */
+private const val MAX_AMOUNT_DIGITS = 4
+
 @Composable
 private fun CombatantDialog(combatant: Combatant, onAction: (TrackerAction) -> Unit, onDismiss: () -> Unit) {
     var amount by remember(combatant.id) { mutableStateOf("") }
@@ -316,7 +319,7 @@ private fun CombatantDialog(combatant: Combatant, onAction: (TrackerAction) -> U
                 )
                 OutlinedTextField(
                     value = amount,
-                    onValueChange = { text -> amount = text.filter { it.isDigit() }.take(4) },
+                    onValueChange = { text -> amount = text.filter { it.isDigit() }.take(MAX_AMOUNT_DIGITS) },
                     label = { Text(stringResource(Res.string.tracker_amount)) },
                     singleLine = true,
                     keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number),
@@ -362,7 +365,9 @@ private fun CombatantDialog(combatant: Combatant, onAction: (TrackerAction) -> U
                     CombatCondition.entries.forEach { condition ->
                         FilterChip(
                             selected = condition in combatant.conditions,
-                            onClick = { onAction(TrackerAction.ToggleCondition(id = combatant.id, condition = condition)) },
+                            onClick = {
+                                onAction(TrackerAction.ToggleCondition(id = combatant.id, condition = condition))
+                            },
                             label = { Text(condition.label()) },
                         )
                     }

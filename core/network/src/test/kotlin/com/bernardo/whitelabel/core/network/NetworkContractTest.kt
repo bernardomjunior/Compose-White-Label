@@ -186,30 +186,30 @@ class NetworkContractTest {
         assertEquals(expected = typeOf<List<User>>(), actual = client.lastType)
     }
 
+    private val client = RecordingClient()
+    private val body = NetworkBody.Text("hello")
+    private val query = mapOf("page" to "2")
+    private val headers = mapOf("X-Client" to "app")
+
+    private suspend fun assertSent(method: HttpMethod, sentBody: NetworkBody?, call: suspend () -> Unit) {
+        call()
+        assertEquals(
+            expected = NetworkRequest(
+                method = method,
+                baseUrl = BASE,
+                path = "/users",
+                headers = headers,
+                queryParams = query,
+                body = sentBody,
+                timeoutMillis = 500,
+            ),
+            actual = client.lastRequest,
+        )
+        assertEquals(expected = typeOf<Unit>(), actual = client.lastType)
+    }
+
     @Test
-    fun reifiedHelpersForwardEveryArgument() = runTest {
-        val client = RecordingClient()
-        val body = NetworkBody.Text("hello")
-        val query = mapOf("page" to "2")
-        val headers = mapOf("X-Client" to "app")
-
-        suspend fun assertSent(method: HttpMethod, sentBody: NetworkBody?, call: suspend () -> Unit) {
-            call()
-            assertEquals(
-                expected = NetworkRequest(
-                    method = method,
-                    baseUrl = BASE,
-                    path = "/users",
-                    headers = headers,
-                    queryParams = query,
-                    body = sentBody,
-                    timeoutMillis = 500,
-                ),
-                actual = client.lastRequest,
-            )
-            assertEquals(expected = typeOf<Unit>(), actual = client.lastType)
-        }
-
+    fun reifiedHelpersWithoutABodyForwardEveryArgument() = runTest {
         assertSent(method = HttpMethod.GET, sentBody = null) {
             client.get<Unit>(
                 baseUrl = BASE,
@@ -219,6 +219,22 @@ class NetworkContractTest {
                 timeoutMillis = 500,
             )
         }
+        assertSent(method = HttpMethod.HEAD, sentBody = null) {
+            client.head(baseUrl = BASE, path = "/users", queryParams = query, headers = headers, timeoutMillis = 500)
+        }
+        assertSent(method = HttpMethod.OPTIONS, sentBody = null) {
+            client.options<Unit>(
+                baseUrl = BASE,
+                path = "/users",
+                queryParams = query,
+                headers = headers,
+                timeoutMillis = 500,
+            )
+        }
+    }
+
+    @Test
+    fun reifiedHelpersWithABodyForwardEveryArgument() = runTest {
         assertSent(method = HttpMethod.POST, sentBody = body) {
             client.post<Unit>(
                 baseUrl = BASE,
@@ -254,18 +270,6 @@ class NetworkContractTest {
                 baseUrl = BASE,
                 path = "/users",
                 body = body,
-                queryParams = query,
-                headers = headers,
-                timeoutMillis = 500,
-            )
-        }
-        assertSent(method = HttpMethod.HEAD, sentBody = null) {
-            client.head(baseUrl = BASE, path = "/users", queryParams = query, headers = headers, timeoutMillis = 500)
-        }
-        assertSent(method = HttpMethod.OPTIONS, sentBody = null) {
-            client.options<Unit>(
-                baseUrl = BASE,
-                path = "/users",
                 queryParams = query,
                 headers = headers,
                 timeoutMillis = 500,

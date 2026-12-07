@@ -6,139 +6,177 @@ import kotlin.test.assertEquals
 
 class EncounterRulesTest {
 
-    private fun goblins(count: Int) = EncounterEntry("goblin", "Goblin", 0.25, 50, count)
+    private fun goblins(count: Int) =
+        EncounterEntry(index = "goblin", name = "Goblin", challengeRating = 0.25, xp = 50, count = count)
+
+    private fun thresholds(easy: Int, medium: Int, hard: Int, deadly: Int) =
+        XpThresholds(easy = easy, medium = medium, hard = hard, deadly = deadly)
+
+    private val firstLevelParty = Party(size = 4, level = 1)
 
     @Test
     fun thresholdsComeFromTheTableAndAddUpForTheParty() {
-        assertEquals(XpThresholds(25, 50, 75, 100), EncounterRules.thresholds(1))
-        assertEquals(XpThresholds(2800, 5700, 8500, 12700), EncounterRules.thresholds(20))
-        assertEquals(XpThresholds(100, 200, 300, 400), EncounterRules.thresholds(Party(size = 4, level = 1)))
+        assertEquals(
+            expected = thresholds(easy = 25, medium = 50, hard = 75, deadly = 100),
+            actual = EncounterRules.thresholds(1),
+        )
+        assertEquals(
+            expected = thresholds(easy = 2800, medium = 5700, hard = 8500, deadly = 12700),
+            actual = EncounterRules.thresholds(20),
+        )
+        assertEquals(
+            expected = thresholds(easy = 100, medium = 200, hard = 300, deadly = 400),
+            actual = EncounterRules.thresholds(firstLevelParty),
+        )
     }
 
     @Test
     fun levelsOutsideTheTableAreBroughtIn() {
-        assertEquals(EncounterRules.thresholds(1), EncounterRules.thresholds(0))
-        assertEquals(EncounterRules.thresholds(20), EncounterRules.thresholds(25))
+        assertEquals(expected = EncounterRules.thresholds(1), actual = EncounterRules.thresholds(0))
+        assertEquals(expected = EncounterRules.thresholds(20), actual = EncounterRules.thresholds(25))
     }
 
     @Test
     fun multiplierGrowsWithTheNumberOfMonsters() {
-        val expected =
-            mapOf(
-                0 to 0.0, 1 to 1.0, 2 to 1.5, 3 to 2.0, 6 to 2.0, 7 to 2.5, 10 to 2.5, 11 to 3.0, 14 to 3.0,
-                15 to 4.0, 40 to 4.0,
-            )
+        val expected = mapOf(
+            0 to 0.0, 1 to 1.0, 2 to 1.5, 3 to 2.0, 6 to 2.0, 7 to 2.5, 10 to 2.5, 11 to 3.0, 14 to 3.0,
+            15 to 4.0, 40 to 4.0,
+        )
         expected.forEach { (monsters, multiplier) ->
-            assertEquals(multiplier, EncounterRules.multiplier(monsters, partySize = 4), "$monsters monsters")
+            assertEquals(
+                expected = multiplier,
+                actual = EncounterRules.multiplier(monsterCount = monsters, partySize = 4),
+                message = "$monsters monsters",
+            )
         }
     }
 
     @Test
     fun smallPartiesMoveTheMultiplierUpAndLargeOnesDown() {
-        assertEquals(1.5, EncounterRules.multiplier(1, partySize = 2))
-        assertEquals(1.0, EncounterRules.multiplier(1, partySize = 3))
-        assertEquals(0.5, EncounterRules.multiplier(1, partySize = 6))
-        assertEquals(5.0, EncounterRules.multiplier(15, partySize = 1))
-        assertEquals(3.0, EncounterRules.multiplier(15, partySize = 8))
+        assertEquals(expected = 1.5, actual = EncounterRules.multiplier(monsterCount = 1, partySize = 2))
+        assertEquals(expected = 1.0, actual = EncounterRules.multiplier(monsterCount = 1, partySize = 3))
+        assertEquals(expected = 0.5, actual = EncounterRules.multiplier(monsterCount = 1, partySize = 6))
+        assertEquals(expected = 5.0, actual = EncounterRules.multiplier(monsterCount = 15, partySize = 1))
+        assertEquals(expected = 3.0, actual = EncounterRules.multiplier(monsterCount = 15, partySize = 8))
     }
 
     @Test
     fun difficultyStartsAtEachThreshold() {
-        val thresholds = XpThresholds(100, 200, 300, 400)
-        assertEquals(Difficulty.Trivial, EncounterRules.difficulty(99, thresholds))
-        assertEquals(Difficulty.Easy, EncounterRules.difficulty(100, thresholds))
-        assertEquals(Difficulty.Medium, EncounterRules.difficulty(200, thresholds))
-        assertEquals(Difficulty.Hard, EncounterRules.difficulty(300, thresholds))
-        assertEquals(Difficulty.Deadly, EncounterRules.difficulty(400, thresholds))
+        val thresholds = thresholds(easy = 100, medium = 200, hard = 300, deadly = 400)
+
+        assertEquals(
+            expected = Difficulty.Trivial,
+            actual = EncounterRules.difficulty(adjustedXp = 99, thresholds = thresholds),
+        )
+        assertEquals(
+            expected = Difficulty.Easy,
+            actual = EncounterRules.difficulty(adjustedXp = 100, thresholds = thresholds),
+        )
+        assertEquals(
+            expected = Difficulty.Medium,
+            actual = EncounterRules.difficulty(adjustedXp = 200, thresholds = thresholds),
+        )
+        assertEquals(
+            expected = Difficulty.Hard,
+            actual = EncounterRules.difficulty(adjustedXp = 300, thresholds = thresholds),
+        )
+        assertEquals(
+            expected = Difficulty.Deadly,
+            actual = EncounterRules.difficulty(adjustedXp = 400, thresholds = thresholds),
+        )
     }
 
     @Test
     fun fourGoblinsAreDeadlyForFourFirstLevelCharacters() {
-        val result = assessEncounter(Party(size = 4, level = 1), listOf(goblins(4)))
+        val result = assessEncounter(party = firstLevelParty, entries = listOf(goblins(4)))
 
-        assertEquals(200, result.totalXp)
-        assertEquals(4, result.monsterCount)
-        assertEquals(2.0, result.multiplier)
-        assertEquals(400, result.adjustedXp)
-        assertEquals(Difficulty.Deadly, result.difficulty)
-        assertEquals(50, result.xpPerCharacter)
+        assertEquals(expected = 200, actual = result.totalXp)
+        assertEquals(expected = 4, actual = result.monsterCount)
+        assertEquals(expected = 2.0, actual = result.multiplier)
+        assertEquals(expected = 400, actual = result.adjustedXp)
+        assertEquals(expected = Difficulty.Deadly, actual = result.difficulty)
+        assertEquals(expected = 50, actual = result.xpPerCharacter)
     }
 
     @Test
     fun differentMonstersAreCountedTogether() {
-        val ogre = EncounterEntry("ogre", "Ogre", 2.0, 450, count = 1)
+        val ogre = EncounterEntry(index = "ogre", name = "Ogre", challengeRating = 2.0, xp = 450, count = 1)
 
-        val result = assessEncounter(Party(size = 4, level = 3), listOf(goblins(2), ogre))
+        val result = assessEncounter(party = Party(size = 4, level = 3), entries = listOf(goblins(2), ogre))
 
-        assertEquals(550, result.totalXp)
-        assertEquals(3, result.monsterCount)
-        assertEquals(1100, result.adjustedXp)
+        assertEquals(expected = 550, actual = result.totalXp)
+        assertEquals(expected = 3, actual = result.monsterCount)
+        assertEquals(expected = 1100, actual = result.adjustedXp)
         // Level 3: easy 300, medium 600, hard 900, deadly 1600 for four characters.
-        assertEquals(Difficulty.Hard, result.difficulty)
+        assertEquals(expected = Difficulty.Hard, actual = result.difficulty)
     }
 
     @Test
     fun everyChallengeRatingHasItsXp() {
-        assertEquals(10, xpForChallengeRating(0.0))
-        assertEquals(25, xpForChallengeRating(0.125))
-        assertEquals(450, xpForChallengeRating(2.0))
-        assertEquals(155000, xpForChallengeRating(30.0))
-        assertEquals(null, xpForChallengeRating(31.0))
-        assertEquals(34, ChallengeRatings.count { xpForChallengeRating(it) != null })
+        assertEquals(expected = 10, actual = xpForChallengeRating(0.0))
+        assertEquals(expected = 25, actual = xpForChallengeRating(0.125))
+        assertEquals(expected = 450, actual = xpForChallengeRating(2.0))
+        assertEquals(expected = 155000, actual = xpForChallengeRating(30.0))
+        assertEquals(expected = null, actual = xpForChallengeRating(31.0))
+        assertEquals(expected = 34, actual = ChallengeRatings.count { xpForChallengeRating(it) != null })
     }
 
     @Test
     fun recommendedRatingsIncludeWeakerMonstersToo() {
-        val party = Party(size = 4, level = 1)
+        fun fitting(target: Difficulty) =
+            fittingChallengeRatings(party = firstLevelParty, entries = emptyList(), target = target)
 
-        assertEquals(listOf(0.0, 0.125, 0.25, 0.5), fittingChallengeRatings(party, emptyList(), Difficulty.Easy))
-        assertEquals(listOf(0.0, 0.125, 0.25, 0.5, 1.0), fittingChallengeRatings(party, emptyList(), Difficulty.Medium))
+        assertEquals(expected = listOf(0.0, 0.125, 0.25, 0.5), actual = fitting(Difficulty.Easy))
+        assertEquals(expected = listOf(0.0, 0.125, 0.25, 0.5, 1.0), actual = fitting(Difficulty.Medium))
         // Nothing falls between 200 XP (medium) and 450 XP (deadly) for this party.
-        assertEquals(
-            fittingChallengeRatings(party, emptyList(), Difficulty.Medium),
-            fittingChallengeRatings(party, emptyList(), Difficulty.Hard),
-        )
-        assertEquals(ChallengeRatings, fittingChallengeRatings(party, emptyList(), Difficulty.Deadly))
+        assertEquals(expected = fitting(Difficulty.Medium), actual = fitting(Difficulty.Hard))
+        assertEquals(expected = ChallengeRatings, actual = fitting(Difficulty.Deadly))
     }
 
     @Test
     fun recommendedRatingsCountTheMonstersAlreadyChosen() {
-        val party = Party(size = 4, level = 1)
-        val chosen = listOf(goblins(1))
+        fun fitting(target: Difficulty) =
+            fittingChallengeRatings(party = firstLevelParty, entries = listOf(goblins(1)), target = target)
 
-        // One more monster makes two (x1.5): 0 gives 90, 0.125 gives 112, 0.25 gives 150, 0.5 gives 225, 1 gives 375.
-        assertEquals(listOf(0.0, 0.125, 0.25), fittingChallengeRatings(party, chosen, Difficulty.Easy))
-        assertEquals(listOf(0.0, 0.125, 0.25, 0.5), fittingChallengeRatings(party, chosen, Difficulty.Medium))
-        assertEquals(listOf(0.0, 0.125, 0.25, 0.5, 1.0), fittingChallengeRatings(party, chosen, Difficulty.Hard))
+        // One more monster makes two (x1.5): 0 gives 90, 0.125 gives 112, 0.25 gives 150, 0.5 gives 225,
+        // 1 gives 375.
+        assertEquals(expected = listOf(0.0, 0.125, 0.25), actual = fitting(Difficulty.Easy))
+        assertEquals(expected = listOf(0.0, 0.125, 0.25, 0.5), actual = fitting(Difficulty.Medium))
+        assertEquals(expected = listOf(0.0, 0.125, 0.25, 0.5, 1.0), actual = fitting(Difficulty.Hard))
     }
 
     @Test
     fun noRatingFitsWhenTheEncounterIsAlreadyTooHard() {
-        val party = Party(size = 4, level = 1)
-
-        assertEquals(emptyList(), fittingChallengeRatings(party, listOf(goblins(8)), Difficulty.Easy))
+        assertEquals(
+            expected = emptyList(),
+            actual = fittingChallengeRatings(
+                party = firstLevelParty,
+                entries = listOf(goblins(8)),
+                target = Difficulty.Easy,
+            ),
+        )
     }
 
     @Test
     fun anEncounterWithoutMonstersIsTrivial() {
-        val result = assessEncounter(Party(size = 4, level = 1), emptyList())
+        val result = assessEncounter(party = firstLevelParty, entries = emptyList())
 
-        assertEquals(0, result.totalXp)
-        assertEquals(0.0, result.multiplier)
-        assertEquals(Difficulty.Trivial, result.difficulty)
+        assertEquals(expected = 0, actual = result.totalXp)
+        assertEquals(expected = 0.0, actual = result.multiplier)
+        assertEquals(expected = Difficulty.Trivial, actual = result.difficulty)
     }
 
     @Test
     fun theSameMonstersAreEasierForABiggerPartyOfTheSameLevel() {
-        val small = assessEncounter(Party(size = 2, level = 2), listOf(goblins(3)))
-        val large = assessEncounter(Party(size = 6, level = 2), listOf(goblins(3)))
+        val small = assessEncounter(party = Party(size = 2, level = 2), entries = listOf(goblins(3)))
+        val large = assessEncounter(party = Party(size = 6, level = 2), entries = listOf(goblins(3)))
 
-        assertEquals(150, small.totalXp)
+        assertEquals(expected = 150, actual = small.totalXp)
         // 150 XP x 2.5 (three monsters, one step up for a party of two) = 375, against 100/200/300/400.
-        assertEquals(375, small.adjustedXp)
-        assertEquals(Difficulty.Hard, small.difficulty)
+        assertEquals(expected = 375, actual = small.adjustedXp)
+        assertEquals(expected = Difficulty.Hard, actual = small.difficulty)
         // 150 XP x 1.5 (one step down for a party of six) = 225, against 300/600/900/1200.
-        assertEquals(225, large.adjustedXp)
-        assertEquals(Difficulty.Trivial, large.difficulty)
+        assertEquals(expected = 225, actual = large.adjustedXp)
+        assertEquals(expected = Difficulty.Trivial, actual = large.difficulty)
     }
 }

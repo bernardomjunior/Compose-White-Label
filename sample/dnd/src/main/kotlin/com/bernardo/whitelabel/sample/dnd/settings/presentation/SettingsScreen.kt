@@ -83,7 +83,7 @@ fun SettingsScreen(
                     Text(text = stringResource(Res.string.settings_theme), style = MaterialTheme.typography.titleMedium)
                     ThemeModeChoice(
                         selected = state.themeMode,
-                        onSelected = { mode ->
+                        onSelect = { mode ->
                             onAction(SettingsAction.ThemeModeSelected(mode))
                             scope.launch {
                                 // The previous message goes away at once, so quick changes do not queue up.
@@ -110,7 +110,7 @@ fun SettingsScreen(
  * with its description, is the tap target.
  */
 @Composable
-private fun ThemeModeChoice(selected: ThemeMode, onSelected: (ThemeMode) -> Unit, modifier: Modifier = Modifier) {
+private fun ThemeModeChoice(selected: ThemeMode, onSelect: (ThemeMode) -> Unit, modifier: Modifier = Modifier) {
     Column(modifier = modifier.fillMaxWidth().selectableGroup(), verticalArrangement = Arrangement.spacedBy(4.dp)) {
         ThemeMode.entries.forEach { mode ->
             val isSelected = mode == selected
@@ -121,12 +121,13 @@ private fun ThemeModeChoice(selected: ThemeMode, onSelected: (ThemeMode) -> Unit
                         selected = isSelected,
                         role = Role.RadioButton,
                         // The theme that is already chosen changes nothing, so it says nothing.
-                        onClick = { if (!isSelected) onSelected(mode) },
+                        onClick = { if (!isSelected) onSelect(mode) },
                     )
                     .padding(vertical = 8.dp),
                 verticalAlignment = Alignment.Top,
             ) {
-                // The row handles the click, so the radio button itself is not clickable (one target for screen readers).
+                // The row handles the click, so the radio button itself is not clickable
+                // (one target for screen readers).
                 RadioButton(selected = isSelected, onClick = null)
                 Column(modifier = Modifier.weight(1f).padding(start = 16.dp)) {
                     Text(text = stringResource(mode.labelRes()), style = MaterialTheme.typography.bodyLarge)

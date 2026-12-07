@@ -1,5 +1,6 @@
 package com.bernardo.whitelabel.core.ui.layout
 
+import androidx.compose.foundation.gestures.FlingBehavior
 import androidx.compose.foundation.gestures.Orientation
 import androidx.compose.foundation.gestures.ScrollScope
 import androidx.compose.foundation.gestures.ScrollableDefaults
@@ -15,7 +16,9 @@ import androidx.compose.ui.input.nestedscroll.NestedScrollConnection
 import androidx.compose.ui.input.nestedscroll.NestedScrollDispatcher
 import androidx.compose.ui.input.nestedscroll.NestedScrollSource
 import androidx.compose.ui.input.nestedscroll.nestedScroll
+import androidx.compose.ui.input.pointer.AwaitPointerEventScope
 import androidx.compose.ui.input.pointer.PointerEventPass
+import androidx.compose.ui.input.pointer.PointerInputChange
 import androidx.compose.ui.input.pointer.PointerType
 import androidx.compose.ui.input.pointer.isPrimaryPressed
 import androidx.compose.ui.input.pointer.pointerInput
@@ -51,43 +54,17 @@ fun Modifier.mouseDragScroll(state: ScrollableState, orientation: Orientation): 
     val scope = rememberCoroutineScope()
     val dispatcher = remember { NestedScrollDispatcher() }
     val connection = remember { object : NestedScrollConnection {} }
-    return nestedScroll(connection = connection, dispatcher = dispatcher).pointerInput(state, orientation, sign, flingBehavior) {
-        fun Offset.along() = if (orientation == Orientation.Vertical) y else x
-        fun offset(value: Float) = if (orientation == Orientation.Vertical) Offset(x = 0f, y = value) else Offset(x = value, y = 0f)
-        fun velocity(value: Float) =
-            if (orientation == Orientation.Vertical) Velocity(x = 0f, y = value) else Velocity(x = value, y = 0f)
-
-        // Offers a pointer movement to the parents, the container and the parents again.
-        // Returns how much of it was used.
-        fun scrollNested(delta: Float, source: NestedScrollSource, scrollBy: (Float) -> Float): Float {
-            val before = dispatcher.dispatchPreScroll(available = offset(delta), source = source).along()
-            val remaining = delta - before
-            val used = scrollBy(remaining * sign) * sign
-            val after = dispatcher.dispatchPostScroll(
-                consumed = offset(used),
-                available = offset(remaining - used),
-                source = source,
-            ).along()
-            return before + used + after
-        }
-
-        suspend fun fling(speed: Float) {
-            val before = dispatcher.dispatchPreFling(velocity(speed))
-            val available = speed - if (orientation == Orientation.Vertical) before.y else before.x
-            var left = available
-            state.scroll {
-                val container = this
-                val nested = object : ScrollScope {
-                    override fun scrollBy(pixels: Float): Float = scrollNested(
-                        delta = pixels * sign,
-                        source = NestedScrollSource.SideEffect,
-                    ) { container.scrollBy(it) } * sign
-                }
-                left = with(flingBehavior) { nested.performFling(available * sign) } * sign
-            }
-            dispatcher.dispatchPostFling(consumed = velocity(available - left), available = velocity(left))
-        }
-
+    return nestedScroll(
+        connection = connection,
+        dispatcher = dispatcher,
+    ).pointerInput(state, orientation, sign, flingBehavior) {
+        val scroller = MouseDragScroller(
+            state = state,
+            orientation = orientation,
+            sign = sign,
+            dispatcher = dispatcher,
+            flingBehavior = flingBehavior,
+        )
         var flingJob: Job? = null
         awaitEachGesture {
             val down = awaitFirstDown(requireUnconsumed = false, pass = PointerEventPass.Initial)
@@ -96,40 +73,110 @@ fun Modifier.mouseDragScroll(state: ScrollableState, orientation: Orientation): 
                 // Consumed before the items see it, so stopping a moving list does not click.
                 down.consume()
             }
-            if (down.type != PointerType.Mouse || !currentEvent.buttons.isPrimaryPressed) return@awaitEachGesture
-            val tracker = VelocityTracker()
-            tracker.addPosition(timeMillis = down.uptimeMillis, position = down.position)
-            var dragging = false
-            while (true) {
-                val event = awaitPointerEvent()
-                val change = event.changes.firstOrNull { it.id == down.id } ?: break
-                tracker.addPosition(timeMillis = change.uptimeMillis, position = change.position)
-                if (!change.pressed) {
-                    if (dragging) {
-                        change.consume()
-                        val speed = tracker.calculateVelocity()
-                        val along = if (orientation == Orientation.Vertical) speed.y else speed.x
-                        flingJob = scope.launch { fling(along) }
-                    }
-                    break
-                }
-                val moved = if (dragging) {
-                    change.positionChange().along()
-                } else {
-                    // Something inside (another scrollable, a text selection) took the movement.
-                    if (change.isConsumed && change.previousPressed) break
-                    val total = (change.position - down.position).along()
-                    if (abs(total) <= viewConfiguration.touchSlop) continue
-                    dragging = true
-                    total
-                }
-                scrollNested(
-                    delta = moved,
-                    source = NestedScrollSource.UserInput,
-                    scrollBy = state::dispatchRawDelta,
-                )
-                change.consume()
+            if (down.type == PointerType.Mouse && currentEvent.buttons.isPrimaryPressed) {
+                val releaseSpeed = with(scroller) { drag(down) }
+                if (releaseSpeed != null) flingJob = scope.launch { scroller.fling(releaseSpeed) }
             }
         }
+    }
+}
+
+/** The scrolling work of [mouseDragScroll] along one [orientation]. */
+private class MouseDragScroller(
+    private val state: ScrollableState,
+    private val orientation: Orientation,
+    private val sign: Float,
+    private val dispatcher: NestedScrollDispatcher,
+    private val flingBehavior: FlingBehavior,
+) {
+    private val vertical get() = orientation == Orientation.Vertical
+
+    private fun Offset.along() = if (vertical) y else x
+
+    private fun Velocity.along() = if (vertical) y else x
+
+    private fun offset(value: Float) = if (vertical) Offset(x = 0f, y = value) else Offset(x = value, y = 0f)
+
+    private fun velocity(value: Float) = if (vertical) Velocity(x = 0f, y = value) else Velocity(x = value, y = 0f)
+
+    /**
+     * Follows the mouse from [down] until the button is released. Below the touch slop nothing
+     * scrolls, so a short press stays a click. Returns the speed to keep scrolling at when the
+     * button was released while dragging, or null when there is nothing to fling.
+     */
+    suspend fun AwaitPointerEventScope.drag(down: PointerInputChange): Float? {
+        val tracker = VelocityTracker()
+        tracker.addPosition(timeMillis = down.uptimeMillis, position = down.position)
+        var dragging = false
+        var active = true
+        var releaseSpeed: Float? = null
+        while (active) {
+            val change = awaitPointerEvent().changes.firstOrNull { it.id == down.id }
+            change?.let { tracker.addPosition(timeMillis = it.uptimeMillis, position = it.position) }
+            when {
+                change == null -> active = false
+
+                !change.pressed -> {
+                    if (dragging) {
+                        change.consume()
+                        releaseSpeed = tracker.calculateVelocity().along()
+                    }
+                    active = false
+                }
+
+                dragging -> dragBy(change = change, delta = change.positionChange().along())
+
+                // Something inside (another scrollable, a text selection) took the movement.
+                change.isConsumed && change.previousPressed -> active = false
+
+                else -> {
+                    val total = (change.position - down.position).along()
+                    if (abs(total) > viewConfiguration.touchSlop) {
+                        dragging = true
+                        dragBy(change = change, delta = total)
+                    }
+                }
+            }
+        }
+        return releaseSpeed
+    }
+
+    private fun dragBy(change: PointerInputChange, delta: Float) {
+        scrollNested(
+            delta = delta,
+            source = NestedScrollSource.UserInput,
+            scrollBy = state::dispatchRawDelta,
+        )
+        change.consume()
+    }
+
+    // Offers a pointer movement to the parents, the container and the parents again.
+    // Returns how much of it was used.
+    private fun scrollNested(delta: Float, source: NestedScrollSource, scrollBy: (Float) -> Float): Float {
+        val before = dispatcher.dispatchPreScroll(available = offset(delta), source = source).along()
+        val remaining = delta - before
+        val used = scrollBy(remaining * sign) * sign
+        val after = dispatcher.dispatchPostScroll(
+            consumed = offset(used),
+            available = offset(remaining - used),
+            source = source,
+        ).along()
+        return before + used + after
+    }
+
+    suspend fun fling(speed: Float) {
+        val available = speed - dispatcher.dispatchPreFling(velocity(speed)).along()
+        var left = available
+        state.scroll {
+            val container = this
+            val nested = object : ScrollScope {
+                override fun scrollBy(pixels: Float): Float = scrollNested(
+                    delta = pixels * sign,
+                    source = NestedScrollSource.SideEffect,
+                ) { container.scrollBy(it) } * sign
+            }
+            left = with(flingBehavior) { nested.performFling(available * sign) } * sign
+        }
+        dispatcher.dispatchPostFling(consumed = velocity(available - left), available = velocity(left))
     }
 }

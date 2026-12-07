@@ -26,7 +26,7 @@ internal fun <T : Any> FilterMenuChip(
     options: List<T>,
     optionLabel: @Composable (T) -> String,
     anyLabel: String,
-    onSelected: (T?) -> Unit,
+    onSelect: (T?) -> Unit,
     modifier: Modifier = Modifier,
 ) {
     var expanded by remember { mutableStateOf(false) }
@@ -44,7 +44,7 @@ internal fun <T : Any> FilterMenuChip(
                 text = { Text(anyLabel) },
                 onClick = {
                     expanded = false
-                    onSelected(null)
+                    onSelect(null)
                 },
             )
             options.forEach { option ->
@@ -52,7 +52,7 @@ internal fun <T : Any> FilterMenuChip(
                     text = { Text(optionLabel(option)) },
                     onClick = {
                         expanded = false
-                        onSelected(option)
+                        onSelect(option)
                     },
                 )
             }

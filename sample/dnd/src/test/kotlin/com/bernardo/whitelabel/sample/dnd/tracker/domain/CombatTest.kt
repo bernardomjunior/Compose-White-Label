@@ -14,9 +14,9 @@ class CombatTest {
         hp: Int = 10,
         kind: CombatantKind = CombatantKind.Monster,
     ) = Combatant(
-        0,
-        name,
-        kind,
+        id = 0,
+        name = name,
+        kind = kind,
         maxHitPoints = 10,
         hitPoints = hp,
         initiative = initiative,
@@ -32,183 +32,228 @@ class CombatTest {
 
     @Test
     fun addingGivesEachCreatureItsOwnId() {
-        val combat = combatOf(creature("A", 1), creature("B", 2))
+        val combat = combatOf(creature(name = "A", initiative = 1), creature(name = "B", initiative = 2))
 
-        assertEquals(listOf(1, 2), combat.combatants.map { it.id })
-        assertEquals(3, combat.nextId)
+        assertEquals(expected = listOf(1, 2), actual = combat.combatants.map { it.id })
+        assertEquals(expected = 3, actual = combat.nextId)
     }
 
     @Test
     fun theOrderIsHighestInitiativeFirst() {
-        val combat = combatOf(creature("Low", 5), creature("High", 18), creature("Mid", 12))
+        val combat = combatOf(
+            creature(name = "Low", initiative = 5),
+            creature(name = "High", initiative = 18),
+            creature(name = "Mid", initiative = 12),
+        )
 
-        assertEquals(listOf("High", "Mid", "Low"), combat.names())
+        assertEquals(expected = listOf("High", "Mid", "Low"), actual = combat.names())
     }
 
     @Test
     fun tiesGoToTheHigherDexterityThenToWhoWasAddedFirst() {
         val combat = combatOf(
-            creature("First", 10, dex = 1),
-            creature("Quick", 10, dex = 3),
-            creature("Second", 10, dex = 1),
+            creature(name = "First", initiative = 10, dex = 1),
+            creature(name = "Quick", initiative = 10, dex = 3),
+            creature(name = "Second", initiative = 10, dex = 1),
         )
 
-        assertEquals(listOf("Quick", "First", "Second"), combat.names())
+        assertEquals(expected = listOf("Quick", "First", "Second"), actual = combat.names())
     }
 
     @Test
     fun noInitiativeGoesLast() {
-        val combat = combatOf(creature("Unrolled", null), creature("Rolled", -2))
+        val combat = combatOf(
+            creature(name = "Unrolled", initiative = null),
+            creature(name = "Rolled", initiative = -2),
+        )
 
-        assertEquals(listOf("Rolled", "Unrolled"), combat.names())
+        assertEquals(expected = listOf("Rolled", "Unrolled"), actual = combat.names())
     }
 
     @Test
     fun rollingFillsInOnlyTheMissingInitiativesWithTheDexterityBonus() {
-        val combat = combatOf(creature("Set", 7), creature("Missing", null, dex = 2))
+        val combat = combatOf(
+            creature(name = "Set", initiative = 7),
+            creature(name = "Missing", initiative = null, dex = 2),
+        )
 
         val rolled = combat.rollMissingInitiatives { 15 }
 
-        assertEquals(7, rolled.combatants.first { it.name == "Set" }.initiative)
-        assertEquals(17, rolled.combatants.first { it.name == "Missing" }.initiative)
+        assertEquals(expected = 7, actual = rolled.combatants.first { it.name == "Set" }.initiative)
+        assertEquals(expected = 17, actual = rolled.combatants.first { it.name == "Missing" }.initiative)
     }
 
     @Test
     fun damageAndHealingStayBetweenZeroAndTheMaximum() {
-        val combat = combatOf(creature("A", 1, hp = 6))
+        val combat = combatOf(creature(name = "A", initiative = 1, hp = 6))
         val id = combat.idOf("A")
 
-        assertEquals(1, combat.damage(id, 5).combatants.single().hitPoints)
-        assertEquals(0, combat.damage(id, 50).combatants.single().hitPoints)
-        assertEquals(10, combat.heal(id, 50).combatants.single().hitPoints)
-        assertEquals(6, combat.damage(id, -3).combatants.single().hitPoints)
-        assertEquals(6, combat.heal(id, -3).combatants.single().hitPoints)
-        assertTrue(combat.damage(id, 6).combatants.single().isDefeated)
+        assertEquals(expected = 1, actual = combat.damage(id = id, amount = 5).combatants.single().hitPoints)
+        assertEquals(expected = 0, actual = combat.damage(id = id, amount = 50).combatants.single().hitPoints)
+        assertEquals(expected = 10, actual = combat.heal(id = id, amount = 50).combatants.single().hitPoints)
+        assertEquals(expected = 6, actual = combat.damage(id = id, amount = -3).combatants.single().hitPoints)
+        assertEquals(expected = 6, actual = combat.heal(id = id, amount = -3).combatants.single().hitPoints)
+        assertTrue(combat.damage(id = id, amount = 6).combatants.single().isDefeated)
     }
 
     @Test
     fun addingClampsHitPointsToTheMaximum() {
-        val combat = combatOf(creature("A", 1, hp = 99))
+        val combat = combatOf(creature(name = "A", initiative = 1, hp = 99))
 
-        assertEquals(10, combat.combatants.single().hitPoints)
+        assertEquals(expected = 10, actual = combat.combatants.single().hitPoints)
     }
 
     @Test
     fun conditionsToggleOnAndOff() {
-        val combat = combatOf(creature("A", 1))
+        val combat = combatOf(creature(name = "A", initiative = 1))
         val id = combat.idOf("A")
 
-        val poisoned = combat.toggleCondition(id, CombatCondition.Poisoned).toggleCondition(id, CombatCondition.Prone)
-        assertEquals(setOf(CombatCondition.Poisoned, CombatCondition.Prone), poisoned.combatants.single().conditions)
+        val poisoned = combat
+            .toggleCondition(id = id, condition = CombatCondition.Poisoned)
+            .toggleCondition(id = id, condition = CombatCondition.Prone)
+        assertEquals(
+            expected = setOf(CombatCondition.Poisoned, CombatCondition.Prone),
+            actual = poisoned.combatants.single().conditions,
+        )
 
-        val cured = poisoned.toggleCondition(id, CombatCondition.Poisoned)
-        assertEquals(setOf(CombatCondition.Prone), cured.combatants.single().conditions)
+        val cured = poisoned.toggleCondition(id = id, condition = CombatCondition.Poisoned)
+        assertEquals(expected = setOf(CombatCondition.Prone), actual = cured.combatants.single().conditions)
     }
 
     @Test
     fun startingGivesTheFirstTurnToTheHighestInitiative() {
-        val combat = combatOf(creature("Slow", 3), creature("Fast", 19)).start()
+        val combat = combatOf(creature(name = "Slow", initiative = 3), creature(name = "Fast", initiative = 19)).start()
 
         assertTrue(combat.started)
-        assertEquals(1, combat.round)
-        assertEquals("Fast", combat.active?.name)
+        assertEquals(expected = 1, actual = combat.round)
+        assertEquals(expected = "Fast", actual = combat.active?.name)
     }
 
     @Test
     fun startingWithNoCombatantsDoesNothing() {
-        assertEquals(Combat(), Combat().start())
+        assertEquals(expected = Combat(), actual = Combat().start())
     }
 
     @Test
     fun turnsGoAroundAndAddOneRoundAfterTheLast() {
-        var combat = combatOf(creature("A", 20), creature("B", 10), creature("C", 5)).start()
+        var combat = combatOf(
+            creature(name = "A", initiative = 20),
+            creature(name = "B", initiative = 10),
+            creature(name = "C", initiative = 5),
+        ).start()
 
         combat = combat.nextTurn()
-        assertEquals("B" to 1, combat.active?.name to combat.round)
+        assertEquals(expected = "B" to 1, actual = combat.active?.name to combat.round)
         combat = combat.nextTurn()
-        assertEquals("C" to 1, combat.active?.name to combat.round)
+        assertEquals(expected = "C" to 1, actual = combat.active?.name to combat.round)
         combat = combat.nextTurn()
-        assertEquals("A" to 2, combat.active?.name to combat.round)
+        assertEquals(expected = "A" to 2, actual = combat.active?.name to combat.round)
     }
 
     @Test
     fun nextTurnDoesNothingBeforeTheFightStarts() {
-        val combat = combatOf(creature("A", 20), creature("B", 10))
+        val combat = combatOf(creature(name = "A", initiative = 20), creature(name = "B", initiative = 10))
 
-        assertEquals(combat, combat.nextTurn())
+        assertEquals(expected = combat, actual = combat.nextTurn())
     }
 
     @Test
     fun defeatedMonstersAreSkippedButCharactersAtZeroAreNot() {
         var combat = combatOf(
-            creature("Hero", 20, kind = CombatantKind.Character, hp = 0),
-            creature("Dead goblin", 15, hp = 0),
-            creature("Ogre", 10),
+            creature(name = "Hero", initiative = 20, kind = CombatantKind.Character, hp = 0),
+            creature(name = "Dead goblin", initiative = 15, hp = 0),
+            creature(name = "Ogre", initiative = 10),
         ).start()
 
-        assertEquals("Hero", combat.active?.name)
+        assertEquals(expected = "Hero", actual = combat.active?.name)
         combat = combat.nextTurn()
-        assertEquals("Ogre", combat.active?.name)
+        assertEquals(expected = "Ogre", actual = combat.active?.name)
         combat = combat.nextTurn()
-        assertEquals("Hero", combat.active?.name)
-        assertEquals(2, combat.round)
+        assertEquals(expected = "Hero", actual = combat.active?.name)
+        assertEquals(expected = 2, actual = combat.round)
     }
 
     @Test
     fun whenEveryoneIsADefeatedMonsterTheTurnStillMovesOn() {
-        val combat = combatOf(creature("A", 20, hp = 0), creature("B", 10, hp = 0)).start()
+        val combat = combatOf(
+            creature(name = "A", initiative = 20, hp = 0),
+            creature(name = "B", initiative = 10, hp = 0),
+        ).start()
 
         val next = combat.nextTurn()
 
-        assertEquals("B", next.active?.name)
-        assertEquals(1, next.round)
+        assertEquals(expected = "B", actual = next.active?.name)
+        assertEquals(expected = 1, actual = next.round)
     }
 
     @Test
     fun removingTheActiveCreaturePassesTheTurnToTheNextOne() {
-        val combat = combatOf(creature("A", 20), creature("B", 10), creature("C", 5)).start()
+        val combat = combatOf(
+            creature(name = "A", initiative = 20),
+            creature(name = "B", initiative = 10),
+            creature(name = "C", initiative = 5),
+        ).start()
 
         val afterA = combat.remove(combat.idOf("A"))
-        assertEquals("B", afterA.active?.name)
+        assertEquals(expected = "B", actual = afterA.active?.name)
 
         val afterC = combat.nextTurn().nextTurn().let { it.remove(it.idOf("C")) }
-        assertEquals("A", afterC.active?.name)
+        assertEquals(expected = "A", actual = afterC.active?.name)
     }
 
     @Test
     fun removingSomeoneElseKeepsTheActiveTurn() {
-        val combat = combatOf(creature("A", 20), creature("B", 10)).start()
+        val combat = combatOf(creature(name = "A", initiative = 20), creature(name = "B", initiative = 10)).start()
 
-        assertEquals("A", combat.remove(combat.idOf("B")).active?.name)
+        assertEquals(expected = "A", actual = combat.remove(combat.idOf("B")).active?.name)
     }
 
     @Test
     fun removingTheLastCreatureLeavesNoActiveTurn() {
-        val combat = combatOf(creature("A", 20)).start()
+        val combat = combatOf(creature(name = "A", initiative = 20)).start()
 
         assertNull(combat.remove(combat.idOf("A")).activeId)
     }
 
     @Test
-    fun endingKeepsTheCreaturesAndClearingRemovesThem() {
-        val combat = combatOf(creature("A", 20), creature("B", 10)).start().nextTurn().nextTurn()
+    fun endingKeepsTheCreatures() {
+        val combat = combatOf(creature(name = "A", initiative = 20), creature(name = "B", initiative = 10))
+            .start()
+            .nextTurn()
+            .nextTurn()
 
         val ended = combat.end()
-        assertEquals(false, ended.started)
-        assertEquals(1, ended.round)
+        assertEquals(expected = false, actual = ended.started)
+        assertEquals(expected = 1, actual = ended.round)
         assertNull(ended.activeId)
-        assertEquals(2, ended.combatants.size)
-
-        assertEquals(Combat(), combat.clear())
+        assertEquals(expected = 2, actual = ended.combatants.size)
     }
 
     @Test
     fun namesAreNumberedOnlyWhenNeeded() {
-        assertEquals(listOf("Goblin"), numberedNames("Goblin", emptyList(), 1))
-        assertEquals(listOf("Goblin 1", "Goblin 2", "Goblin 3"), numberedNames("Goblin", emptyList(), 3))
-        assertEquals(listOf("Goblin 2"), numberedNames("Goblin", listOf("Goblin"), 1))
-        assertEquals(listOf("Goblin 4", "Goblin 5"), numberedNames("Goblin", listOf("Goblin 1", "Goblin 3", "Ogre"), 2))
-        assertEquals(listOf("Goblin"), numberedNames("Goblin", listOf("Goblin Chief"), 1))
-        assertEquals(emptyList(), numberedNames("Goblin", emptyList(), 0))
+        assertEquals(
+            expected = listOf("Goblin"),
+            actual = numberedNames(base = "Goblin", existing = emptyList(), count = 1),
+        )
+        assertEquals(
+            expected = listOf("Goblin 1", "Goblin 2", "Goblin 3"),
+            actual = numberedNames(base = "Goblin", existing = emptyList(), count = 3),
+        )
+        assertEquals(
+            expected = listOf("Goblin 2"),
+            actual = numberedNames(base = "Goblin", existing = listOf("Goblin"), count = 1),
+        )
+        assertEquals(
+            expected = listOf("Goblin 4", "Goblin 5"),
+            actual = numberedNames(base = "Goblin", existing = listOf("Goblin 1", "Goblin 3", "Ogre"), count = 2),
+        )
+        assertEquals(
+            expected = listOf("Goblin"),
+            actual = numberedNames(base = "Goblin", existing = listOf("Goblin Chief"), count = 1),
+        )
+        assertEquals(
+            expected = emptyList(),
+            actual = numberedNames(base = "Goblin", existing = emptyList(), count = 0),
+        )
     }
 }

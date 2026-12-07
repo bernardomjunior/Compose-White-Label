@@ -54,35 +54,43 @@ class TrackerViewModel(
 
     fun onAction(action: TrackerAction) {
         when (action) {
-            is TrackerAction.AddEncounter -> action.entries.forEach { addMonster(index = it.index, name = it.name, count = it.count) }
+            is TrackerAction.AddEncounter -> action.entries.forEach {
+                addMonster(index = it.index, name = it.name, count = it.count)
+            }
 
             is TrackerAction.AddMonster -> addMonster(index = action.index, name = action.name, count = 1)
 
             is TrackerAction.AddCharacter -> addCharacter(action.characterId)
 
-            is TrackerAction.SetInitiative -> mutate { it.setInitiative(id = action.id, initiative = action.initiative) }
-
-            is TrackerAction.Damage -> mutate { it.damage(id = action.id, amount = action.amount) }
-
-            is TrackerAction.Heal -> mutate { it.heal(id = action.id, amount = action.amount) }
-
-            is TrackerAction.ToggleCondition -> mutate { it.toggleCondition(id = action.id, condition = action.condition) }
-
-            is TrackerAction.Remove -> mutate { it.remove(action.id) }
-
-            TrackerAction.RollInitiatives -> mutate { it.rollMissingInitiatives(rollD20) }
-
-            // Starting rolls for whoever has no initiative yet, so the order is complete.
-            TrackerAction.Start -> mutate { it.rollMissingInitiatives(rollD20).start() }
-
-            TrackerAction.NextTurn -> mutate { it.nextTurn() }
-
-            TrackerAction.End -> mutate { it.end() }
-
-            TrackerAction.Clear -> mutate { it.clear() }
-
             TrackerAction.DismissError -> _state.update { it.copy(error = null) }
+
+            is TrackerAction.CombatChange -> mutate { it.applying(action) }
         }
+    }
+
+    /** The fight after [action]. */
+    private fun Combat.applying(action: TrackerAction.CombatChange): Combat = when (action) {
+        is TrackerAction.SetInitiative -> setInitiative(id = action.id, initiative = action.initiative)
+
+        is TrackerAction.Damage -> damage(id = action.id, amount = action.amount)
+
+        is TrackerAction.Heal -> heal(id = action.id, amount = action.amount)
+
+        is TrackerAction.ToggleCondition -> toggleCondition(id = action.id, condition = action.condition)
+
+        is TrackerAction.Remove -> remove(action.id)
+
+        TrackerAction.RollInitiatives -> rollMissingInitiatives(rollD20)
+
+        // Starting rolls for whoever has no initiative yet, so the order is complete.
+        TrackerAction.Start -> rollMissingInitiatives(rollD20).start()
+
+        TrackerAction.NextTurn -> nextTurn()
+
+        TrackerAction.End -> end()
+
+        // Removes everyone and ends the fight.
+        TrackerAction.Clear -> Combat()
     }
 
     private fun addMonster(index: String, name: String, count: Int) {
@@ -100,7 +108,8 @@ class TrackerViewModel(
     private fun addCharacter(id: Long) {
         val character = _state.value.characters.firstOrNull { it.id == id } ?: return
         mutate { combat ->
-            val name = numberedNames(base = character.name, existing = combat.combatants.map { it.name }, count = 1).single()
+            val name = numberedNames(base = character.name, existing = combat.combatants.map { it.name }, count = 1)
+                .single()
             combat.add(
                 Combatant(
                     id = 0,

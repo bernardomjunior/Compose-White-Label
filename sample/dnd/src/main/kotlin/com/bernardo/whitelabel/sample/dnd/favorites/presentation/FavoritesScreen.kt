@@ -13,6 +13,8 @@ import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.tooling.preview.PreviewLightDark
 import androidx.compose.ui.unit.dp
@@ -75,7 +77,7 @@ fun FavoritesScreen(
                 selectedKey = selectedKey,
                 onFavoriteClick = onFavoriteClick,
                 onRemove = { onAction(FavoritesAction.Remove(it)) },
-                onMonsterShown = { onAction(FavoritesAction.MonsterShown(it)) },
+                onMonsterShow = { onAction(FavoritesAction.MonsterShown(it)) },
             )
         }
     }
@@ -87,9 +89,10 @@ private fun FavoritesList(
     selectedKey: String?,
     onFavoriteClick: (String) -> Unit,
     onRemove: (Favorite) -> Unit,
-    onMonsterShown: (String) -> Unit,
+    onMonsterShow: (String) -> Unit,
     modifier: Modifier = Modifier,
 ) {
+    val currentOnMonsterShow by rememberUpdatedState(onMonsterShow)
     AppLazyColumn(
         modifier = modifier.fillMaxSize(),
         contentPadding = PaddingValues(horizontal = 12.dp, vertical = 8.dp),
@@ -103,7 +106,7 @@ private fun FavoritesList(
             onRemove = onRemove,
         ) { monster ->
             // Rows are only composed near the screen, so this loads pictures for what the user sees.
-            LaunchedEffect(monster.index) { onMonsterShown(monster.index) }
+            LaunchedEffect(monster.index) { currentOnMonsterShow(monster.index) }
             AvatarImage(
                 imageUrl = state.monsterImages[monster.index],
                 fallback = { Monogram(monster.name.take(1).uppercase()) },

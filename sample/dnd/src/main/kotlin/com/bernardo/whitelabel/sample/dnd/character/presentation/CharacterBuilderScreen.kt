@@ -2,105 +2,43 @@ package com.bernardo.whitelabel.sample.dnd.character.presentation
 
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
-import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
-import androidx.compose.foundation.layout.Row
-import androidx.compose.foundation.layout.Spacer
-import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.layout.width
-import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.lazy.rememberLazyListState
-import androidx.compose.foundation.selection.toggleable
-import androidx.compose.material3.Checkbox
-import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.ExtendedFloatingActionButton
-import androidx.compose.material3.FilledTonalIconButton
 import androidx.compose.material3.FilterChip
 import androidx.compose.material3.Icon
-import androidx.compose.material3.ListItem
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.OutlinedButton
-import androidx.compose.material3.OutlinedTextField
-import androidx.compose.material3.SegmentedButton
-import androidx.compose.material3.SegmentedButtonDefaults
-import androidx.compose.material3.SingleChoiceSegmentedButtonRow
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
-import androidx.compose.runtime.getValue
-import androidx.compose.runtime.mutableStateOf
-import androidx.compose.runtime.remember
-import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.disabled
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.tooling.preview.PreviewLightDark
 import androidx.compose.ui.unit.dp
-import com.bernardo.whitelabel.core.ui.components.AppDropdownMenu
 import com.bernardo.whitelabel.core.ui.components.AppTopBarLayout
-import com.bernardo.whitelabel.core.ui.components.ErrorState
-import com.bernardo.whitelabel.core.ui.components.LoadingState
-import com.bernardo.whitelabel.core.ui.components.pageListItemColors
-import com.bernardo.whitelabel.core.ui.layout.AppLazyColumn
 import com.bernardo.whitelabel.core.ui.layout.AppLazyRow
-import com.bernardo.whitelabel.core.ui.layout.AppScrollColumn
-import com.bernardo.whitelabel.core.ui.layout.contentMaxWidth
 import com.bernardo.whitelabel.core.ui.theme.PreviewTheme
 import com.bernardo.whitelabel.sample.dnd.character.domain.AbilityScoreRules
-import com.bernardo.whitelabel.sample.dnd.character.domain.BackgroundOption
-import com.bernardo.whitelabel.sample.dnd.character.domain.ClassOption
-import com.bernardo.whitelabel.sample.dnd.character.domain.RaceOption
 import com.bernardo.whitelabel.sample.dnd.character.domain.ScoreMethod
 import com.bernardo.whitelabel.sample.dnd.character.domain.Skill
-import com.bernardo.whitelabel.sample.dnd.character.domain.SkillRules
 import com.bernardo.whitelabel.sample.dnd.common.domain.Ability
 import com.bernardo.whitelabel.sample.dnd.common.domain.DataError
-import com.bernardo.whitelabel.sample.dnd.common.domain.abilityModifier
 import com.bernardo.whitelabel.sample.dnd.common.presentation.BackNavigationIcon
-import com.bernardo.whitelabel.sample.dnd.common.presentation.formatModifier
-import com.bernardo.whitelabel.sample.dnd.common.presentation.message
-import com.bernardo.whitelabel.sample.dnd.common.presentation.shortLabel
 import com.bernardo.whitelabel.sample.dnd.generated.resources.Res
-import com.bernardo.whitelabel.sample.dnd.generated.resources.action_retry
-import com.bernardo.whitelabel.sample.dnd.generated.resources.builder_background_info
-import com.bernardo.whitelabel.sample.dnd.generated.resources.builder_choose_value
-import com.bernardo.whitelabel.sample.dnd.generated.resources.builder_class_info
-import com.bernardo.whitelabel.sample.dnd.generated.resources.builder_loading_details
-import com.bernardo.whitelabel.sample.dnd.generated.resources.builder_lower
-import com.bernardo.whitelabel.sample.dnd.generated.resources.builder_method_help_manual
-import com.bernardo.whitelabel.sample.dnd.generated.resources.builder_method_help_point_buy
-import com.bernardo.whitelabel.sample.dnd.generated.resources.builder_method_help_standard
-import com.bernardo.whitelabel.sample.dnd.generated.resources.builder_name_label
-import com.bernardo.whitelabel.sample.dnd.generated.resources.builder_no_bonuses
-import com.bernardo.whitelabel.sample.dnd.generated.resources.builder_no_skills
-import com.bernardo.whitelabel.sample.dnd.generated.resources.builder_points_left
-import com.bernardo.whitelabel.sample.dnd.generated.resources.builder_race_info
-import com.bernardo.whitelabel.sample.dnd.generated.resources.builder_racial_bonus
-import com.bernardo.whitelabel.sample.dnd.generated.resources.builder_raise
 import com.bernardo.whitelabel.sample.dnd.generated.resources.builder_save
-import com.bernardo.whitelabel.sample.dnd.generated.resources.builder_skills_chosen
-import com.bernardo.whitelabel.sample.dnd.generated.resources.builder_skills_from_background
-import com.bernardo.whitelabel.sample.dnd.generated.resources.builder_skills_from_class
 import com.bernardo.whitelabel.sample.dnd.generated.resources.builder_step
 import com.bernardo.whitelabel.sample.dnd.generated.resources.builder_step_chip
 import com.bernardo.whitelabel.sample.dnd.generated.resources.builder_step_chip_choice
 import com.bernardo.whitelabel.sample.dnd.generated.resources.builder_step_done
 import com.bernardo.whitelabel.sample.dnd.generated.resources.builder_title
-import com.bernardo.whitelabel.sample.dnd.generated.resources.builder_total
-import com.bernardo.whitelabel.sample.dnd.generated.resources.error_title
-import com.bernardo.whitelabel.sample.dnd.generated.resources.ic_add
-import com.bernardo.whitelabel.sample.dnd.generated.resources.ic_arrow_drop_down
 import com.bernardo.whitelabel.sample.dnd.generated.resources.ic_check
-import com.bernardo.whitelabel.sample.dnd.generated.resources.ic_remove
 import org.jetbrains.compose.resources.painterResource
-import org.jetbrains.compose.resources.pluralStringResource
 import org.jetbrains.compose.resources.stringResource
 
 /**
@@ -245,349 +183,6 @@ private fun StepList(
                     null
                 },
             )
-        }
-    }
-}
-
-/**
- * A list to pick one option from. Every row shows its details once they load; if they failed, the
- * picked row offers a retry (the others stay quiet so an offline list is not full of errors).
- */
-@Composable
-private fun <T> OptionStep(
-    list: OptionList,
-    details: Map<String, Picked<T>>,
-    selectedIndex: String?,
-    onPick: (String) -> Unit,
-    onRetry: () -> Unit,
-    info: @Composable (T) -> String,
-    modifier: Modifier = Modifier,
-) {
-    when (list) {
-        OptionList.Loading -> LoadingState(modifier)
-
-        is OptionList.Failed -> ErrorState(
-            title = stringResource(Res.string.error_title),
-            message = list.error.message(),
-            retryLabel = stringResource(Res.string.action_retry),
-            onRetry = onRetry,
-            modifier = modifier,
-        )
-
-        is OptionList.Ready -> AppLazyColumn(
-            modifier = modifier.fillMaxSize(),
-            contentPadding = PaddingValues(horizontal = 12.dp, vertical = 8.dp),
-            verticalArrangement = Arrangement.spacedBy(4.dp),
-        ) {
-            items(items = list.options, key = { it.index }) { option ->
-                val selected = option.index == selectedIndex
-                val optionDetails = details[option.index] ?: Picked.Loading(option.index)
-                val showDetails = optionDetails !is Picked.Failed || selected
-                ListItem(
-                    colors = pageListItemColors(),
-                    selected = selected,
-                    onClick = { onPick(option.index) },
-                    modifier = Modifier.fillMaxWidth(),
-                    supportingContent = if (showDetails) {
-                        { PickedDetails(picked = optionDetails, onRetry = onRetry, info = info) }
-                    } else {
-                        null
-                    },
-                ) {
-                    Text(text = option.name, style = MaterialTheme.typography.titleMedium)
-                }
-            }
-        }
-    }
-}
-
-@Composable
-private fun <T> PickedDetails(picked: Picked<T>, onRetry: () -> Unit, info: @Composable (T) -> String) {
-    when (picked) {
-        Picked.None -> Unit
-
-        is Picked.Loading -> Text(stringResource(Res.string.builder_loading_details))
-
-        is Picked.Ready -> Text(info(picked.value))
-
-        is Picked.Failed -> Row(verticalAlignment = Alignment.CenterVertically) {
-            Text(
-                text = picked.error.message(),
-                modifier = Modifier.weight(1f),
-                color = MaterialTheme.colorScheme.error,
-            )
-            TextButton(onClick = onRetry) { Text(stringResource(Res.string.action_retry)) }
-        }
-    }
-}
-
-@Composable
-private fun raceInfo(race: RaceOption): String {
-    val bonuses = Ability.entries.mapNotNull { ability ->
-        race.abilityBonuses[ability]?.let { "${ability.shortLabel()} ${formatModifier(it)}" }
-    }
-    val bonusText = if (bonuses.isEmpty()) stringResource(Res.string.builder_no_bonuses) else bonuses.joinToString(", ")
-    return stringResource(Res.string.builder_race_info, race.speed, bonusText)
-}
-
-@Composable
-private fun classInfo(characterClass: ClassOption): String {
-    val saves = Ability.entries.filter { it in characterClass.savingThrows }.map { it.shortLabel() }
-    return stringResource(Res.string.builder_class_info, characterClass.hitDie, saves.joinToString(", "))
-}
-
-@Composable
-private fun backgroundInfo(background: BackgroundOption): String {
-    val skills = Skill.entries.filter { it in background.skills }.map { it.label() }
-    return stringResource(Res.string.builder_background_info, skills.joinToString(", "))
-}
-
-/** Centered, width-capped, scrolling column for the form steps. */
-@Composable
-private fun FormColumn(content: @Composable () -> Unit) {
-    AppScrollColumn(
-        modifier = Modifier.fillMaxSize(),
-        horizontalAlignment = Alignment.CenterHorizontally,
-    ) {
-        Column(
-            modifier = Modifier.contentMaxWidth().fillMaxWidth().padding(16.dp),
-            verticalArrangement = Arrangement.spacedBy(12.dp),
-        ) { content() }
-    }
-}
-
-@Composable
-private fun AbilitiesStep(state: CharacterBuilderUiState, onAction: (CharacterBuilderAction) -> Unit) {
-    val bonuses = state.race.valueOrNull()?.abilityBonuses.orEmpty()
-    FormColumn {
-        val methods = ScoreMethod.entries
-        SingleChoiceSegmentedButtonRow(modifier = Modifier.fillMaxWidth()) {
-            methods.forEachIndexed { position, method ->
-                SegmentedButton(
-                    selected = method == state.method,
-                    onClick = { onAction(CharacterBuilderAction.MethodSelected(method)) },
-                    shape = SegmentedButtonDefaults.itemShape(index = position, count = methods.size),
-                ) { Text(method.label()) }
-            }
-        }
-        Text(
-            text = stringResource(
-                when (state.method) {
-                    ScoreMethod.StandardArray -> Res.string.builder_method_help_standard
-                    ScoreMethod.PointBuy -> Res.string.builder_method_help_point_buy
-                    ScoreMethod.Manual -> Res.string.builder_method_help_manual
-                },
-            ),
-            style = MaterialTheme.typography.bodyMedium,
-            color = MaterialTheme.colorScheme.onSurfaceVariant,
-        )
-        state.pointsLeft?.let { left ->
-            Text(
-                text = stringResource(Res.string.builder_points_left, left, AbilityScoreRules.POINT_BUY_BUDGET),
-                style = MaterialTheme.typography.titleMedium,
-                color = MaterialTheme.colorScheme.primary,
-            )
-        }
-        Ability.entries.forEach { ability ->
-            AbilityRow(
-                ability = ability,
-                state = state,
-                bonus = bonuses[ability] ?: 0,
-                onAction = onAction,
-            )
-        }
-    }
-}
-
-@Composable
-private fun AbilityRow(
-    ability: Ability,
-    state: CharacterBuilderUiState,
-    bonus: Int,
-    onAction: (CharacterBuilderAction) -> Unit,
-    modifier: Modifier = Modifier,
-) {
-    val base = state.scores[ability] ?: 0
-    val label = ability.shortLabel()
-    Row(modifier = modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
-        Text(text = label, style = MaterialTheme.typography.titleMedium, modifier = Modifier.width(56.dp))
-        if (state.method == ScoreMethod.StandardArray) {
-            StandardValuePicker(
-                ability = ability,
-                label = label,
-                scores = state.scores,
-                onAction = onAction,
-            )
-        } else {
-            FilledTonalIconButton(
-                onClick = { onAction(CharacterBuilderAction.ScoreChanged(ability = ability, delta = -1)) },
-                enabled = AbilityScoreRules.canLower(
-                    method = state.method,
-                    scores = state.scores,
-                    ability = ability,
-                ),
-            ) {
-                Icon(
-                    painter = painterResource(Res.drawable.ic_remove),
-                    contentDescription = stringResource(Res.string.builder_lower, label),
-                )
-            }
-            Text(
-                text = base.toString(),
-                style = MaterialTheme.typography.titleLarge,
-                modifier = Modifier.widthIn(min = 40.dp).padding(horizontal = 8.dp),
-            )
-            FilledTonalIconButton(
-                onClick = { onAction(CharacterBuilderAction.ScoreChanged(ability = ability, delta = +1)) },
-                enabled = AbilityScoreRules.canRaise(
-                    method = state.method,
-                    scores = state.scores,
-                    ability = ability,
-                ),
-            ) {
-                Icon(
-                    painter = painterResource(Res.drawable.ic_add),
-                    contentDescription = stringResource(Res.string.builder_raise, label),
-                )
-            }
-        }
-        Spacer(Modifier.weight(1f))
-        Column(horizontalAlignment = Alignment.End) {
-            val total = base + bonus
-            Text(
-                text = stringResource(Res.string.builder_total, total, formatModifier(abilityModifier(total))),
-                style = MaterialTheme.typography.titleMediumEmphasized,
-            )
-            if (bonus != 0) {
-                Text(
-                    text = stringResource(Res.string.builder_racial_bonus, formatModifier(bonus)),
-                    style = MaterialTheme.typography.labelMedium,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant,
-                )
-            }
-        }
-    }
-}
-
-/** Standard array: a button with the current value; its menu lists every value and who holds it. */
-@Composable
-private fun StandardValuePicker(
-    ability: Ability,
-    label: String,
-    scores: Map<Ability, Int>,
-    onAction: (CharacterBuilderAction) -> Unit,
-) {
-    var expanded by remember { mutableStateOf(false) }
-    Box {
-        OutlinedButton(onClick = { expanded = true }) {
-            Text(text = (scores[ability] ?: 0).toString(), style = MaterialTheme.typography.titleMedium)
-            Icon(
-                painter = painterResource(Res.drawable.ic_arrow_drop_down),
-                contentDescription = stringResource(Res.string.builder_choose_value, label),
-            )
-        }
-        AppDropdownMenu(expanded = expanded, onDismissRequest = { expanded = false }) {
-            AbilityScoreRules.standardArray.forEach { value ->
-                val holder = scores.entries.firstOrNull { it.value == value }?.key
-                DropdownMenuItem(
-                    text = { Text(if (holder == null) "$value" else "$value · ${holder.shortLabel()}") },
-                    onClick = {
-                        expanded = false
-                        onAction(CharacterBuilderAction.ScoreAssigned(ability = ability, value = value))
-                    },
-                )
-            }
-        }
-    }
-}
-
-@Composable
-private fun SkillsStep(state: CharacterBuilderUiState, onAction: (CharacterBuilderAction) -> Unit) {
-    val characterClass = state.characterClass.valueOrNull() ?: return
-    val background = state.background.valueOrNull()
-    val choosable = SkillRules.choosable(characterClass = characterClass, background = background)
-    val required = state.skillsRequired
-    FormColumn {
-        if (background != null && background.skills.isNotEmpty()) {
-            Text(
-                text = stringResource(Res.string.builder_skills_from_background),
-                style = MaterialTheme.typography.titleMedium,
-            )
-            Skill.entries.filter { it in background.skills }.forEach { skill ->
-                SkillCheckRow(skill = skill, checked = true, enabled = false, onToggle = {})
-            }
-        }
-        if (required == 0) {
-            Text(text = stringResource(Res.string.builder_no_skills), style = MaterialTheme.typography.bodyMedium)
-        } else {
-            Text(
-                text = pluralStringResource(Res.plurals.builder_skills_from_class, required, required),
-                style = MaterialTheme.typography.titleMedium,
-            )
-            Text(
-                text = stringResource(Res.string.builder_skills_chosen, state.skills.size, required),
-                style = MaterialTheme.typography.bodyMedium,
-                color = MaterialTheme.colorScheme.primary,
-            )
-            choosable.forEach { skill ->
-                val checked = skill in state.skills
-                SkillCheckRow(
-                    skill = skill,
-                    checked = checked,
-                    enabled = checked || state.skills.size < required,
-                    onToggle = { onAction(CharacterBuilderAction.SkillToggled(skill)) },
-                )
-            }
-        }
-    }
-}
-
-@Composable
-private fun SkillCheckRow(skill: Skill, checked: Boolean, enabled: Boolean, onToggle: () -> Unit) {
-    Row(
-        modifier = Modifier
-            .fillMaxWidth()
-            .toggleable(value = checked, enabled = enabled, role = Role.Checkbox, onValueChange = { onToggle() }),
-        verticalAlignment = Alignment.CenterVertically,
-    ) {
-        // The row handles the click, so the box itself is not clickable (one target for screen readers).
-        Checkbox(checked = checked, onCheckedChange = null, enabled = enabled)
-        Text(
-            text = "${skill.label()} (${skill.ability.shortLabel()})",
-            style = MaterialTheme.typography.bodyLarge,
-            modifier = Modifier.padding(start = 12.dp, top = 12.dp, bottom = 12.dp),
-        )
-    }
-}
-
-@Composable
-private fun ReviewStep(state: CharacterBuilderUiState, onAction: (CharacterBuilderAction) -> Unit) {
-    val preview = state.preview
-    AppLazyColumn(
-        modifier = Modifier.fillMaxSize(),
-        horizontalAlignment = Alignment.CenterHorizontally,
-        // Room at the bottom so the end of the sheet is not hidden under the save button.
-        contentPadding = PaddingValues(top = 16.dp, bottom = 96.dp),
-        verticalArrangement = Arrangement.spacedBy(16.dp),
-    ) {
-        item(key = "name") {
-            OutlinedTextField(
-                value = state.name,
-                onValueChange = { onAction(CharacterBuilderAction.NameChanged(it)) },
-                label = { Text(stringResource(Res.string.builder_name_label)) },
-                singleLine = true,
-                modifier = Modifier.contentMaxWidth().fillMaxWidth().padding(horizontal = 16.dp),
-            )
-        }
-        if (preview != null) {
-            item(key = "subtitle") {
-                Text(
-                    text = subtitleOf(preview),
-                    style = MaterialTheme.typography.titleMedium,
-                    modifier = Modifier.contentMaxWidth().fillMaxWidth().padding(horizontal = 16.dp),
-                )
-            }
-            characterSheet(preview)
         }
     }
 }

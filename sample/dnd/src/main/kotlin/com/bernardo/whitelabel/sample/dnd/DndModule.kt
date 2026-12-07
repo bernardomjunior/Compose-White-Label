@@ -48,7 +48,9 @@ fun dndModule(cache: DndCacheConfig = DndCacheConfig()): Module = module {
         )
     }
     single<FavoriteDao> { get<DndDatabase>().favoriteDao() }
-    single<FavoriteRepository> { FavoriteRepositoryImpl(dao = get(), now = { Clock.System.now().toEpochMilliseconds() }) }
+    single<FavoriteRepository> {
+        FavoriteRepositoryImpl(dao = get(), now = { Clock.System.now().toEpochMilliseconds() })
+    }
     single<SettingsRepository> { SettingsRepositoryImpl(get()) }
     viewModelOf(::AppViewModel)
     includes(

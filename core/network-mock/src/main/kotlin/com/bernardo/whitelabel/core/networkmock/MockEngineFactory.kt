@@ -51,11 +51,20 @@ internal class MockEngineFactory(private val repository: MockRepository, private
 
     private suspend fun MockRequestHandleScope.answer(request: HttpRequestData): HttpResponseData {
         val snapshot = request.toSnapshot()
-        val mocks = repository.mocks()
+        val match = MockMatcher.match(request = snapshot, mocks = repository.mocks()) as? MockMatch.Found
+        return if (match == null) {
+            respondMockNotAvailable(request)
+        } else {
+            respondFromMock(match = match, snapshot = snapshot, request = request)
+        }
+    }
 
-        val match =
-            MockMatcher.match(request = snapshot, mocks = mocks) as? MockMatch.Found
-                ?: return respondMockNotAvailable(request)
+    /** Answers [request] with the mock that [match] found: its failure, or its response after its delay. */
+    private suspend fun MockRequestHandleScope.respondFromMock(
+        match: MockMatch.Found,
+        snapshot: MockRequestSnapshot,
+        request: HttpRequestData,
+    ): HttpResponseData {
         val mock = match.mock
         if (match.tied.isNotEmpty()) {
             val ignored = match.tied.joinToString { it.path }
@@ -69,32 +78,38 @@ internal class MockEngineFactory(private val repository: MockRepository, private
         val response = mock.definition.response
         if (response != null && response.delayMillis > 0) delay(response.delayMillis)
 
-        when (mock.definition.failure) {
+        return when (mock.definition.failure) {
             MockFailure.TIMEOUT -> throw HttpRequestTimeoutException(url = request.url.toString(), timeoutMillis = null)
 
             MockFailure.NO_CONNECTION -> throw MockNoConnectionException("Simulated no connection for $snapshot")
 
-            MockFailure.MALFORMED_RESPONSE -> return respond(
+            MockFailure.MALFORMED_RESPONSE -> respond(
                 content = MALFORMED_BODY,
                 status = HttpStatusCode.fromValue(response?.statusCode ?: HttpStatusCode.OK.value),
                 headers = headersOf(name = HttpHeaders.ContentType, value = JSON_CONTENT_TYPE),
             )
 
-            null -> Unit
+            // The parser guarantees a response when there is no failure.
+            null -> respondWith(checkNotNull(response) { "Mock ${mock.path} has no response" })
         }
+    }
 
-        // The parser guarantees a response when there is no failure.
-        val definedResponse = checkNotNull(response) { "Mock ${mock.path} has no response" }
+    /** Answers with [definedResponse]: its status, headers and body. */
+    private fun MockRequestHandleScope.respondWith(definedResponse: MockResponse): HttpResponseData {
         val (content, defaultContentType) = bodyOf(definedResponse)
         val headers = definedResponse.headers.mapValues { listOf(it.value) }.toMutableMap()
-        if (defaultContentType != null && headers.keys.none { it.equals(other = HttpHeaders.ContentType, ignoreCase = true) }) {
+        if (defaultContentType != null &&
+            headers.keys.none { it.equals(other = HttpHeaders.ContentType, ignoreCase = true) }
+        ) {
             headers[HttpHeaders.ContentType] = listOf(defaultContentType)
         }
 
         return respond(
             content = content,
             status = HttpStatusCode.fromValue(definedResponse.statusCode),
-            headers = io.ktor.http.headers { headers.forEach { (name, values) -> appendAll(name = name, values = values) } },
+            headers = io.ktor.http.headers {
+                headers.forEach { (name, values) -> appendAll(name = name, values = values) }
+            },
         )
     }
 
@@ -117,9 +132,12 @@ internal class MockEngineFactory(private val repository: MockRepository, private
     /** Returns the body text and the content type to use when the mock does not declare one. */
     private fun bodyOf(response: MockResponse): Pair<String, String?> = when (val body = response.body) {
         null -> "" to null
+
         is JsonPrimitive if body.isString -> body.content to TEXT_CONTENT_TYPE
+
         is JsonObject, is JsonArray ->
             Json.encodeToString(serializer = JsonElement.serializer(), value = body) to JSON_CONTENT_TYPE
+
         else -> body.toString() to JSON_CONTENT_TYPE
     }
 

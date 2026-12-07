@@ -8,7 +8,9 @@ import com.bernardo.whitelabel.sample.dnd.character.domain.CharacterOption
 import com.bernardo.whitelabel.sample.dnd.character.domain.CharacterOptionsRepository
 import com.bernardo.whitelabel.sample.dnd.character.domain.CharacterRepository
 import com.bernardo.whitelabel.sample.dnd.character.domain.ScoreMethod
+import com.bernardo.whitelabel.sample.dnd.character.domain.Skill
 import com.bernardo.whitelabel.sample.dnd.character.domain.SkillRules
+import com.bernardo.whitelabel.sample.dnd.common.domain.Ability
 import com.bernardo.whitelabel.sample.dnd.common.domain.DataError
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.delay
@@ -32,6 +34,47 @@ private const val PICK_FEEDBACK_MILLIS = 300L
  */
 private fun CharacterBuilderUiState.advancedFrom(step: BuilderStep): CharacterBuilderUiState =
     if (this.step == step && isComplete(step)) copy(step = BuilderStep.entries[step.ordinal + 1]) else this
+
+/** Opens [step] if the steps before it are complete. */
+private fun CharacterBuilderUiState.withStep(step: BuilderStep): CharacterBuilderUiState =
+    if (isReachable(step)) copy(step = step) else this
+
+/** Skills come from the class, so a new class starts with none picked. */
+private fun CharacterBuilderUiState.withClass(index: String): CharacterBuilderUiState =
+    if (selectedClass == index) this else copy(selectedClass = index, skills = emptySet())
+
+/** A skill the background gives is no longer a class pick. */
+private fun CharacterBuilderUiState.withBackground(index: String): CharacterBuilderUiState {
+    val given = backgroundDetails[index]?.valueOrNull()?.skills.orEmpty()
+    return copy(selectedBackground = index, skills = skills - given)
+}
+
+/** A new method starts again from its initial scores. */
+private fun CharacterBuilderUiState.withMethod(method: ScoreMethod): CharacterBuilderUiState =
+    if (this.method == method) this else copy(method = method, scores = AbilityScoreRules.initialScores(method))
+
+private fun CharacterBuilderUiState.withStandardScore(ability: Ability, value: Int): CharacterBuilderUiState =
+    if (method != ScoreMethod.StandardArray) {
+        this
+    } else {
+        copy(scores = AbilityScoreRules.assignStandard(scores = scores, ability = ability, value = value))
+    }
+
+private fun CharacterBuilderUiState.withScoreChange(ability: Ability, delta: Int): CharacterBuilderUiState =
+    copy(scores = AbilityScoreRules.adjust(method = method, scores = scores, ability = ability, delta = delta))
+
+/** Picks or unpicks [skill], when the class offers it and there is still room for it. */
+private fun CharacterBuilderUiState.withSkillToggled(skill: Skill): CharacterBuilderUiState {
+    val chosenClass = characterClass.valueOrNull()
+    val choosable = chosenClass != null &&
+        skill in SkillRules.choosable(characterClass = chosenClass, background = background.valueOrNull())
+    return when {
+        chosenClass == null -> this
+        skill in skills -> copy(skills = skills - skill)
+        !choosable || skills.size >= skillsRequired -> this
+        else -> copy(skills = skills + skill)
+    }
+}
 
 /**
  * The multi-step character builder. Option lists load at start, and as soon as a list is in, the
@@ -87,9 +130,7 @@ class CharacterBuilderViewModel(
         when (action) {
             is CharacterBuilderAction.StepSelected -> {
                 advanceJob?.cancel()
-                mutableState.update { state ->
-                    if (state.isReachable(action.step)) state.copy(step = action.step) else state
-                }
+                mutableState.update { it.withStep(action.step) }
             }
 
             is CharacterBuilderAction.RacePicked -> {
@@ -98,88 +139,40 @@ class CharacterBuilderViewModel(
             }
 
             is CharacterBuilderAction.ClassPicked -> {
-                // Skills come from the class, so a new class starts with none picked.
-                mutableState.update { state ->
-                    if (state.selectedClass ==
-                        action.index
-                    ) {
-                        state
-                    } else {
-                        state.copy(selectedClass = action.index, skills = emptySet())
-                    }
-                }
+                mutableState.update { it.withClass(action.index) }
                 classDetails.pick(action.index)
             }
 
             is CharacterBuilderAction.BackgroundPicked -> {
-                mutableState.update { state ->
-                    val given = state.backgroundDetails[action.index]?.valueOrNull()?.skills.orEmpty()
-                    state.copy(selectedBackground = action.index, skills = state.skills - given)
-                }
+                mutableState.update { it.withBackground(action.index) }
                 backgroundDetails.pick(action.index)
             }
 
-            is CharacterBuilderAction.MethodSelected -> mutableState.update { state ->
-                if (state.method == action.method) {
-                    state
-                } else {
-                    state.copy(method = action.method, scores = AbilityScoreRules.initialScores(action.method))
-                }
+            is CharacterBuilderAction.MethodSelected -> mutableState.update { it.withMethod(action.method) }
+
+            is CharacterBuilderAction.ScoreAssigned -> mutableState.update {
+                it.withStandardScore(ability = action.ability, value = action.value)
             }
 
-            is CharacterBuilderAction.ScoreAssigned -> mutableState.update { state ->
-                if (state.method != ScoreMethod.StandardArray) {
-                    state
-                } else {
-                    state.copy(
-                        scores = AbilityScoreRules.assignStandard(
-                            scores = state.scores,
-                            ability = action.ability,
-                            value = action.value,
-                        ),
-                    )
-                }
+            is CharacterBuilderAction.ScoreChanged -> mutableState.update {
+                it.withScoreChange(ability = action.ability, delta = action.delta)
             }
 
-            is CharacterBuilderAction.ScoreChanged -> mutableState.update { state ->
-                state.copy(
-                    scores = AbilityScoreRules.adjust(
-                        method = state.method,
-                        scores = state.scores,
-                        ability = action.ability,
-                        delta = action.delta,
-                    ),
-                )
-            }
-
-            is CharacterBuilderAction.SkillToggled -> mutableState.update { state ->
-                val chosenClass = state.characterClass.valueOrNull() ?: return@update state
-                val skill = action.skill
-                when {
-                    skill in state.skills -> state.copy(skills = state.skills - skill)
-
-                    skill !in SkillRules.choosable(
-                        characterClass = chosenClass,
-                        background = state.background.valueOrNull(),
-                    ) -> state
-
-                    state.skills.size >= state.skillsRequired -> state
-
-                    else -> state.copy(skills = state.skills + skill)
-                }
-            }
+            is CharacterBuilderAction.SkillToggled -> mutableState.update { it.withSkillToggled(action.skill) }
 
             is CharacterBuilderAction.NameChanged -> mutableState.update { it.copy(name = action.name) }
 
             CharacterBuilderAction.Save -> save()
 
-            CharacterBuilderAction.Retry -> {
-                loadLists(onlyFailed = true)
-                raceDetails.retryFailed()
-                classDetails.retryFailed()
-                backgroundDetails.retryFailed()
-            }
+            CharacterBuilderAction.Retry -> retry()
         }
+    }
+
+    private fun retry() {
+        loadLists(onlyFailed = true)
+        raceDetails.retryFailed()
+        classDetails.retryFailed()
+        backgroundDetails.retryFailed()
     }
 
     private fun loadLists(onlyFailed: Boolean = false) {

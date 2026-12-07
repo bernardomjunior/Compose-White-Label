@@ -16,6 +16,8 @@ import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.tooling.preview.PreviewLightDark
 import androidx.compose.ui.unit.dp
@@ -117,7 +119,7 @@ fun BestiaryScreen(
                     options = ChallengeRatings,
                     optionLabel = { stringResource(Res.string.bestiary_cr_value, formatChallengeRating(it)) },
                     anyLabel = stringResource(Res.string.bestiary_cr_any),
-                    onSelected = { onAction(BestiaryAction.ChallengeRatingSelected(it)) },
+                    onSelect = { onAction(BestiaryAction.ChallengeRatingSelected(it)) },
                 )
             }
         }
@@ -144,7 +146,7 @@ fun BestiaryScreen(
                     selectedIndex = selectedIndex,
                     onMonsterClick = onMonsterClick,
                     onToggleFavorite = { onAction(BestiaryAction.ToggleFavorite(it)) },
-                    onRowShown = { onAction(BestiaryAction.RowShown(it)) },
+                    onRowShow = { onAction(BestiaryAction.RowShown(it)) },
                 )
             }
         }
@@ -159,9 +161,10 @@ private fun MonsterList(
     selectedIndex: String?,
     onMonsterClick: (String) -> Unit,
     onToggleFavorite: (MonsterSummary) -> Unit,
-    onRowShown: (String) -> Unit,
+    onRowShow: (String) -> Unit,
     modifier: Modifier = Modifier,
 ) {
+    val currentOnRowShow by rememberUpdatedState(onRowShow)
     AppLazyColumn(
         modifier = modifier.fillMaxSize(),
         contentPadding = PaddingValues(horizontal = 12.dp, vertical = 8.dp),
@@ -169,7 +172,7 @@ private fun MonsterList(
     ) {
         items(items = monsters, key = { it.index }) { monster ->
             // Rows are only composed near the screen, so this loads details for what the user sees.
-            LaunchedEffect(monster.index) { onRowShown(monster.index) }
+            LaunchedEffect(monster.index) { currentOnRowShow(monster.index) }
             val brief = briefs[monster.index]
             // Expressive single-selection list item: selected colors and shape morphing come from Material.
             ListItem(

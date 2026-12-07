@@ -4,7 +4,8 @@ import androidx.room.Room
 import androidx.sqlite.driver.bundled.BundledSQLiteDriver
 import com.bernardo.whitelabel.sample.dnd.common.data.cache.CachedResponseEntity
 import com.bernardo.whitelabel.sample.dnd.common.data.db.DndDatabase
-import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.ExperimentalCoroutinesApi
+import kotlinx.coroutines.test.UnconfinedTestDispatcher
 import kotlinx.coroutines.test.runTest
 import kotlin.test.AfterTest
 import kotlin.test.Test
@@ -12,11 +13,12 @@ import kotlin.test.assertEquals
 import kotlin.test.assertNull
 
 /** Runs the real Room database (in memory, bundled SQLite) on the JVM. */
+@OptIn(ExperimentalCoroutinesApi::class)
 class CachedResponseDaoTest {
 
     private val database = Room.inMemoryDatabaseBuilder<DndDatabase>()
         .setDriver(BundledSQLiteDriver())
-        .setQueryCoroutineContext(Dispatchers.Unconfined)
+        .setQueryCoroutineContext(UnconfinedTestDispatcher())
         .build()
 
     private val dao = database.cachedResponseDao()

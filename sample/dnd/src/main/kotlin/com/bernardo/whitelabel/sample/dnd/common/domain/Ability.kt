@@ -16,5 +16,11 @@ enum class Ability(val apiIndex: String) {
     }
 }
 
+/** The score whose modifier is +0. */
+private const val NEUTRAL_SCORE = 10
+
+/** How many score points make one point of modifier. */
+private const val POINTS_PER_MODIFIER = 2
+
 /** The 5e ability modifier: `floor((score - 10) / 2)`. */
-fun abilityModifier(score: Int): Int = (score - 10).floorDiv(2)
+fun abilityModifier(score: Int): Int = (score - NEUTRAL_SCORE).floorDiv(POINTS_PER_MODIFIER)

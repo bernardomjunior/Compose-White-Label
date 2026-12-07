@@ -29,139 +29,153 @@ class ReferenceRepositoryImplTest {
     )
 
     private suspend fun ReferenceRepositoryImpl.load(kind: ReferenceKind, index: String): ReferenceDocument =
-        assertIs<DataResult.Success<ReferenceDocument>>(document(kind, index)).value
+        assertIs<DataResult.Success<ReferenceDocument>>(document(kind = kind, index = index)).value
 
     private fun ReferenceDocument.fact(label: FactLabel) = facts.firstOrNull { it.label == label }?.value
 
-    private fun ReferenceDocument.section(title: SectionTitle): ReferenceSection? = sections.firstOrNull {
-        it.title ==
-            title
-    }
+    private fun ReferenceDocument.section(title: SectionTitle): ReferenceSection? =
+        sections.firstOrNull { it.title == title }
 
     @Test
     fun aListIsSortedByNameAndRequestedWithoutFilters() = runTest {
         val client = FakeNetworkClient {
             FakeResponse.Ok(
                 """{"count":3,"results":[
-                   {"index":"wizard","name":"Wizard"},{"index":"bard","name":"Bard"},{"index":"cleric","name":"cleric"}]}""",
+                   {"index":"wizard","name":"Wizard"},{"index":"bard","name":"Bard"},
+                   {"index":"cleric","name":"cleric"}]}""",
             )
         }
 
         val result = ReferenceRepositoryImpl(testSrdApi(client)).entries(ReferenceKind.Classes)
 
         assertEquals(
-            listOf(
-                ReferenceEntry("bard", "Bard"),
-                ReferenceEntry("cleric", "cleric"),
-                ReferenceEntry("wizard", "Wizard"),
+            expected = listOf(
+                ReferenceEntry(index = "bard", name = "Bard"),
+                ReferenceEntry(index = "cleric", name = "cleric"),
+                ReferenceEntry(index = "wizard", name = "Wizard"),
             ),
-            assertIs<DataResult.Success<List<ReferenceEntry>>>(result).value,
+            actual = assertIs<DataResult.Success<List<ReferenceEntry>>>(result).value,
         )
-        assertEquals("/classes", client.requests.single().path)
-        assertEquals(emptyMap(), client.requests.single().queryParams)
+        assertEquals(expected = "/classes", actual = client.requests.single().path)
+        assertEquals(expected = emptyMap(), actual = client.requests.single().queryParams)
     }
 
     @Test
     fun aClassShowsItsFactsAndSections() = runTest {
-        val document = repository(WIZARD).load(ReferenceKind.Classes, "wizard")
+        val document = repository(WIZARD).load(kind = ReferenceKind.Classes, index = "wizard")
 
-        assertEquals("Wizard", document.name)
-        assertEquals("d6", document.fact(FactLabel.HitDie))
-        assertEquals("INT, WIS", document.fact(FactLabel.SavingThrows))
-        assertEquals("INT", document.fact(FactLabel.SpellcastingAbility))
-        assertEquals(listOf("Daggers, Darts"), document.section(SectionTitle.Proficiencies)?.paragraphs)
+        assertEquals(expected = "Wizard", actual = document.name)
+        assertEquals(expected = "d6", actual = document.fact(FactLabel.HitDie))
+        assertEquals(expected = "INT, WIS", actual = document.fact(FactLabel.SavingThrows))
+        assertEquals(expected = "INT", actual = document.fact(FactLabel.SpellcastingAbility))
         assertEquals(
-            listOf("Choose two from Arcana, History"),
-            document.section(SectionTitle.SkillChoices)?.paragraphs,
+            expected = listOf("Daggers, Darts"),
+            actual = document.section(SectionTitle.Proficiencies)?.paragraphs,
         )
         assertEquals(
-            listOf("1 × Spellbook", "(a) a quarterstaff or (b) a dagger"),
-            document.section(SectionTitle.StartingEquipment)?.paragraphs,
+            expected = listOf("Choose two from Arcana, History"),
+            actual = document.section(SectionTitle.SkillChoices)?.paragraphs,
+        )
+        assertEquals(
+            expected = listOf("1 × Spellbook", "(a) a quarterstaff or (b) a dagger"),
+            actual = document.section(SectionTitle.StartingEquipment)?.paragraphs,
         )
         // Spellcasting rules keep the heading the API gives them.
-        assertEquals(listOf("Cantrips"), document.sections.mapNotNull { it.heading })
-        assertEquals(listOf("Evocation"), document.section(SectionTitle.Subclasses)?.paragraphs)
+        assertEquals(expected = listOf("Cantrips"), actual = document.sections.mapNotNull { it.heading })
+        assertEquals(expected = listOf("Evocation"), actual = document.section(SectionTitle.Subclasses)?.paragraphs)
     }
 
     @Test
     fun aRaceShowsSignedAbilityBonusesAndItsTexts() = runTest {
-        val document = repository(ELF).load(ReferenceKind.Races, "elf")
+        val document = repository(ELF).load(kind = ReferenceKind.Races, index = "elf")
 
-        assertEquals("30 ft.", document.fact(FactLabel.Speed))
-        assertEquals("Medium", document.fact(FactLabel.Size))
-        assertEquals("DEX +2, CON -1", document.fact(FactLabel.AbilityBonuses))
-        assertEquals("Common, Elvish", document.fact(FactLabel.Languages))
-        assertEquals(listOf("Lives long."), document.section(SectionTitle.Age)?.paragraphs)
-        assertEquals(listOf("Darkvision, Trance"), document.section(SectionTitle.Traits)?.paragraphs)
-        assertEquals(listOf("High Elf"), document.section(SectionTitle.Subraces)?.paragraphs)
+        assertEquals(expected = "30 ft.", actual = document.fact(FactLabel.Speed))
+        assertEquals(expected = "Medium", actual = document.fact(FactLabel.Size))
+        assertEquals(expected = "DEX +2, CON -1", actual = document.fact(FactLabel.AbilityBonuses))
+        assertEquals(expected = "Common, Elvish", actual = document.fact(FactLabel.Languages))
+        assertEquals(expected = listOf("Lives long."), actual = document.section(SectionTitle.Age)?.paragraphs)
+        assertEquals(
+            expected = listOf("Darkvision, Trance"),
+            actual = document.section(SectionTitle.Traits)?.paragraphs,
+        )
+        assertEquals(expected = listOf("High Elf"), actual = document.section(SectionTitle.Subraces)?.paragraphs)
         assertNull(document.section(SectionTitle.Alignment))
     }
 
     @Test
     fun aWeaponShowsCostWeightDamageAndRange() = runTest {
-        val document = repository(LONGSWORD).load(ReferenceKind.Equipment, "longsword")
+        val document = repository(LONGSWORD).load(kind = ReferenceKind.Equipment, index = "longsword")
 
-        assertEquals("Weapon", document.fact(FactLabel.Category))
-        assertEquals("Martial Melee", document.fact(FactLabel.WeaponType))
-        assertEquals("15 gp", document.fact(FactLabel.Cost))
-        assertEquals("3 lb", document.fact(FactLabel.Weight))
-        assertEquals("1d8 Slashing", document.fact(FactLabel.Damage))
-        assertEquals("1d10 Slashing", document.fact(FactLabel.TwoHandedDamage))
-        assertEquals("5 ft.", document.fact(FactLabel.Range))
-        assertEquals("Versatile", document.fact(FactLabel.Properties))
+        assertEquals(expected = "Weapon", actual = document.fact(FactLabel.Category))
+        assertEquals(expected = "Martial Melee", actual = document.fact(FactLabel.WeaponType))
+        assertEquals(expected = "15 gp", actual = document.fact(FactLabel.Cost))
+        assertEquals(expected = "3 lb", actual = document.fact(FactLabel.Weight))
+        assertEquals(expected = "1d8 Slashing", actual = document.fact(FactLabel.Damage))
+        assertEquals(expected = "1d10 Slashing", actual = document.fact(FactLabel.TwoHandedDamage))
+        assertEquals(expected = "5 ft.", actual = document.fact(FactLabel.Range))
+        assertEquals(expected = "Versatile", actual = document.fact(FactLabel.Properties))
         // No description and no contents: no empty sections.
-        assertEquals(emptyList(), document.sections)
+        assertEquals(expected = emptyList(), actual = document.sections)
     }
 
     @Test
     fun armorAndPacksShowTheirOwnFields() = runTest {
-        val armor = repository(ARMOR).load(ReferenceKind.Equipment, "studded-leather-armor")
-        val pack = repository(PACK).load(ReferenceKind.Equipment, "burglars-pack")
+        val armor = repository(ARMOR).load(kind = ReferenceKind.Equipment, index = "studded-leather-armor")
+        val pack = repository(PACK).load(kind = ReferenceKind.Equipment, index = "burglars-pack")
 
-        assertEquals("12 + Dex", armor.fact(FactLabel.ArmorClass))
-        assertEquals("2.5 lb", pack.fact(FactLabel.Weight))
-        assertEquals(listOf("1 × Backpack", "2 × Candle"), pack.section(SectionTitle.Contents)?.paragraphs)
-        assertEquals(listOf("A pack for burglars."), pack.section(SectionTitle.Description)?.paragraphs)
+        assertEquals(expected = "12 + Dex", actual = armor.fact(FactLabel.ArmorClass))
+        assertEquals(expected = "2.5 lb", actual = pack.fact(FactLabel.Weight))
+        assertEquals(
+            expected = listOf("1 × Backpack", "2 × Candle"),
+            actual = pack.section(SectionTitle.Contents)?.paragraphs,
+        )
+        assertEquals(
+            expected = listOf("A pack for burglars."),
+            actual = pack.section(SectionTitle.Description)?.paragraphs,
+        )
     }
 
     @Test
     fun aConditionTurnsItsDashedLinesIntoBullets() = runTest {
-        val document = repository(BLINDED).load(ReferenceKind.Conditions, "blinded")
+        val document = repository(BLINDED).load(kind = ReferenceKind.Conditions, index = "blinded")
 
         assertEquals(
-            listOf("• Can't see.", "• Attacks have advantage."),
-            document.section(SectionTitle.Description)?.paragraphs,
+            expected = listOf("• Can't see.", "• Attacks have advantage."),
+            actual = document.section(SectionTitle.Description)?.paragraphs,
         )
     }
 
     @Test
     fun aRuleSplitsParagraphsDropsBoldMarksAndNamesItsParent() = runTest {
-        val document = repository(TIME).load(ReferenceKind.Rules, "time")
+        val document = repository(TIME).load(kind = ReferenceKind.Rules, index = "time")
 
-        assertEquals("Adventuring", document.subtitle)
+        assertEquals(expected = "Adventuring", actual = document.subtitle)
         assertEquals(
-            listOf("The scale is **minutes** here.".replace("**", ""), "Then hours."),
-            document.section(SectionTitle.Description)?.paragraphs,
+            expected = listOf("The scale is **minutes** here.".replace(oldValue = "**", newValue = ""), "Then hours."),
+            actual = document.section(SectionTitle.Description)?.paragraphs,
         )
         assertNull(document.section(SectionTitle.SubRules))
     }
 
     @Test
     fun aTopLevelRuleListsItsChildrenAndHasNoDescription() = runTest {
-        val document = repository(ADVENTURING).load(ReferenceKind.Rules, "adventuring")
+        val document = repository(ADVENTURING).load(kind = ReferenceKind.Rules, index = "adventuring")
 
         assertNull(document.subtitle)
         assertNull(document.section(SectionTitle.Description))
-        assertEquals(listOf("Time, Movement"), document.section(SectionTitle.SubRules)?.paragraphs)
+        assertEquals(
+            expected = listOf("Time, Movement"),
+            actual = document.section(SectionTitle.SubRules)?.paragraphs,
+        )
     }
 
     @Test
     fun theDocumentIsRequestedFromTheKindsPath() = runTest {
         val client = FakeNetworkClient { FakeResponse.Ok(BLINDED) }
 
-        ReferenceRepositoryImpl(testSrdApi(client)).document(ReferenceKind.Conditions, "blinded")
+        ReferenceRepositoryImpl(testSrdApi(client)).document(kind = ReferenceKind.Conditions, index = "blinded")
 
-        assertEquals("/conditions/blinded", client.requests.single().path)
+        assertEquals(expected = "/conditions/blinded", actual = client.requests.single().path)
     }
 
     @Test
@@ -170,14 +184,16 @@ class ReferenceRepositoryImplTest {
         val timeout = ReferenceRepositoryImpl(testSrdApi(FakeNetworkClient { FakeResponse.Timeout }))
 
         assertEquals(
-            DataError.NotFound,
-            assertIs<DataResult.Failure<DataError>>(notFound.document(ReferenceKind.Races, "x")).error,
+            expected = DataError.NotFound,
+            actual = assertIs<DataResult.Failure<DataError>>(
+                notFound.document(kind = ReferenceKind.Races, index = "x"),
+            ).error,
         )
         assertEquals(
-            DataError.Network,
-            assertIs<DataResult.Failure<DataError>>(timeout.entries(ReferenceKind.Rules)).error,
+            expected = DataError.Network,
+            actual = assertIs<DataResult.Failure<DataError>>(timeout.entries(ReferenceKind.Rules)).error,
         )
-        assertTrue(timeout.document(ReferenceKind.Classes, "x") is DataResult.Failure)
+        assertTrue(timeout.document(kind = ReferenceKind.Classes, index = "x") is DataResult.Failure)
     }
 
     private companion object {

@@ -4,6 +4,7 @@ import com.bernardo.whitelabel.sample.dnd.character.domain.AbilityScoreRules
 import com.bernardo.whitelabel.sample.dnd.character.domain.BackgroundOption
 import com.bernardo.whitelabel.sample.dnd.character.domain.Character
 import com.bernardo.whitelabel.sample.dnd.character.domain.CharacterOption
+import com.bernardo.whitelabel.sample.dnd.character.domain.CharacterOrigin
 import com.bernardo.whitelabel.sample.dnd.character.domain.ClassOption
 import com.bernardo.whitelabel.sample.dnd.character.domain.EquipmentItem
 import com.bernardo.whitelabel.sample.dnd.character.domain.RaceOption
@@ -79,9 +80,11 @@ internal object PreviewCharacters {
 
     val elara: Character = buildCharacter(
         name = "Elara",
-        race = elf,
-        characterClass = wizard,
-        background = acolyte,
+        origin = CharacterOrigin(
+            race = elf,
+            characterClass = wizard,
+            background = acolyte
+        ),
         method = ScoreMethod.StandardArray,
         baseScores = wizardScores,
         chosenSkills = setOf(Skill.Arcana, Skill.History),

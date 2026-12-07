@@ -12,7 +12,7 @@ import com.bernardo.whitelabel.sample.dnd.reference.domain.ReferenceRepository
  * kinds without an entry answer with [PreviewReference.classes].
  */
 internal class FakeReferenceRepository(
-    private val lists: Map<ReferenceKind, List<DataResult<List<ReferenceEntry>, DataError>>> = emptyMap(),
+    lists: Map<ReferenceKind, List<DataResult<List<ReferenceEntry>, DataError>>> = emptyMap(),
     detailResults: List<DataResult<ReferenceDocument, DataError>> = listOf(DataResult.Success(PreviewReference.wizard)),
 ) : ReferenceRepository {
 

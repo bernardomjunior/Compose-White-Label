@@ -16,7 +16,10 @@ interface DispatcherProvider {
 /**
  * Production dispatchers. [main] requires a platform main dispatcher on the classpath
  * (`kotlinx-coroutines-android` on Android, `kotlinx-coroutines-swing` on Desktop).
+ *
+ * This is the one place that reads [Dispatchers]: everything else gets them injected from here.
  */
+@Suppress("InjectDispatcher")
 class DefaultDispatcherProvider : DispatcherProvider {
     override val main: CoroutineDispatcher get() = Dispatchers.Main
     override val io: CoroutineDispatcher get() = Dispatchers.IO

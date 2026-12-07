@@ -53,7 +53,13 @@ class MouseDragScrollTest {
     private fun ComposeUiTest.showRow() = setContent {
         LazyRow(
             state = listState,
-            modifier = Modifier.width(300.dp).testTag("list").mouseDragScroll(state = listState, orientation = Orientation.Horizontal),
+            modifier = Modifier
+                .width(300.dp)
+                .testTag("list")
+                .mouseDragScroll(
+                    state = listState,
+                    orientation = Orientation.Horizontal,
+                ),
         ) {
             items(20) { Box(Modifier.width(100.dp).height(40.dp).clickable { clicks++ }) }
         }

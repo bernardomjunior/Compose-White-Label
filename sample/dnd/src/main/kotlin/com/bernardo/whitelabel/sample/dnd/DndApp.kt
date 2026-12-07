@@ -16,6 +16,7 @@ import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.saveable.rememberSaveableStateHolder
 import androidx.compose.runtime.setValue
@@ -24,7 +25,6 @@ import androidx.compose.ui.tooling.preview.PreviewLightDark
 import com.bernardo.whitelabel.core.brand.BrandConfig
 import com.bernardo.whitelabel.core.brand.BrandFeatures
 import com.bernardo.whitelabel.core.ui.adaptive.AppDestination
-import com.bernardo.whitelabel.core.ui.adaptive.AppDestinationKey
 import com.bernardo.whitelabel.core.ui.adaptive.AppNavigationScaffold
 import com.bernardo.whitelabel.core.ui.adaptive.SystemBackHandler
 import com.bernardo.whitelabel.core.ui.components.EmptyState
@@ -60,16 +60,6 @@ import org.jetbrains.compose.resources.stringResource
 import org.koin.compose.koinInject
 import org.koin.compose.viewmodel.koinViewModel
 
-/** The top-level destinations of the sample. [id] is what the shell saves, so keep it stable. */
-internal enum class DndDestination(override val id: String) : AppDestinationKey {
-    Characters("characters"),
-    Bestiary("bestiary"),
-    Spellbook("spellbook"),
-    Reference("reference"),
-    Favorites("favorites"),
-    Settings("settings"),
-}
-
 /**
  * Entry composable of the D&D sample app, called by [App]. It reads the brand from
  * Koin, applies the theme (brand colors, and light or dark as the user chose) and shows the
@@ -85,12 +75,9 @@ fun DndApp(modifier: Modifier = Modifier, onDarkThemeChange: (Boolean) -> Unit =
     val appViewModel = koinViewModel<AppViewModel>()
     val themeMode by appViewModel.themeMode.collectAsState()
     val isOffline by appViewModel.isOffline.collectAsState()
-    val darkTheme = when (themeMode) {
-        ThemeMode.System -> isSystemInDarkTheme()
-        ThemeMode.Light -> false
-        ThemeMode.Dark -> true
-    }
-    LaunchedEffect(darkTheme) { onDarkThemeChange(darkTheme) }
+    val darkTheme = themeMode.isDark()
+    val currentOnDarkThemeChange by rememberUpdatedState(onDarkThemeChange)
+    LaunchedEffect(darkTheme) { currentOnDarkThemeChange(darkTheme) }
     var settingsOpen by rememberSaveable { mutableStateOf(false) }
     var encounterOpen by rememberSaveable { mutableStateOf(false) }
     val closeSettings = { settingsOpen = false }
@@ -103,48 +90,72 @@ fun DndApp(modifier: Modifier = Modifier, onDarkThemeChange: (Boolean) -> Unit =
             features = features,
             isOffline = isOffline,
             modifier = modifier,
-            overlay = when {
-                settingsOpen -> {
-                    { SettingsRoute(onBack = closeSettings) }
-                }
-
-                encounterOpen && features.encounters -> {
-                    { EncounterRoute(onBack = closeEncounter) }
-                }
-
-                else -> null
-            },
-            onDestinationSelected = {
+            overlay = dndOverlay(
+                settingsOpen = settingsOpen,
+                encounterOpen = encounterOpen && features.encounters,
+                onCloseSettings = closeSettings,
+                onCloseEncounter = closeEncounter,
+            ),
+            onDestinationSelect = {
                 closeSettings()
                 closeEncounter()
             },
         ) { destination ->
-            when (destination) {
-                DndDestination.Characters -> CharactersRoute(
-                    onOpenSettings = if (features.settings) {
-                        { settingsOpen = true }
-                    } else {
-                        null
-                    },
-                )
-
-                DndDestination.Bestiary -> BestiaryRoute(
-                    onOpenEncounter = if (features.encounters) {
-                        { encounterOpen = true }
-                    } else {
-                        null
-                    },
-                )
-
-                DndDestination.Spellbook -> SpellbookRoute()
-
-                DndDestination.Reference -> ReferenceRoute()
-
-                DndDestination.Favorites -> FavoritesRoute()
-
-                DndDestination.Settings -> SettingsRoute()
-            }
+            DndDestinationContent(
+                destination = destination,
+                onOpenSettings = if (features.settings) {
+                    { settingsOpen = true }
+                } else {
+                    null
+                },
+                onOpenEncounter = if (features.encounters) {
+                    { encounterOpen = true }
+                } else {
+                    null
+                },
+            )
         }
+    }
+}
+
+@Composable
+private fun ThemeMode.isDark(): Boolean = when (this) {
+    ThemeMode.System -> isSystemInDarkTheme()
+    ThemeMode.Light -> false
+    ThemeMode.Dark -> true
+}
+
+/** What covers the selected destination: settings first, then the encounter builder, or nothing. */
+private fun dndOverlay(
+    settingsOpen: Boolean,
+    encounterOpen: Boolean,
+    onCloseSettings: () -> Unit,
+    onCloseEncounter: () -> Unit,
+): (@Composable () -> Unit)? = when {
+    settingsOpen -> {
+        { SettingsRoute(onBack = onCloseSettings) }
+    }
+
+    encounterOpen -> {
+        { EncounterRoute(onBack = onCloseEncounter) }
+    }
+
+    else -> null
+}
+
+@Composable
+private fun DndDestinationContent(
+    destination: DndDestination,
+    onOpenSettings: (() -> Unit)?,
+    onOpenEncounter: (() -> Unit)?,
+) {
+    when (destination) {
+        DndDestination.Characters -> CharactersRoute(onOpenSettings = onOpenSettings)
+        DndDestination.Bestiary -> BestiaryRoute(onOpenEncounter = onOpenEncounter)
+        DndDestination.Spellbook -> SpellbookRoute()
+        DndDestination.Reference -> ReferenceRoute()
+        DndDestination.Favorites -> FavoritesRoute()
+        DndDestination.Settings -> SettingsRoute()
     }
 }
 
@@ -156,7 +167,7 @@ fun DndApp(modifier: Modifier = Modifier, onDarkThemeChange: (Boolean) -> Unit =
  *
  * @param overlay shown in place of the selected destination while non-null (for example settings).
  * The destinations keep their saved state underneath.
- * @param onDestinationSelected called when the user picks a tab, after the shell selects it.
+ * @param onDestinationSelect called when the user picks a tab, after the shell selects it.
  */
 @Composable
 internal fun DndShell(
@@ -164,7 +175,7 @@ internal fun DndShell(
     isOffline: Boolean,
     modifier: Modifier = Modifier,
     overlay: (@Composable () -> Unit)? = null,
-    onDestinationSelected: (DndDestination) -> Unit = {},
+    onDestinationSelect: (DndDestination) -> Unit = {},
     destinationContent: @Composable (destination: DndDestination) -> Unit,
 ) {
     val enabled = buildList {
@@ -188,11 +199,11 @@ internal fun DndShell(
     AppNavigationScaffold(
         destinations = destinations,
         selectedKey = selected,
-        onDestinationSelected = { key ->
+        onDestinationSelect = { key ->
             // The scaffold only knows the shared key type, but every key here is a DndDestination.
             enabled.firstOrNull { it.id == key.id }?.let {
                 savedId = it.id
-                onDestinationSelected(it)
+                onDestinationSelect(it)
             }
         },
         // The app draws edge to edge: the whole shell moves above the keyboard when it opens.

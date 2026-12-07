@@ -82,7 +82,13 @@ private fun Modifier.paperTexture(paper: BrandPaper): Modifier = drawWithCache {
     onDrawBehind {
         stains.forEach { (brush, center, radius) -> drawCircle(brush = brush, radius = radius, center = center) }
         drawPath(path = fibers, color = grain, style = fiberStroke)
-        drawPoints(points = specks, pointMode = PointMode.Points, color = grain, strokeWidth = speckSize, cap = StrokeCap.Round)
+        drawPoints(
+            points = specks,
+            pointMode = PointMode.Points,
+            color = grain,
+            strokeWidth = speckSize,
+            cap = StrokeCap.Round,
+        )
         drawRect(vignette)
     }
 }

@@ -28,6 +28,9 @@ internal class MockRepository(
         cache ?: load().also { cache = it }
     }
 
+    // A file source may fail in any way (missing file, I/O, platform errors). Each failure becomes
+    // a reason for that file, so one unreadable file never stops the others from loading.
+    @Suppress("TooGenericExceptionCaught")
     private suspend fun load(): List<LoadedMock> {
         val files = source.listMockFiles().filterNot(MockPaths::isHidden).filter { it.endsWith(".json") }
         val errors = mutableListOf<String>()

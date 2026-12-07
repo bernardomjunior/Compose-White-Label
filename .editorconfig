@@ -18,3 +18,5 @@ ktlint_code_style = intellij_idea
 max_line_length = 120
 # Composables are PascalCase.
 ktlint_function_naming_ignore_when_annotated_with = Composable
+# The brand layer's CompositionLocals: the theme provides them, previews and features never create new ones.
+compose_allowed_composition_locals = LocalBrandFonts,LocalPaper

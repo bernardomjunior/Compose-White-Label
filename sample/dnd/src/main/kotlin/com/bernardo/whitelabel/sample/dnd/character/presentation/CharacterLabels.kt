@@ -33,31 +33,33 @@ import com.bernardo.whitelabel.sample.dnd.generated.resources.skill_religion
 import com.bernardo.whitelabel.sample.dnd.generated.resources.skill_sleight_of_hand
 import com.bernardo.whitelabel.sample.dnd.generated.resources.skill_stealth
 import com.bernardo.whitelabel.sample.dnd.generated.resources.skill_survival
+import org.jetbrains.compose.resources.StringResource
 import org.jetbrains.compose.resources.stringResource
 
-@Composable
-internal fun Skill.label(): String = stringResource(
-    when (this) {
-        Skill.Acrobatics -> Res.string.skill_acrobatics
-        Skill.AnimalHandling -> Res.string.skill_animal_handling
-        Skill.Arcana -> Res.string.skill_arcana
-        Skill.Athletics -> Res.string.skill_athletics
-        Skill.Deception -> Res.string.skill_deception
-        Skill.History -> Res.string.skill_history
-        Skill.Insight -> Res.string.skill_insight
-        Skill.Intimidation -> Res.string.skill_intimidation
-        Skill.Investigation -> Res.string.skill_investigation
-        Skill.Medicine -> Res.string.skill_medicine
-        Skill.Nature -> Res.string.skill_nature
-        Skill.Perception -> Res.string.skill_perception
-        Skill.Performance -> Res.string.skill_performance
-        Skill.Persuasion -> Res.string.skill_persuasion
-        Skill.Religion -> Res.string.skill_religion
-        Skill.SleightOfHand -> Res.string.skill_sleight_of_hand
-        Skill.Stealth -> Res.string.skill_stealth
-        Skill.Survival -> Res.string.skill_survival
-    },
+/** The name of every skill. `CharacterLabelsTest` checks that no skill is missing. */
+internal val skillLabels: Map<Skill, StringResource> = mapOf(
+    Skill.Acrobatics to Res.string.skill_acrobatics,
+    Skill.AnimalHandling to Res.string.skill_animal_handling,
+    Skill.Arcana to Res.string.skill_arcana,
+    Skill.Athletics to Res.string.skill_athletics,
+    Skill.Deception to Res.string.skill_deception,
+    Skill.History to Res.string.skill_history,
+    Skill.Insight to Res.string.skill_insight,
+    Skill.Intimidation to Res.string.skill_intimidation,
+    Skill.Investigation to Res.string.skill_investigation,
+    Skill.Medicine to Res.string.skill_medicine,
+    Skill.Nature to Res.string.skill_nature,
+    Skill.Perception to Res.string.skill_perception,
+    Skill.Performance to Res.string.skill_performance,
+    Skill.Persuasion to Res.string.skill_persuasion,
+    Skill.Religion to Res.string.skill_religion,
+    Skill.SleightOfHand to Res.string.skill_sleight_of_hand,
+    Skill.Stealth to Res.string.skill_stealth,
+    Skill.Survival to Res.string.skill_survival,
 )
+
+@Composable
+internal fun Skill.label(): String = stringResource(skillLabels.getValue(this))
 
 @Composable
 internal fun ScoreMethod.label(): String = stringResource(

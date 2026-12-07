@@ -203,20 +203,26 @@ internal fun LazyListScope.characterSheet(character: Character) {
         }
     }
     if (character.equipment.isNotEmpty() || character.equipmentChoices.isNotEmpty()) {
-        item(key = "equipment") {
-            Column(modifier = section, verticalArrangement = Arrangement.spacedBy(4.dp)) {
-                SectionTitle(stringResource(Res.string.sheet_equipment))
-                character.equipment.forEach { Text(text = "• ${it.label()}", style = MaterialTheme.typography.bodyLarge) }
-                if (character.equipmentChoices.isNotEmpty()) {
-                    Text(
-                        text = stringResource(Res.string.sheet_equipment_choices),
-                        style = MaterialTheme.typography.titleSmall,
-                        modifier = Modifier.padding(top = 8.dp),
-                    )
-                    character.equipmentChoices.forEach {
-                        Text(text = "• $it", style = MaterialTheme.typography.bodyMedium)
-                    }
-                }
+        item(key = "equipment") { EquipmentSection(character = character, modifier = section) }
+    }
+}
+
+/** The items the character starts with, then the choices the class leaves open. */
+@Composable
+private fun EquipmentSection(character: Character, modifier: Modifier = Modifier) {
+    Column(modifier = modifier, verticalArrangement = Arrangement.spacedBy(4.dp)) {
+        SectionTitle(stringResource(Res.string.sheet_equipment))
+        character.equipment.forEach {
+            Text(text = "• ${it.label()}", style = MaterialTheme.typography.bodyLarge)
+        }
+        if (character.equipmentChoices.isNotEmpty()) {
+            Text(
+                text = stringResource(Res.string.sheet_equipment_choices),
+                style = MaterialTheme.typography.titleSmall,
+                modifier = Modifier.padding(top = 8.dp),
+            )
+            character.equipmentChoices.forEach {
+                Text(text = "• $it", style = MaterialTheme.typography.bodyMedium)
             }
         }
     }

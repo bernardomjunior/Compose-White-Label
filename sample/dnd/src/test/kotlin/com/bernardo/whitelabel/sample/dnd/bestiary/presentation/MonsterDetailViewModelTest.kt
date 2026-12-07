@@ -80,7 +80,7 @@ class MonsterDetailViewModelTest {
         advanceUntilIdle()
 
         assertEquals(
-            expected = MonsterDetailUiState.Content(PreviewMonsters.goblin, isFavorite = true),
+            expected = MonsterDetailUiState.Content(monster = PreviewMonsters.goblin, isFavorite = true),
             actual = viewModel.state.value,
         )
     }
@@ -103,7 +103,7 @@ class MonsterDetailViewModelTest {
             actual = favorites.current,
         )
         assertEquals(
-            expected = MonsterDetailUiState.Content(PreviewMonsters.goblin, isFavorite = true),
+            expected = MonsterDetailUiState.Content(monster = PreviewMonsters.goblin, isFavorite = true),
             actual = viewModel.state.value,
         )
 
@@ -112,7 +112,7 @@ class MonsterDetailViewModelTest {
 
         assertEquals(expected = emptyList(), actual = favorites.current)
         assertEquals(
-            expected = MonsterDetailUiState.Content(PreviewMonsters.goblin, isFavorite = false),
+            expected = MonsterDetailUiState.Content(monster = PreviewMonsters.goblin, isFavorite = false),
             actual = viewModel.state.value,
         )
     }

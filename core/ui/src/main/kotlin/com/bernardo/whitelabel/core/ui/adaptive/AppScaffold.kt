@@ -29,7 +29,7 @@ data class AppDestination(val key: AppDestinationKey, val label: String, val ico
 fun AppNavigationScaffold(
     destinations: List<AppDestination>,
     selectedKey: AppDestinationKey,
-    onDestinationSelected: (AppDestinationKey) -> Unit,
+    onDestinationSelect: (AppDestinationKey) -> Unit,
     modifier: Modifier = Modifier,
     content: @Composable () -> Unit,
 ) {
@@ -39,7 +39,7 @@ fun AppNavigationScaffold(
             destinations.forEach { destination ->
                 item(
                     selected = destination.key == selectedKey,
-                    onClick = { onDestinationSelected(destination.key) },
+                    onClick = { onDestinationSelect(destination.key) },
                     icon = destination.icon,
                     label = { Text(destination.label) },
                 )
@@ -67,7 +67,7 @@ private fun AppNavigationScaffoldPreview() {
         AppNavigationScaffold(
             destinations = destinations,
             selectedKey = first,
-            onDestinationSelected = {},
+            onDestinationSelect = {},
         ) {
             Surface { Text("Content") }
         }

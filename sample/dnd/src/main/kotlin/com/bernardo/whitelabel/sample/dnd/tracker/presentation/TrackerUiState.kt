@@ -26,17 +26,21 @@ sealed interface TrackerAction {
     /** Adds one copy of a bestiary monster. */
     data class AddMonster(val index: String, val name: String) : TrackerAction
     data class AddCharacter(val characterId: Long) : TrackerAction
-    data class SetInitiative(val id: Int, val initiative: Int?) : TrackerAction
-    data class Damage(val id: Int, val amount: Int) : TrackerAction
-    data class Heal(val id: Int, val amount: Int) : TrackerAction
-    data class ToggleCondition(val id: Int, val condition: CombatCondition) : TrackerAction
-    data class Remove(val id: Int) : TrackerAction
+    data object DismissError : TrackerAction
+
+    /** An action that only changes the fight itself, with nothing to load first. */
+    sealed interface CombatChange : TrackerAction
+
+    data class SetInitiative(val id: Int, val initiative: Int?) : CombatChange
+    data class Damage(val id: Int, val amount: Int) : CombatChange
+    data class Heal(val id: Int, val amount: Int) : CombatChange
+    data class ToggleCondition(val id: Int, val condition: CombatCondition) : CombatChange
+    data class Remove(val id: Int) : CombatChange
 
     /** Rolls `d20 + Dexterity modifier` for everyone without an initiative. */
-    data object RollInitiatives : TrackerAction
-    data object Start : TrackerAction
-    data object NextTurn : TrackerAction
-    data object End : TrackerAction
-    data object Clear : TrackerAction
-    data object DismissError : TrackerAction
+    data object RollInitiatives : CombatChange
+    data object Start : CombatChange
+    data object NextTurn : CombatChange
+    data object End : CombatChange
+    data object Clear : CombatChange
 }

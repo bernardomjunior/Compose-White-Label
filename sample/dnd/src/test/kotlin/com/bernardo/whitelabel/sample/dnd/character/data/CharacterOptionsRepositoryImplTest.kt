@@ -33,10 +33,13 @@ class CharacterOptionsRepositoryImplTest {
         val result = CharacterOptionsRepositoryImpl(testSrdApi(client)).backgrounds()
 
         assertEquals(
-            listOf(CharacterOption("acolyte", "Acolyte"), CharacterOption("sage", "Sage")),
-            assertIs<DataResult.Success<List<CharacterOption>>>(result).value,
+            expected = listOf(
+                CharacterOption(index = "acolyte", name = "Acolyte"),
+                CharacterOption(index = "sage", name = "Sage"),
+            ),
+            actual = assertIs<DataResult.Success<List<CharacterOption>>>(result).value,
         )
-        assertEquals("/backgrounds", client.requests.single().path)
+        assertEquals(expected = "/backgrounds", actual = client.requests.single().path)
     }
 
     @Test
@@ -44,14 +47,20 @@ class CharacterOptionsRepositoryImplTest {
         val result = repository(FIGHTER).characterClass("fighter")
 
         val fighter = assertIs<DataResult.Success<ClassOption>>(result).value
-        assertEquals(CharacterOption("fighter", "Fighter"), fighter.option)
-        assertEquals(10, fighter.hitDie)
-        assertEquals(setOf(Ability.Strength, Ability.Constitution), fighter.savingThrows)
-        assertEquals(2, fighter.skillCount)
-        assertEquals(listOf(Skill.Acrobatics, Skill.Athletics, Skill.Perception), fighter.skillOptions)
-        assertEquals(listOf(EquipmentItem("Longsword"), EquipmentItem("Arrow", 20)), fighter.equipment)
+        assertEquals(expected = CharacterOption(index = "fighter", name = "Fighter"), actual = fighter.option)
+        assertEquals(expected = 10, actual = fighter.hitDie)
+        assertEquals(expected = setOf(Ability.Strength, Ability.Constitution), actual = fighter.savingThrows)
+        assertEquals(expected = 2, actual = fighter.skillCount)
+        assertEquals(
+            expected = listOf(Skill.Acrobatics, Skill.Athletics, Skill.Perception),
+            actual = fighter.skillOptions,
+        )
+        assertEquals(
+            expected = listOf(EquipmentItem("Longsword"), EquipmentItem(name = "Arrow", quantity = 20)),
+            actual = fighter.equipment,
+        )
         // A choice without words is left out.
-        assertEquals(listOf("(a) chain mail or (b) leather armor"), fighter.equipmentChoices)
+        assertEquals(expected = listOf("(a) chain mail or (b) leather armor"), actual = fighter.equipmentChoices)
     }
 
     @Test
@@ -63,8 +72,8 @@ class CharacterOptionsRepositoryImplTest {
 
         val monk = assertIs<DataResult.Success<ClassOption>>(repository(body).characterClass("monk")).value
 
-        assertEquals(2, monk.skillCount)
-        assertEquals(listOf(Skill.Stealth, Skill.History), monk.skillOptions)
+        assertEquals(expected = 2, actual = monk.skillCount)
+        assertEquals(expected = listOf(Skill.Stealth, Skill.History), actual = monk.skillOptions)
     }
 
     @Test
@@ -77,8 +86,8 @@ class CharacterOptionsRepositoryImplTest {
 
         val human = assertIs<DataResult.Success<RaceOption>>(repository(body).race("human")).value
 
-        assertEquals(30, human.speed)
-        assertEquals(mapOf(Ability.Strength to 2, Ability.Charisma to 1), human.abilityBonuses)
+        assertEquals(expected = 30, actual = human.speed)
+        assertEquals(expected = mapOf(Ability.Strength to 2, Ability.Charisma to 1), actual = human.abilityBonuses)
     }
 
     @Test
@@ -86,15 +95,18 @@ class CharacterOptionsRepositoryImplTest {
         val result = repository(ACOLYTE).background("acolyte")
 
         val acolyte = assertIs<DataResult.Success<BackgroundOption>>(result).value
-        assertEquals(setOf(Skill.Insight, Skill.Religion), acolyte.skills)
-        assertEquals(listOf(EquipmentItem("Clothes, common"), EquipmentItem("Pouch")), acolyte.equipment)
+        assertEquals(expected = setOf(Skill.Insight, Skill.Religion), actual = acolyte.skills)
+        assertEquals(
+            expected = listOf(EquipmentItem("Clothes, common"), EquipmentItem("Pouch")),
+            actual = acolyte.equipment,
+        )
     }
 
     @Test
     fun aMissingEntryIsNotFound() = runTest {
         val repository = CharacterOptionsRepositoryImpl(testSrdApi(FakeNetworkClient { FakeResponse.Status(404) }))
 
-        assertEquals(DataResult.Failure(DataError.NotFound), repository.race("gnome"))
+        assertEquals(expected = DataResult.Failure(DataError.NotFound), actual = repository.race("gnome"))
     }
 
     private companion object {

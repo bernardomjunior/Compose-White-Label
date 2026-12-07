@@ -12,10 +12,8 @@ import io.ktor.client.plugins.timeout
 import io.ktor.client.request.HttpRequestBuilder
 import io.ktor.client.request.get
 import io.ktor.client.request.header
-import io.ktor.client.request.options
 import io.ktor.client.request.request
 import io.ktor.client.request.setBody
-import io.ktor.client.request.url
 import io.ktor.client.statement.HttpResponse
 import io.ktor.client.statement.bodyAsText
 import io.ktor.http.ContentType
@@ -185,7 +183,13 @@ internal class KtorNetworkClient(
         responseType = responseType,
     )
 
-    /** Sends [request] after the interceptors ran. Every verb function goes through here. */
+    /**
+     * Sends [request] after the interceptors ran. Every verb function goes through here.
+     *
+     * The client never throws (only cancellation goes through): whatever the engine or an interceptor
+     * throws becomes a [NetworkResult.Failure], so the catch is deliberately for every [Throwable].
+     */
+    @Suppress("TooGenericExceptionCaught")
     private suspend fun <T> execute(request: NetworkRequest, responseType: KType): NetworkResult<T> = try {
         val prepared = interceptors.fold(request) { current, interceptor -> interceptor.intercept(current) }
         val response = client.request { applyRequest(prepared) }
@@ -199,29 +203,30 @@ internal class KtorNetworkClient(
     private suspend fun <T> HttpResponse.toResult(responseType: KType): NetworkResult<T> {
         val responseHeaders = headers.entries().associate { (name, values) -> name to values }
 
-        if (!status.isSuccess()) {
-            return NetworkResult.Failure.Http(
+        return if (!status.isSuccess()) {
+            NetworkResult.Failure.Http(
                 statusCode = status.value,
                 body = runCatching { bodyAsText() }.getOrNull(),
                 headers = responseHeaders,
             )
+        } else {
+            try {
+                @Suppress("UNCHECKED_CAST")
+                val data = decode(responseType) as T
+                NetworkResult.Success(data = data, statusCode = status.value, headers = responseHeaders)
+            } catch (error: IllegalArgumentException) {
+                // kotlinx.serialization reports a body that does not match the type with a
+                // SerializationException, which is an IllegalArgumentException.
+                NetworkResult.Failure.Serialization(error)
+            }
         }
-
-        val data = try {
-            decode(responseType)
-        } catch (cancellation: CancellationException) {
-            throw cancellation
-        } catch (throwable: Throwable) {
-            return NetworkResult.Failure.Serialization(throwable)
-        }
-
-        @Suppress("UNCHECKED_CAST")
-        return NetworkResult.Success(data = data as T, statusCode = status.value, headers = responseHeaders)
     }
 
     private suspend fun HttpResponse.decode(responseType: KType): Any? = when (responseType.classifier) {
         Unit::class -> Unit
+
         String::class -> bodyAsText()
+
         else -> json.decodeFromString(
             deserializer = json.serializersModule.serializer(responseType),
             string = bodyAsText(),
@@ -247,9 +252,11 @@ internal class KtorNetworkClient(
 
         when (val body = request.body) {
             null, NetworkBody.Empty -> Unit
+
             is NetworkBody.Text -> setBody(
                 TextContent(text = body.content, contentType = ContentType.parse(body.contentType)),
             )
+
             is NetworkBody.Json<*> -> setBody(
                 TextContent(text = body.encode(json), contentType = ContentType.Application.Json),
             )
@@ -257,7 +264,8 @@ internal class KtorNetworkClient(
     }
 }
 
-private fun <T> NetworkBody.Json<T>.encode(json: Json): String = json.encodeToString(serializer = serializer, value = value)
+private fun <T> NetworkBody.Json<T>.encode(json: Json): String =
+    json.encodeToString(serializer = serializer, value = value)
 
 /** Joins [baseUrl] and [path] with exactly one slash between them. An empty [path] gives [baseUrl]. */
 internal fun resolveUrl(baseUrl: String, path: String): String = when {

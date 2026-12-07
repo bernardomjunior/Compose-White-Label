@@ -18,6 +18,7 @@ object AbilityScoreRules {
     const val POINT_BUY_MAX = 15
     const val MANUAL_MIN = 3
     const val MANUAL_MAX = 18
+    const val MANUAL_START = 10
 
     private val pointBuyCosts = mapOf(8 to 0, 9 to 1, 10 to 2, 11 to 3, 12 to 4, 13 to 5, 14 to 7, 15 to 9)
 
@@ -25,7 +26,7 @@ object AbilityScoreRules {
     fun initialScores(method: ScoreMethod): Map<Ability, Int> = when (method) {
         ScoreMethod.StandardArray -> Ability.entries.zip(standardArray).toMap()
         ScoreMethod.PointBuy -> Ability.entries.associateWith { POINT_BUY_MIN }
-        ScoreMethod.Manual -> Ability.entries.associateWith { 10 }
+        ScoreMethod.Manual -> Ability.entries.associateWith { MANUAL_START }
     }
 
     /** Point-buy cost of one score, or null if the score cannot be bought (outside 8 to 15). */
@@ -36,11 +37,11 @@ object AbilityScoreRules {
         Ability.entries.sumOf { ability -> pointBuyCost(scores[ability] ?: return null) ?: return null }
 
     fun isValid(method: ScoreMethod, scores: Map<Ability, Int>): Boolean {
-        if (!Ability.entries.all { it in scores }) return false
-        val values = Ability.entries.map { scores.getValue(it) }
+        val values = Ability.entries.mapNotNull { scores[it] }
+        if (values.size != Ability.entries.size) return false
         return when (method) {
             ScoreMethod.StandardArray -> values.sorted() == standardArray.sorted()
-            ScoreMethod.PointBuy -> (pointsSpent(scores) ?: return false) <= POINT_BUY_BUDGET
+            ScoreMethod.PointBuy -> pointsSpent(scores)?.let { it <= POINT_BUY_BUDGET } == true
             ScoreMethod.Manual -> values.all { it in MANUAL_MIN..MANUAL_MAX }
         }
     }
@@ -67,9 +68,9 @@ object AbilityScoreRules {
      * held [value], so the scores stay a permutation of the array.
      */
     fun assignStandard(scores: Map<Ability, Int>, ability: Ability, value: Int): Map<Ability, Int> {
-        val old = scores[ability] ?: return scores
-        val holder = scores.entries.firstOrNull { it.value == value }?.key ?: return scores
-        return scores + mapOf(ability to value, holder to old)
+        val old = scores[ability]
+        val holder = scores.entries.firstOrNull { it.value == value }?.key
+        return if (old == null || holder == null) scores else scores + mapOf(ability to value, holder to old)
     }
 
     private fun Map<Ability, Int>.adjust(ability: Ability, delta: Int): Map<Ability, Int> =

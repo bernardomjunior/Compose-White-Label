@@ -69,9 +69,15 @@ class AbilityScoreRulesTest {
     @Test
     fun pointBuyStopsAtFifteenAndAtTheBudget() {
         val atMax = scores(15, 8, 8, 8, 8, 8)
-        assertFalse(AbilityScoreRules.canRaise(method = ScoreMethod.PointBuy, scores = atMax, ability = Ability.Strength))
-        assertTrue(AbilityScoreRules.canRaise(method = ScoreMethod.PointBuy, scores = atMax, ability = Ability.Dexterity))
-        assertFalse(AbilityScoreRules.canLower(method = ScoreMethod.PointBuy, scores = atMax, ability = Ability.Dexterity))
+        assertFalse(
+            AbilityScoreRules.canRaise(method = ScoreMethod.PointBuy, scores = atMax, ability = Ability.Strength),
+        )
+        assertTrue(
+            AbilityScoreRules.canRaise(method = ScoreMethod.PointBuy, scores = atMax, ability = Ability.Dexterity),
+        )
+        assertFalse(
+            AbilityScoreRules.canLower(method = ScoreMethod.PointBuy, scores = atMax, ability = Ability.Dexterity),
+        )
 
         val spent = scores(15, 15, 15, 8, 8, 8)
         assertFalse(AbilityScoreRules.canRaise(method = ScoreMethod.PointBuy, scores = spent, ability = Ability.Wisdom))

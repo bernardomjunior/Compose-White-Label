@@ -7,8 +7,9 @@ naming:
     # Composables are PascalCase.
     ignoreAnnotated: ['Composable']
   TopLevelPropertyNaming:
-    # Compose style constants and CompositionLocals (for example LocalBrandConfig).
-    constantPattern: '[A-Z][A-Za-z0-9]*'
+    # SCREAMING_SNAKE_CASE constants plus Compose style constants and CompositionLocals
+    # (for example LocalBrandConfig).
+    constantPattern: '[A-Z][_A-Za-z0-9]*'
 
 complexity:
   LongParameterList:

@@ -26,7 +26,11 @@ class CharacterEntityMappingTest {
         assertEquals(expected = "0,2,0,0,0,0", actual = entity.racialBonuses)
         assertEquals(expected = "int,wis", actual = entity.savingThrows)
         assertEquals(expected = "skill-arcana,skill-history,skill-insight,skill-religion", actual = entity.skills)
-        assertEquals(expected = "1\tSpellbook\n1\tClothes, common\n1\tPouch", actual = entity.equipment)
+        assertEquals(
+            // One item per line: the quantity, a tab, the name.
+            expected = listOf("1\tSpellbook", "1\tClothes, common", "1\tPouch").joinToString("\n"),
+            actual = entity.equipment,
+        )
     }
 
     @Test
@@ -36,7 +40,7 @@ class CharacterEntityMappingTest {
             baseScores = "15,x",
             savingThrows = "int,luck",
             skills = "skill-arcana,,skill-flying",
-            equipment = "Rope\n\n2\tTorch",
+            equipment = listOf("Rope", "", "2\tTorch").joinToString("\n"),
         )
 
         val character = damaged.toCharacter()

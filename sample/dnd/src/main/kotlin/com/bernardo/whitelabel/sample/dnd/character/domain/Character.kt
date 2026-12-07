@@ -59,38 +59,38 @@ object SkillRules {
         characterClass.skillOptions.filterNot { background != null && it in background.skills }
 
     /** How many skills must be picked: the class count, or fewer if not enough are open. */
-    fun required(characterClass: ClassOption, background: BackgroundOption?): Int =
-        minOf(
-            a = characterClass.skillCount,
-            b = choosable(characterClass = characterClass, background = background).size,
-        )
+    fun required(characterClass: ClassOption, background: BackgroundOption?): Int = minOf(
+        a = characterClass.skillCount,
+        b = choosable(characterClass = characterClass, background = background).size,
+    )
 
     fun isValid(chosen: Set<Skill>, characterClass: ClassOption, background: BackgroundOption?): Boolean =
         chosen.size == required(characterClass = characterClass, background = background) &&
             chosen.all { it in choosable(characterClass = characterClass, background = background) }
 }
 
+/** The race, class and background picked in the builder. */
+data class CharacterOrigin(val race: RaceOption, val characterClass: ClassOption, val background: BackgroundOption)
+
 /** Builds the character to save from the builder's choices. */
 fun buildCharacter(
     name: String,
-    race: RaceOption,
-    characterClass: ClassOption,
-    background: BackgroundOption,
+    origin: CharacterOrigin,
     method: ScoreMethod,
     baseScores: Map<Ability, Int>,
     chosenSkills: Set<Skill>,
 ): Character = Character(
     name = name.trim(),
-    race = race.option,
-    characterClass = characterClass.option,
-    background = background.option,
+    race = origin.race.option,
+    characterClass = origin.characterClass.option,
+    background = origin.background.option,
     method = method,
     baseScores = baseScores,
-    racialBonuses = race.abilityBonuses,
-    speed = race.speed,
-    hitDie = characterClass.hitDie,
-    savingThrows = characterClass.savingThrows,
-    skills = background.skills + chosenSkills,
-    equipment = characterClass.equipment + background.equipment,
-    equipmentChoices = characterClass.equipmentChoices,
+    racialBonuses = origin.race.abilityBonuses,
+    speed = origin.race.speed,
+    hitDie = origin.characterClass.hitDie,
+    savingThrows = origin.characterClass.savingThrows,
+    skills = origin.background.skills + chosenSkills,
+    equipment = origin.characterClass.equipment + origin.background.equipment,
+    equipmentChoices = origin.characterClass.equipmentChoices,
 )

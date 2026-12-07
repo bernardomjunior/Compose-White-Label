@@ -6,19 +6,21 @@ import com.bernardo.whitelabel.sample.dnd.common.data.db.DndDatabase
 import com.bernardo.whitelabel.sample.dnd.common.domain.Favorite
 import com.bernardo.whitelabel.sample.dnd.common.domain.FavoriteKind
 import com.bernardo.whitelabel.sample.dnd.common.domain.observeIndexes
-import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.flow.first
+import kotlinx.coroutines.test.UnconfinedTestDispatcher
 import kotlinx.coroutines.test.runTest
 import kotlin.test.AfterTest
 import kotlin.test.Test
 import kotlin.test.assertEquals
 
 /** Runs the real Room database (in memory, bundled SQLite) on the JVM. */
+@OptIn(ExperimentalCoroutinesApi::class)
 class FavoriteRepositoryImplTest {
 
     private val database = Room.inMemoryDatabaseBuilder<DndDatabase>()
         .setDriver(BundledSQLiteDriver())
-        .setQueryCoroutineContext(Dispatchers.Unconfined)
+        .setQueryCoroutineContext(UnconfinedTestDispatcher())
         .build()
 
     private var clock = 0L

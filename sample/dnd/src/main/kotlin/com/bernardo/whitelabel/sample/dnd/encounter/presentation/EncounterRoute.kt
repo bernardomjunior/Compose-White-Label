@@ -72,7 +72,7 @@ fun EncounterRoute(onBack: () -> Unit, modifier: Modifier = Modifier) {
                     options = RecommendableDifficulties,
                     optionLabel = { stringResource(Res.string.encounter_recommend_value, it.label()) },
                     anyLabel = stringResource(Res.string.encounter_recommend_any),
-                    onSelected = { viewModel.onAction(EncounterAction.SetRecommendation(it)) },
+                    onSelect = { viewModel.onAction(EncounterAction.SetRecommendation(it)) },
                 )
             },
             showChallengeRatingFilter = state.recommendFor == null,

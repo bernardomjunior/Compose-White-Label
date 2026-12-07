@@ -82,14 +82,14 @@ fun SpellbookScreen(
                 options = SpellLevels,
                 optionLabel = { spellLevelLabel(it) },
                 anyLabel = stringResource(Res.string.spellbook_level_any),
-                onSelected = { onAction(SpellbookAction.LevelSelected(it)) },
+                onSelect = { onAction(SpellbookAction.LevelSelected(it)) },
             )
             FilterMenuChip(
                 selected = state.school,
                 options = SpellSchool.entries,
                 optionLabel = { it.label() },
                 anyLabel = stringResource(Res.string.spellbook_school_any),
-                onSelected = { onAction(SpellbookAction.SchoolSelected(it)) },
+                onSelect = { onAction(SpellbookAction.SchoolSelected(it)) },
             )
         }
         Box(modifier = Modifier.weight(1f)) {

@@ -70,7 +70,11 @@ class KtorNetworkClientTest {
     @Test
     fun successDecodesTheBodyAndKeepsStatusAndHeaders() = runTest {
         val client = clientFor {
-            respond(content = """{"id":1,"name":"Jane","extra":true}""", status = HttpStatusCode.OK, headers = jsonHeaders)
+            respond(
+                content = """{"id":1,"name":"Jane","extra":true}""",
+                status = HttpStatusCode.OK,
+                headers = jsonHeaders,
+            )
         }
 
         val result = client.get<User>(baseUrl = base, path = "users/1")
@@ -191,7 +195,8 @@ class KtorNetworkClientTest {
 
     @Test
     fun timeoutExceptionsBecomeTimeoutFailures() = runTest {
-        val requestTimeout = clientFor { throw HttpRequestTimeoutException(url = "https://api.example.com", timeoutMillis = 1_000) }
+        val requestTimeout =
+            clientFor { throw HttpRequestTimeoutException(url = "https://api.example.com", timeoutMillis = 1_000) }
         val connectTimeout = clientFor { throw ConnectTimeoutException("connect timed out") }
 
         assertIs<NetworkResult.Failure.Timeout>(requestTimeout.get<String>(baseUrl = base, path = "a"))

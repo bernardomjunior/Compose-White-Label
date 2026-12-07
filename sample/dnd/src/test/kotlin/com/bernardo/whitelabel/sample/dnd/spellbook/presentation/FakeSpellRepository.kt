@@ -27,7 +27,7 @@ internal class FakeSpellRepository(
         level: Int?,
         school: SpellSchool?,
     ): DataResult<List<SpellSummary>, DataError> {
-        listCalls += SpellQuery(query, level, school)
+        listCalls += SpellQuery(query = query, level = level, school = school)
         return if (listQueue.size > 1) listQueue.removeFirst() else listQueue.first()
     }
 
