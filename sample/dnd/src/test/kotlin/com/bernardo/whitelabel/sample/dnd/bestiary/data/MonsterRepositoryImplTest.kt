@@ -24,12 +24,18 @@ class MonsterRepositoryImplTest {
         val result = repository.monsters(query = " gob ", challengeRating = 0.25)
 
         assertEquals(
-            listOf(MonsterSummary("goblin", "Goblin"), MonsterSummary("lion", "Lion")),
-            assertIs<DataResult.Success<List<MonsterSummary>>>(result).value,
+            expected = listOf(
+                MonsterSummary(index = "goblin", name = "Goblin"),
+                MonsterSummary(index = "lion", name = "Lion"),
+            ),
+            actual = assertIs<DataResult.Success<List<MonsterSummary>>>(result).value,
         )
         val request = client.requests.single()
-        assertEquals("/monsters", request.path)
-        assertEquals(mapOf("name" to "gob", "challenge_rating" to "0.25"), request.queryParams)
+        assertEquals(expected = "/monsters", actual = request.path)
+        assertEquals(
+            expected = mapOf("name" to "gob", "challenge_rating" to "0.25"),
+            actual = request.queryParams,
+        )
     }
 
     @Test
@@ -38,7 +44,7 @@ class MonsterRepositoryImplTest {
 
         MonsterRepositoryImpl(testSrdApi(client)).monsters(query = "", challengeRating = 1.0)
 
-        assertEquals(mapOf("challenge_rating" to "1"), client.requests.single().queryParams)
+        assertEquals(expected = mapOf("challenge_rating" to "1"), actual = client.requests.single().queryParams)
     }
 
     @Test
@@ -49,16 +55,16 @@ class MonsterRepositoryImplTest {
             MonsterRepositoryImpl(testSrdApi(client)).monster("lion"),
         ).value
 
-        assertEquals("/monsters/lion", client.requests.single().path)
-        assertEquals("Lion", monster.name)
-        assertEquals(12, monster.armorClass)
-        assertEquals(1.0, monster.challengeRating)
-        assertEquals(17, monster.abilityScores.strength)
+        assertEquals(expected = "/monsters/lion", actual = client.requests.single().path)
+        assertEquals(expected = "Lion", actual = monster.name)
+        assertEquals(expected = 12, actual = monster.armorClass)
+        assertEquals(expected = 1.0, actual = monster.challengeRating)
+        assertEquals(expected = 17, actual = monster.abilityScores.strength)
         // The boolean "hover" flag is dropped; numbers become text.
-        assertEquals(listOf("walk" to "50 ft.", "fly" to "30 ft."), monster.speeds)
-        assertEquals(listOf("passive_perception" to "13"), monster.senses)
-        assertEquals(listOf("Pack Tactics"), monster.specialAbilities.map { it.name })
-        assertEquals(listOf("Bite"), monster.actions.map { it.name })
+        assertEquals(expected = listOf("walk" to "50 ft.", "fly" to "30 ft."), actual = monster.speeds)
+        assertEquals(expected = listOf("passive_perception" to "13"), actual = monster.senses)
+        assertEquals(expected = listOf("Pack Tactics"), actual = monster.specialAbilities.map { it.name })
+        assertEquals(expected = listOf("Bite"), actual = monster.actions.map { it.name })
     }
 
     @Test
@@ -69,12 +75,15 @@ class MonsterRepositoryImplTest {
             MonsterRepositoryImpl(testSrdApi(client)).monster("lion"),
         ).value
 
-        assertEquals("$TEST_ORIGIN/api/images/monsters/lion.png", monster.imageUrl)
+        assertEquals(expected = "$TEST_ORIGIN/api/images/monsters/lion.png", actual = monster.imageUrl)
     }
 
     @Test
     fun aMonsterWithoutAPictureHasNoImageUrl() = runTest {
-        val noImage = DETAIL_JSON.replace(""""image":"/api/images/monsters/lion.png"""", """"image":null""")
+        val noImage = DETAIL_JSON.replace(
+            oldValue = """"image":"/api/images/monsters/lion.png"""",
+            newValue = """"image":null""",
+        )
         val client = FakeNetworkClient { FakeResponse.Ok(noImage) }
 
         val monster = assertIs<DataResult.Success<Monster>>(
@@ -90,12 +99,22 @@ class MonsterRepositoryImplTest {
         val serverError = MonsterRepositoryImpl(testSrdApi(FakeNetworkClient { FakeResponse.Status(500) }))
         val timeout = MonsterRepositoryImpl(testSrdApi(FakeNetworkClient { FakeResponse.Timeout }))
 
-        assertEquals(DataError.NotFound, assertIs<DataResult.Failure<DataError>>(notFound.monster("x")).error)
         assertEquals(
-            DataError.Unexpected,
-            assertIs<DataResult.Failure<DataError>>(serverError.monsters("", null)).error,
+            expected = DataError.NotFound,
+            actual = assertIs<DataResult.Failure<DataError>>(notFound.monster("x")).error,
         )
-        assertEquals(DataError.Network, assertIs<DataResult.Failure<DataError>>(timeout.monsters("", null)).error)
+        assertEquals(
+            expected = DataError.Unexpected,
+            actual = assertIs<DataResult.Failure<DataError>>(
+                serverError.monsters(query = "", challengeRating = null),
+            ).error,
+        )
+        assertEquals(
+            expected = DataError.Network,
+            actual = assertIs<DataResult.Failure<DataError>>(
+                timeout.monsters(query = "", challengeRating = null),
+            ).error,
+        )
     }
 
     private companion object {

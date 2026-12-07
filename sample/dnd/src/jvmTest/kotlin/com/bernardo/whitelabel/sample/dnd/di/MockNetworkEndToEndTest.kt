@@ -98,7 +98,8 @@ class MockNetworkEndToEndTest {
         assertTrue("prone" in body("/conditions") && "can't see" in body("/conditions/blinded"))
         assertTrue("traps" in body("/rules") && "between-adventures" in body("/rules/adventuring"))
         assertTrue("**minutes**" in body("/rules/time"))
-        listOf("/classes/bard", "/races/dwarf", "/equipment/dagger", "/conditions/prone", "/rules/traps").forEach { path ->
+        val missing = listOf("/classes/bard", "/races/dwarf", "/equipment/dagger", "/conditions/prone", "/rules/traps")
+        missing.forEach { path ->
             assertEquals(404, assertIs<NetworkResult.Failure.Http>(api.get(path)).statusCode, path)
         }
     }

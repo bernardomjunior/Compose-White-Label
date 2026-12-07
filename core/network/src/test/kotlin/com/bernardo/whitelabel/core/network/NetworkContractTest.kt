@@ -179,8 +179,11 @@ class NetworkContractTest {
 
         client.get<List<User>>(baseUrl = BASE, path = "/users")
 
-        assertEquals(NetworkRequest(method = HttpMethod.GET, baseUrl = BASE, path = "/users"), client.lastRequest)
-        assertEquals(typeOf<List<User>>(), client.lastType)
+        assertEquals(
+            expected = NetworkRequest(method = HttpMethod.GET, baseUrl = BASE, path = "/users"),
+            actual = client.lastRequest,
+        )
+        assertEquals(expected = typeOf<List<User>>(), actual = client.lastType)
     }
 
     @Test
@@ -193,7 +196,7 @@ class NetworkContractTest {
         suspend fun assertSent(method: HttpMethod, sentBody: NetworkBody?, call: suspend () -> Unit) {
             call()
             assertEquals(
-                NetworkRequest(
+                expected = NetworkRequest(
                     method = method,
                     baseUrl = BASE,
                     path = "/users",
@@ -202,9 +205,9 @@ class NetworkContractTest {
                     body = sentBody,
                     timeoutMillis = 500,
                 ),
-                client.lastRequest,
+                actual = client.lastRequest,
             )
-            assertEquals(typeOf<Unit>(), client.lastType)
+            assertEquals(expected = typeOf<Unit>(), actual = client.lastType)
         }
 
         assertSent(method = HttpMethod.GET, sentBody = null) {
@@ -274,10 +277,10 @@ class NetworkContractTest {
     fun requestDefaultsAreEmpty() {
         val request = NetworkRequest(method = HttpMethod.GET, baseUrl = BASE, path = "/health")
 
-        assertEquals(emptyMap(), request.headers)
-        assertEquals(emptyMap(), request.queryParams)
-        assertEquals(null, request.body)
-        assertEquals(null, request.timeoutMillis)
+        assertEquals(expected = emptyMap(), actual = request.headers)
+        assertEquals(expected = emptyMap(), actual = request.queryParams)
+        assertEquals(expected = null, actual = request.body)
+        assertEquals(expected = null, actual = request.timeoutMillis)
     }
 
     @Test
@@ -287,8 +290,8 @@ class NetworkContractTest {
         val body = jsonBody(user)
 
         assertIs<NetworkBody.Json<*>>(body)
-        assertEquals(user, body.value)
-        assertEquals(serializer<User>().descriptor, body.serializer.descriptor)
+        assertEquals(expected = user, actual = body.value)
+        assertEquals(expected = serializer<User>().descriptor, actual = body.serializer.descriptor)
     }
 
     @Test

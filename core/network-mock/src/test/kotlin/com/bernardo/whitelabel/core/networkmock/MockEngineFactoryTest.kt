@@ -28,8 +28,10 @@ class MockEngineFactoryTest {
             mapOf(
                 "users/get-user.json" to mockJson(
                     url = "$BASE/users/{id}",
-                    response = """{ "statusCode": 200, "headers": { "X-Mock": "yes" }
-                        |, "body": { "id": 1, "name": "Jane" } }""".trimMargin(),
+                    response = """
+                        |{ "statusCode": 200, "headers": { "X-Mock": "yes" },
+                        | "body": { "id": 1, "name": "Jane" } }
+                    """.trimMargin(),
                 ),
             ),
         )
@@ -56,8 +58,8 @@ class MockEngineFactoryTest {
 
         val response = client.get("$BASE/health")
 
-        assertEquals("OK", response.bodyAsText())
-        assertEquals("text/plain", response.headers[HttpHeaders.ContentType])
+        assertEquals(expected = "OK", actual = response.bodyAsText())
+        assertEquals(expected = "text/plain", actual = response.headers[HttpHeaders.ContentType])
     }
 
     @Test
@@ -74,8 +76,8 @@ class MockEngineFactoryTest {
 
         val response = client.get("$BASE/users/9")
 
-        assertEquals(HttpStatusCode.NotFound, response.status)
-        assertEquals("""{"error":"missing"}""", response.bodyAsText())
+        assertEquals(expected = HttpStatusCode.NotFound, actual = response.status)
+        assertEquals(expected = """{"error":"missing"}""", actual = response.bodyAsText())
     }
 
     @Test
@@ -92,20 +94,24 @@ class MockEngineFactoryTest {
 
         assertFailsWith<HttpRequestTimeoutException> { client.get("$BASE/slow") }
         assertFailsWith<MockNoConnectionException> { client.get("$BASE/offline") }
-        assertEquals("{ this is not valid json", client.get("$BASE/broken").bodyAsText())
+        assertEquals(expected = "{ this is not valid json", actual = client.get("$BASE/broken").bodyAsText())
     }
 
     @Test
     fun noMatchingMockAnswersWithTheDefaultErrorAndIsLogged() = runTest {
         val logger = RecordingLogger()
-        val client = clientFor(mapOf("a.json" to mockJson(url = "$BASE/a")), logger = logger)
+        val client = clientFor(files = mapOf("a.json" to mockJson(url = "$BASE/a")), logger = logger)
 
         val response = client.get("$BASE/x?page=2")
 
-        val message = "Mock not available: no mock file matches GET $BASE/x?page=2. Add a .json file for this request under mocks/."
-        assertEquals(HttpStatusCode.NotImplemented, response.status)
-        assertEquals("application/json", response.headers[HttpHeaders.ContentType])
-        assertEquals("""{"error":"mock_not_available","message":"$message"}""", response.bodyAsText())
+        val message = "Mock not available: no mock file matches GET $BASE/x?page=2. " +
+            "Add a .json file for this request under mocks/."
+        assertEquals(expected = HttpStatusCode.NotImplemented, actual = response.status)
+        assertEquals(expected = "application/json", actual = response.headers[HttpHeaders.ContentType])
+        assertEquals(
+            expected = """{"error":"mock_not_available","message":"$message"}""",
+            actual = response.bodyAsText(),
+        )
         assertTrue(message in logger.warnings)
     }
 
@@ -113,14 +119,14 @@ class MockEngineFactoryTest {
     fun equallySpecificMocksAlwaysAnswerWithTheFirstPathAndWarn() = runTest {
         val logger = RecordingLogger()
         val client = clientFor(
-            mapOf(
+            files = mapOf(
                 "two/a.json" to mockJson(url = "$BASE/a", response = """{ "statusCode": 200, "body": "two" }"""),
                 "one/a.json" to mockJson(url = "$BASE/a", response = """{ "statusCode": 200, "body": "one" }"""),
             ),
             logger = logger,
         )
 
-        repeat(3) { assertEquals("one", client.get("$BASE/a").bodyAsText()) }
+        repeat(3) { assertEquals(expected = "one", actual = client.get("$BASE/a").bodyAsText()) }
         assertTrue(logger.warnings.any { "using one/a.json, ignoring two/a.json" in it })
     }
 
@@ -137,10 +143,10 @@ class MockEngineFactoryTest {
             ),
         )
 
-        suspend fun login(version: String) = client.post("$BASE/login") { parameter("v", version) }
+        suspend fun login(version: String) = client.post("$BASE/login") { parameter(key = "v", value = version) }
 
-        assertEquals(HttpStatusCode.NoContent, login("2").status)
-        assertEquals(HttpStatusCode.NotImplemented, login("1").status)
-        assertEquals(HttpStatusCode.NotImplemented, client.get("$BASE/login?v=2").status)
+        assertEquals(expected = HttpStatusCode.NoContent, actual = login("2").status)
+        assertEquals(expected = HttpStatusCode.NotImplemented, actual = login("1").status)
+        assertEquals(expected = HttpStatusCode.NotImplemented, actual = client.get("$BASE/login?v=2").status)
     }
 }

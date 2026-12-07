@@ -53,7 +53,7 @@ class MouseDragScrollTest {
     private fun ComposeUiTest.showRow() = setContent {
         LazyRow(
             state = listState,
-            modifier = Modifier.width(300.dp).testTag("list").mouseDragScroll(listState, Orientation.Horizontal),
+            modifier = Modifier.width(300.dp).testTag("list").mouseDragScroll(state = listState, orientation = Orientation.Horizontal),
         ) {
             items(20) { Box(Modifier.width(100.dp).height(40.dp).clickable { clicks++ }) }
         }
@@ -68,7 +68,7 @@ class MouseDragScrollTest {
     }
 
     private fun ComposeUiTest.showColumn() = setContent {
-        AppScrollColumn(Modifier.width(100.dp).height(300.dp).testTag("list"), state = columnState) {
+        AppScrollColumn(modifier = Modifier.width(100.dp).height(300.dp).testTag("list"), state = columnState) {
             repeat(40) { Box(Modifier.width(100.dp).height(50.dp).clickable { clicks++ }) }
         }
     }
@@ -92,7 +92,7 @@ class MouseDragScrollTest {
     private fun ComposeUiTest.flick() = onNodeWithTag("list").performMouseInput {
         moveTo(center)
         press()
-        repeat(5) { moveBy(Offset(0f, -20f)) }
+        repeat(5) { moveBy(Offset(x = 0f, y = -20f)) }
         release()
     }
 
@@ -100,20 +100,20 @@ class MouseDragScrollTest {
     fun draggingARowWithTheLeftButtonScrollsWithoutClicking() = runComposeUiTest {
         showRow()
 
-        drag(Offset(-150f, 0f))
+        drag(Offset(x = -150f, y = 0f))
 
         assertTrue(scrolled)
-        assertEquals(0, clicks)
+        assertEquals(expected = 0, actual = clicks)
     }
 
     @Test
     fun draggingBackReturnsToTheStart() = runComposeUiTest {
         showRow()
 
-        drag(Offset(-150f, 0f))
-        drag(Offset(250f, 0f))
+        drag(Offset(x = -150f, y = 0f))
+        drag(Offset(x = 250f, y = 0f))
 
-        assertEquals(false, scrolled)
+        assertEquals(expected = false, actual = scrolled)
     }
 
     @Test
@@ -126,8 +126,8 @@ class MouseDragScrollTest {
             release()
         }
 
-        assertEquals(false, scrolled)
-        assertEquals(1, clicks)
+        assertEquals(expected = false, actual = scrolled)
+        assertEquals(expected = 1, actual = clicks)
     }
 
     @Test
@@ -136,20 +136,20 @@ class MouseDragScrollTest {
 
         onNodeWithTag("list").performMouseInput {
             moveTo(center)
-            moveBy(Offset(-150f, 0f))
+            moveBy(Offset(x = -150f, y = 0f))
         }
 
-        assertEquals(false, scrolled)
+        assertEquals(expected = false, actual = scrolled)
     }
 
     @Test
     fun draggingAListUpScrollsItAndTellsTheParent() = runComposeUiTest {
         showList()
 
-        drag(Offset(0f, -150f))
+        drag(Offset(x = 0f, y = -150f))
 
         assertTrue(scrolled)
-        assertEquals(0, clicks)
+        assertEquals(expected = 0, actual = clicks)
         assertTrue(parent.offered < 0f)
     }
 
@@ -181,19 +181,22 @@ class MouseDragScrollTest {
         val stoppedAt = listState.firstVisibleItemIndex to listState.firstVisibleItemScrollOffset
         mainClock.advanceTimeBy(500)
 
-        assertEquals(stoppedAt, listState.firstVisibleItemIndex to listState.firstVisibleItemScrollOffset)
-        assertEquals(0, clicks)
+        assertEquals(
+            expected = stoppedAt,
+            actual = listState.firstVisibleItemIndex to listState.firstVisibleItemScrollOffset,
+        )
+        assertEquals(expected = 0, actual = clicks)
     }
 
     @Test
     fun aScrollingColumnCanBeDraggedToo() = runComposeUiTest {
         showColumn()
 
-        drag(Offset(0f, -150f))
+        drag(Offset(x = 0f, y = -150f))
         waitForIdle()
 
         assertTrue(columnState.value > 0)
-        assertEquals(0, clicks)
+        assertEquals(expected = 0, actual = clicks)
     }
 
     @Test
@@ -202,15 +205,15 @@ class MouseDragScrollTest {
 
         onNodeWithTag("list").performMouseInput {
             // On the bar, near the top, where the thumb is while the list is at its start.
-            moveTo(Offset(width - 4f, 10f))
+            moveTo(Offset(x = width - 4f, y = 10f))
             press()
-            repeat(10) { moveBy(Offset(0f, 10f)) }
+            repeat(10) { moveBy(Offset(x = 0f, y = 10f)) }
             release()
         }
 
         // Dragging the thumb down moves forward through the list; dragging the content would not.
         assertTrue(scrolled)
-        assertEquals(0, clicks)
+        assertEquals(expected = 0, actual = clicks)
     }
 
     @Test
@@ -220,6 +223,6 @@ class MouseDragScrollTest {
         onNodeWithTag("list").performTouchInput { swipeUp() }
 
         assertTrue(scrolled)
-        assertEquals(0, clicks)
+        assertEquals(expected = 0, actual = clicks)
     }
 }

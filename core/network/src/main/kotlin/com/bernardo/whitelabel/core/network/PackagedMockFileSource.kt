@@ -27,7 +27,10 @@ fun packagedMockFileSource(readBytes: suspend (path: String) -> ByteArray): Mock
 private class PackagedMockFileSource(private val readBytes: suspend (path: String) -> ByteArray) : MockFileSource {
 
     override suspend fun listMockFiles(): List<String> =
-        Json.decodeFromString(ListSerializer(String.serializer()), read(PACKAGED_MOCKS_INDEX))
+        Json.decodeFromString(
+            deserializer = ListSerializer(String.serializer()),
+            string = read(PACKAGED_MOCKS_INDEX),
+        )
 
     override suspend fun read(path: String): String = readBytes("$PACKAGED_MOCKS_FOLDER/$path").decodeToString()
 }

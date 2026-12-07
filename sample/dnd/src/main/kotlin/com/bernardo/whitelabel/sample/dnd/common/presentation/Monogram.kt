@@ -28,7 +28,7 @@ internal fun Monogram(text: String, modifier: Modifier = Modifier, description: 
         contentColor = MaterialTheme.colorScheme.onPrimaryContainer,
     ) {
         Box(contentAlignment = Alignment.Center, modifier = Modifier.padding(horizontal = 4.dp)) {
-            Text(text, style = MaterialTheme.typography.titleMedium)
+            Text(text = text, style = MaterialTheme.typography.titleMedium)
         }
     }
 }

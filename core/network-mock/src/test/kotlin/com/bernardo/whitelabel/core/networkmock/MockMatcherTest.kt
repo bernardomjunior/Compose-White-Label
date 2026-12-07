@@ -27,7 +27,7 @@ class MockMatcherTest {
         MockMatcher.match(request = request, mocks = mocks.toList())
 
     private fun assertFound(expected: LoadedMock, result: MockMatch) {
-        assertEquals(expected, assertIs<MockMatch.Found>(result).mock)
+        assertEquals(expected = expected, actual = assertIs<MockMatch.Found>(result).mock)
     }
 
     @Test
@@ -36,8 +36,8 @@ class MockMatcherTest {
 
         assertFound(expected = get, result = match(request("/users"), get))
         assertIs<MockMatch.NotFound>(match(request("/users/1"), get))
-        assertIs<MockMatch.NotFound>(match(request("/users", method = "POST"), get))
-        assertFound(expected = get, result = match(request("/users", method = "get"), get))
+        assertIs<MockMatch.NotFound>(match(request(path = "/users", method = "POST"), get))
+        assertFound(expected = get, result = match(request(path = "/users", method = "get"), get))
     }
 
     @Test
@@ -98,8 +98,8 @@ class MockMatcherTest {
         val second = mock(path = "b/mock.json", content = mockJson())
         val expected = MockMatch.Found(mock = first, tied = listOf(second))
 
-        assertEquals(expected, match(request(), first, second))
-        assertEquals(expected, match(request(), second, first))
+        assertEquals(expected = expected, actual = match(request(), first, second))
+        assertEquals(expected = expected, actual = match(request(), second, first))
     }
 
     @Test

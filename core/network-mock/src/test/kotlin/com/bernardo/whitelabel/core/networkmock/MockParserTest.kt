@@ -43,16 +43,16 @@ class MockParserTest {
         )
 
         val definition = mock.definition
-        assertEquals("Returns a user by id", definition.description)
+        assertEquals(expected = "Returns a user by id", actual = definition.description)
         assertTrue(definition.isUrlTemplate)
-        assertEquals(mapOf("expand" to "profile"), definition.queryParams)
-        assertEquals(300, definition.response?.delayMillis)
+        assertEquals(expected = mapOf("expand" to "profile"), actual = definition.queryParams)
+        assertEquals(expected = 300, actual = definition.response?.delayMillis)
         assertEquals(
-            buildJsonObject {
-                put("id", "1")
-                put("name", "Jane")
+            expected = buildJsonObject {
+                put(key = "id", value = "1")
+                put(key = "name", value = "Jane")
             },
-            definition.response?.body,
+            actual = definition.response?.body,
         )
     }
 
@@ -61,17 +61,17 @@ class MockParserTest {
         val definition = parseOk(mockJson()).definition
 
         assertFalse(definition.isUrlTemplate)
-        assertEquals(emptyMap(), definition.queryParams)
+        assertEquals(expected = emptyMap(), actual = definition.queryParams)
         assertTrue(definition.enabled)
         assertNull(definition.failure)
-        assertEquals(0, definition.response?.delayMillis)
+        assertEquals(expected = 0, actual = definition.response?.delayMillis)
     }
 
     @Test
     fun parsesEnumsWrittenWithDashes() {
         val definition = parseOk(mockJson(extra = """"failure": "malformed-response"""")).definition
 
-        assertEquals(MockFailure.MALFORMED_RESPONSE, definition.failure)
+        assertEquals(expected = MockFailure.MALFORMED_RESPONSE, actual = definition.failure)
     }
 
     @Test
@@ -80,7 +80,7 @@ class MockParserTest {
             """{ "method": "GET", "url": "$BASE/slow", "failure": "timeout" }""",
         ).definition
 
-        assertEquals(MockFailure.TIMEOUT, definition.failure)
+        assertEquals(expected = MockFailure.TIMEOUT, actual = definition.failure)
         assertNull(definition.response)
     }
 
@@ -109,7 +109,7 @@ class MockParserTest {
             """"body": {}""",
             """"bodyMatch": "none"""",
         ).forEach {
-            assertTrue(parseError(mockJson(extraRequest = it)).contains("not a valid mock"), it)
+            assertTrue(actual = parseError(mockJson(extraRequest = it)).contains("not a valid mock"), message = it)
         }
     }
 
@@ -134,6 +134,6 @@ class MockParserTest {
     fun stringBodiesAreKeptAsStrings() {
         val definition = parseOk(mockJson(response = """{ "statusCode": 200, "body": "plain" }""")).definition
 
-        assertEquals(JsonPrimitive("plain"), definition.response?.body)
+        assertEquals(expected = JsonPrimitive("plain"), actual = definition.response?.body)
     }
 }

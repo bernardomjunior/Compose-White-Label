@@ -21,13 +21,13 @@ class PackagedMockFileSourceTest {
 
     @Test
     fun listsTheFilesFromTheGeneratedIndex() = runTest {
-        assertEquals(listOf("a.json", "users/get-user.json"), source.listMockFiles())
-        assertEquals(listOf("files/mocks/index.json"), requested)
+        assertEquals(expected = listOf("a.json", "users/get-user.json"), actual = source.listMockFiles())
+        assertEquals(expected = listOf("files/mocks/index.json"), actual = requested)
     }
 
     @Test
     fun readsFilesRelativeToTheMocksFolder() = runTest {
-        assertEquals("""{"name":"Jane"}""", source.read("users/get-user.json"))
-        assertEquals(listOf("files/mocks/users/get-user.json"), requested)
+        assertEquals(expected = """{"name":"Jane"}""", actual = source.read("users/get-user.json"))
+        assertEquals(expected = listOf("files/mocks/users/get-user.json"), actual = requested)
     }
 }

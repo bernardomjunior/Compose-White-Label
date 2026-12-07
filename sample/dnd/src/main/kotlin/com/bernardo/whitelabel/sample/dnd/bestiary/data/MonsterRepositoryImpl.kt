@@ -18,8 +18,8 @@ internal class MonsterRepositoryImpl(private val api: SrdApi) : MonsterRepositor
         challengeRating: Double?,
     ): DataResult<List<MonsterSummary>, DataError> {
         val params = buildMap {
-            if (query.isNotBlank()) put("name", query.trim())
-            if (challengeRating != null) put("challenge_rating", challengeRating.toQueryValue())
+            if (query.isNotBlank()) put(key = "name", value = query.trim())
+            if (challengeRating != null) put(key = "challenge_rating", value = challengeRating.toQueryValue())
         }
         return api.get<ResourceListDto>(path = "/monsters", query = params).map { it.toMonsterSummaries() }
     }

@@ -94,7 +94,14 @@ suspend inline fun <reified T> NetworkClient.get(
     queryParams: Map<String, String> = emptyMap(),
     headers: Map<String, String> = emptyMap(),
     timeoutMillis: Long? = null,
-): NetworkResult<T> = get(baseUrl, path, typeOf<T>(), queryParams, headers, timeoutMillis)
+): NetworkResult<T> = get(
+    baseUrl = baseUrl,
+    path = path,
+    responseType = typeOf<T>(),
+    queryParams = queryParams,
+    headers = headers,
+    timeoutMillis = timeoutMillis,
+)
 
 /** [NetworkClient.post] decoding the response body as [T]. */
 suspend inline fun <reified T> NetworkClient.post(
@@ -104,7 +111,15 @@ suspend inline fun <reified T> NetworkClient.post(
     queryParams: Map<String, String> = emptyMap(),
     headers: Map<String, String> = emptyMap(),
     timeoutMillis: Long? = null,
-): NetworkResult<T> = post(baseUrl, path, typeOf<T>(), body, queryParams, headers, timeoutMillis)
+): NetworkResult<T> = post(
+    baseUrl = baseUrl,
+    path = path,
+    responseType = typeOf<T>(),
+    body = body,
+    queryParams = queryParams,
+    headers = headers,
+    timeoutMillis = timeoutMillis,
+)
 
 /** [NetworkClient.put] decoding the response body as [T]. */
 suspend inline fun <reified T> NetworkClient.put(
@@ -114,7 +129,15 @@ suspend inline fun <reified T> NetworkClient.put(
     queryParams: Map<String, String> = emptyMap(),
     headers: Map<String, String> = emptyMap(),
     timeoutMillis: Long? = null,
-): NetworkResult<T> = put(baseUrl, path, typeOf<T>(), body, queryParams, headers, timeoutMillis)
+): NetworkResult<T> = put(
+    baseUrl = baseUrl,
+    path = path,
+    responseType = typeOf<T>(),
+    body = body,
+    queryParams = queryParams,
+    headers = headers,
+    timeoutMillis = timeoutMillis,
+)
 
 /** [NetworkClient.patch] decoding the response body as [T]. */
 suspend inline fun <reified T> NetworkClient.patch(
@@ -124,7 +147,15 @@ suspend inline fun <reified T> NetworkClient.patch(
     queryParams: Map<String, String> = emptyMap(),
     headers: Map<String, String> = emptyMap(),
     timeoutMillis: Long? = null,
-): NetworkResult<T> = patch(baseUrl, path, typeOf<T>(), body, queryParams, headers, timeoutMillis)
+): NetworkResult<T> = patch(
+    baseUrl = baseUrl,
+    path = path,
+    responseType = typeOf<T>(),
+    body = body,
+    queryParams = queryParams,
+    headers = headers,
+    timeoutMillis = timeoutMillis,
+)
 
 /** [NetworkClient.delete] decoding the response body as [T]. */
 suspend inline fun <reified T> NetworkClient.delete(
@@ -134,7 +165,15 @@ suspend inline fun <reified T> NetworkClient.delete(
     queryParams: Map<String, String> = emptyMap(),
     headers: Map<String, String> = emptyMap(),
     timeoutMillis: Long? = null,
-): NetworkResult<T> = delete(baseUrl, path, typeOf<T>(), body, queryParams, headers, timeoutMillis)
+): NetworkResult<T> = delete(
+    baseUrl = baseUrl,
+    path = path,
+    responseType = typeOf<T>(),
+    body = body,
+    queryParams = queryParams,
+    headers = headers,
+    timeoutMillis = timeoutMillis,
+)
 
 /** [NetworkClient.options] decoding the response body as [T]. */
 suspend inline fun <reified T> NetworkClient.options(
@@ -143,4 +182,11 @@ suspend inline fun <reified T> NetworkClient.options(
     queryParams: Map<String, String> = emptyMap(),
     headers: Map<String, String> = emptyMap(),
     timeoutMillis: Long? = null,
-): NetworkResult<T> = options(baseUrl, path, typeOf<T>(), queryParams, headers, timeoutMillis)
+): NetworkResult<T> = options(
+    baseUrl = baseUrl,
+    path = path,
+    responseType = typeOf<T>(),
+    queryParams = queryParams,
+    headers = headers,
+    timeoutMillis = timeoutMillis,
+)

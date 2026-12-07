@@ -211,9 +211,16 @@ private fun AbilityCell(label: String, score: Int, modifier: Modifier = Modifier
             modifier = Modifier.padding(vertical = 10.dp),
             horizontalAlignment = Alignment.CenterHorizontally,
         ) {
-            Text(label, style = MaterialTheme.typography.labelMedium, color = MaterialTheme.colorScheme.primary)
-            Text(formatModifier(abilityModifier(score)), style = MaterialTheme.typography.titleLargeEmphasized)
-            Text(score.toString(), style = MaterialTheme.typography.bodySmall)
+            Text(
+                text = label,
+                style = MaterialTheme.typography.labelMedium,
+                color = MaterialTheme.colorScheme.primary,
+            )
+            Text(
+                text = formatModifier(abilityModifier(score)),
+                style = MaterialTheme.typography.titleLargeEmphasized,
+            )
+            Text(text = score.toString(), style = MaterialTheme.typography.bodySmall)
         }
     }
 }
@@ -236,8 +243,8 @@ private fun Details(monster: Monster, modifier: Modifier = Modifier) {
 @Composable
 private fun DetailLine(label: String, value: String) {
     Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-        Text(label, style = MaterialTheme.typography.bodyMedium, fontWeight = FontWeight.SemiBold)
-        Text(value, style = MaterialTheme.typography.bodyMedium)
+        Text(text = label, style = MaterialTheme.typography.bodyMedium, fontWeight = FontWeight.SemiBold)
+        Text(text = value, style = MaterialTheme.typography.bodyMedium)
     }
 }
 
@@ -258,15 +265,15 @@ private fun androidx.compose.foundation.lazy.LazyListScope.traitSection(
     traits.forEachIndexed { position, trait ->
         item(key = "${title.key}-$position") {
             Column(modifier = modifier, verticalArrangement = Arrangement.spacedBy(2.dp)) {
-                Text(trait.name, style = MaterialTheme.typography.titleSmall)
-                Text(trait.description, style = MaterialTheme.typography.bodyMedium)
+                Text(text = trait.name, style = MaterialTheme.typography.titleSmall)
+                Text(text = trait.description, style = MaterialTheme.typography.bodyMedium)
             }
         }
     }
 }
 
 /** API keys such as `passive_perception` as readable text: `passive perception`. */
-private fun String.readable(): String = replace('_', ' ')
+private fun String.readable(): String = replace(oldChar = '_', newChar = ' ')
 
 @PreviewLightDark
 @Composable

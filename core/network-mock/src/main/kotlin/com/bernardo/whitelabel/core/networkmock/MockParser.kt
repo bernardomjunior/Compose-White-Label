@@ -17,7 +17,7 @@ internal class MockParser(private val json: Json = Json { ignoreUnknownKeys = fa
         if (root !is JsonObject) return failure("must be a JSON object")
 
         val definition = try {
-            json.decodeFromJsonElement(MockDefinition.serializer(), root)
+            json.decodeFromJsonElement(deserializer = MockDefinition.serializer(), element = root)
         } catch (exception: SerializationException) {
             return failure("is not a valid mock: ${exception.message}")
         } catch (exception: IllegalArgumentException) {
@@ -33,7 +33,7 @@ internal class MockParser(private val json: Json = Json { ignoreUnknownKeys = fa
     private fun validate(definition: MockDefinition): List<String> = buildList {
         val response = definition.response
 
-        if (HTTP_METHODS.none { it.equals(definition.method, ignoreCase = true) }) {
+        if (HTTP_METHODS.none { it.equals(other = definition.method, ignoreCase = true) }) {
             add("\"method\" ${definition.method} is not one of ${HTTP_METHODS.joinToString()}")
         }
         if (!isFullUrl(definition.url)) add("\"url\" must be a full URL starting with http:// or https://")
@@ -52,7 +52,7 @@ internal class MockParser(private val json: Json = Json { ignoreUnknownKeys = fa
     }
 
     private fun isFullUrl(url: String): Boolean =
-        listOf("http://", "https://").any { url.startsWith(it, ignoreCase = true) }
+        listOf("http://", "https://").any { url.startsWith(prefix = it, ignoreCase = true) }
 
     private fun failure(reason: String): DataResult<Nothing, String> = DataResult.Failure("Mock file $reason")
 

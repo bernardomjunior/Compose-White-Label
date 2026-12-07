@@ -51,19 +51,23 @@ fun Modifier.mouseDragScroll(state: ScrollableState, orientation: Orientation): 
     val scope = rememberCoroutineScope()
     val dispatcher = remember { NestedScrollDispatcher() }
     val connection = remember { object : NestedScrollConnection {} }
-    return nestedScroll(connection, dispatcher).pointerInput(state, orientation, sign, flingBehavior) {
+    return nestedScroll(connection = connection, dispatcher = dispatcher).pointerInput(state, orientation, sign, flingBehavior) {
         fun Offset.along() = if (orientation == Orientation.Vertical) y else x
-        fun offset(value: Float) = if (orientation == Orientation.Vertical) Offset(0f, value) else Offset(value, 0f)
+        fun offset(value: Float) = if (orientation == Orientation.Vertical) Offset(x = 0f, y = value) else Offset(x = value, y = 0f)
         fun velocity(value: Float) =
-            if (orientation == Orientation.Vertical) Velocity(0f, value) else Velocity(value, 0f)
+            if (orientation == Orientation.Vertical) Velocity(x = 0f, y = value) else Velocity(x = value, y = 0f)
 
         // Offers a pointer movement to the parents, the container and the parents again.
         // Returns how much of it was used.
         fun scrollNested(delta: Float, source: NestedScrollSource, scrollBy: (Float) -> Float): Float {
-            val before = dispatcher.dispatchPreScroll(offset(delta), source).along()
+            val before = dispatcher.dispatchPreScroll(available = offset(delta), source = source).along()
             val remaining = delta - before
             val used = scrollBy(remaining * sign) * sign
-            val after = dispatcher.dispatchPostScroll(offset(used), offset(remaining - used), source).along()
+            val after = dispatcher.dispatchPostScroll(
+                consumed = offset(used),
+                available = offset(remaining - used),
+                source = source,
+            ).along()
             return before + used + after
         }
 
@@ -81,7 +85,7 @@ fun Modifier.mouseDragScroll(state: ScrollableState, orientation: Orientation): 
                 }
                 left = with(flingBehavior) { nested.performFling(available * sign) } * sign
             }
-            dispatcher.dispatchPostFling(velocity(available - left), velocity(left))
+            dispatcher.dispatchPostFling(consumed = velocity(available - left), available = velocity(left))
         }
 
         var flingJob: Job? = null
@@ -94,12 +98,12 @@ fun Modifier.mouseDragScroll(state: ScrollableState, orientation: Orientation): 
             }
             if (down.type != PointerType.Mouse || !currentEvent.buttons.isPrimaryPressed) return@awaitEachGesture
             val tracker = VelocityTracker()
-            tracker.addPosition(down.uptimeMillis, down.position)
+            tracker.addPosition(timeMillis = down.uptimeMillis, position = down.position)
             var dragging = false
             while (true) {
                 val event = awaitPointerEvent()
                 val change = event.changes.firstOrNull { it.id == down.id } ?: break
-                tracker.addPosition(change.uptimeMillis, change.position)
+                tracker.addPosition(timeMillis = change.uptimeMillis, position = change.position)
                 if (!change.pressed) {
                     if (dragging) {
                         change.consume()

@@ -32,13 +32,17 @@ class MonsterDetailViewModelTest {
     @Test
     fun loadsTheMonsterForItsIndex() = runTest(dispatcher) {
         val repository = FakeMonsterRepository()
-        val viewModel = MonsterDetailViewModel("goblin", repository, FakeFavoriteRepository())
+        val viewModel = MonsterDetailViewModel(
+            index = "goblin",
+            repository = repository,
+            favorites = FakeFavoriteRepository(),
+        )
 
         viewModel.state.test {
-            assertEquals(MonsterDetailUiState.Loading, awaitItem())
-            assertEquals(MonsterDetailUiState.Content(PreviewMonsters.goblin), awaitItem())
+            assertEquals(expected = MonsterDetailUiState.Loading, actual = awaitItem())
+            assertEquals(expected = MonsterDetailUiState.Content(PreviewMonsters.goblin), actual = awaitItem())
         }
-        assertEquals(listOf("goblin"), repository.detailCalls)
+        assertEquals(expected = listOf("goblin"), actual = repository.detailCalls)
     }
 
     @Test
@@ -46,55 +50,85 @@ class MonsterDetailViewModelTest {
         val repository = FakeMonsterRepository(
             detailResults = listOf(DataResult.Failure(DataError.NotFound), DataResult.Success(PreviewMonsters.goblin)),
         )
-        val viewModel = MonsterDetailViewModel("goblin", repository, FakeFavoriteRepository())
+        val viewModel = MonsterDetailViewModel(
+            index = "goblin",
+            repository = repository,
+            favorites = FakeFavoriteRepository(),
+        )
 
         viewModel.state.test {
-            assertEquals(MonsterDetailUiState.Loading, awaitItem())
-            assertEquals(MonsterDetailUiState.Error(DataError.NotFound), awaitItem())
+            assertEquals(expected = MonsterDetailUiState.Loading, actual = awaitItem())
+            assertEquals(expected = MonsterDetailUiState.Error(DataError.NotFound), actual = awaitItem())
 
             viewModel.onAction(MonsterDetailAction.Retry)
 
-            assertEquals(MonsterDetailUiState.Loading, awaitItem())
-            assertEquals(MonsterDetailUiState.Content(PreviewMonsters.goblin), awaitItem())
+            assertEquals(expected = MonsterDetailUiState.Loading, actual = awaitItem())
+            assertEquals(expected = MonsterDetailUiState.Content(PreviewMonsters.goblin), actual = awaitItem())
         }
     }
 
     @Test
     fun aSavedMonsterIsShownAsFavorite() = runTest(dispatcher) {
-        val favorites = FakeFavoriteRepository(listOf(Favorite(FavoriteKind.Monster, "goblin", "Goblin")))
-        val viewModel = MonsterDetailViewModel("goblin", FakeMonsterRepository(), favorites)
+        val favorites = FakeFavoriteRepository(
+            listOf(Favorite(kind = FavoriteKind.Monster, index = "goblin", name = "Goblin")),
+        )
+        val viewModel = MonsterDetailViewModel(
+            index = "goblin",
+            repository = FakeMonsterRepository(),
+            favorites = favorites,
+        )
         advanceUntilIdle()
 
-        assertEquals(MonsterDetailUiState.Content(PreviewMonsters.goblin, isFavorite = true), viewModel.state.value)
+        assertEquals(
+            expected = MonsterDetailUiState.Content(PreviewMonsters.goblin, isFavorite = true),
+            actual = viewModel.state.value,
+        )
     }
 
     @Test
     fun togglingSavesAndRemovesTheMonster() = runTest(dispatcher) {
         val favorites = FakeFavoriteRepository()
-        val viewModel = MonsterDetailViewModel("goblin", FakeMonsterRepository(), favorites)
+        val viewModel = MonsterDetailViewModel(
+            index = "goblin",
+            repository = FakeMonsterRepository(),
+            favorites = favorites,
+        )
         advanceUntilIdle()
 
         viewModel.onAction(MonsterDetailAction.ToggleFavorite)
         advanceUntilIdle()
 
-        assertEquals(listOf(Favorite(FavoriteKind.Monster, "goblin", "Goblin")), favorites.current)
-        assertEquals(MonsterDetailUiState.Content(PreviewMonsters.goblin, isFavorite = true), viewModel.state.value)
+        assertEquals(
+            expected = listOf(Favorite(kind = FavoriteKind.Monster, index = "goblin", name = "Goblin")),
+            actual = favorites.current,
+        )
+        assertEquals(
+            expected = MonsterDetailUiState.Content(PreviewMonsters.goblin, isFavorite = true),
+            actual = viewModel.state.value,
+        )
 
         viewModel.onAction(MonsterDetailAction.ToggleFavorite)
         advanceUntilIdle()
 
-        assertEquals(emptyList(), favorites.current)
-        assertEquals(MonsterDetailUiState.Content(PreviewMonsters.goblin, isFavorite = false), viewModel.state.value)
+        assertEquals(expected = emptyList(), actual = favorites.current)
+        assertEquals(
+            expected = MonsterDetailUiState.Content(PreviewMonsters.goblin, isFavorite = false),
+            actual = viewModel.state.value,
+        )
     }
 
     @Test
     fun togglingBeforeTheMonsterLoadsDoesNothing() = runTest(dispatcher) {
         val favorites = FakeFavoriteRepository()
-        val viewModel = MonsterDetailViewModel("goblin", FakeMonsterRepository(), favorites)
+        val viewModel = MonsterDetailViewModel(
+            index = "goblin",
+            repository = FakeMonsterRepository(),
+            favorites = favorites,
+        )
 
         viewModel.onAction(MonsterDetailAction.ToggleFavorite)
         advanceUntilIdle()
 
-        assertEquals(emptyList(), favorites.current)
+        assertEquals(expected = emptyList(), actual = favorites.current)
     }
 }
