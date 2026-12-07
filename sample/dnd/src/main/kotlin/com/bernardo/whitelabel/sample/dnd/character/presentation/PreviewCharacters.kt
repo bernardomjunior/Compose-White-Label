@@ -83,7 +83,7 @@ internal object PreviewCharacters {
         origin = CharacterOrigin(
             race = elf,
             characterClass = wizard,
-            background = acolyte
+            background = acolyte,
         ),
         method = ScoreMethod.StandardArray,
         baseScores = wizardScores,
