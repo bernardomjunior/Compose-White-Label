@@ -23,7 +23,10 @@ import kotlin.test.assertEquals
 class ReferenceViewModelTest {
 
     private val dispatcher = StandardTestDispatcher()
-    private val conditions = listOf(ReferenceEntry("blinded", "Blinded"), ReferenceEntry("prone", "Prone"))
+    private val conditions = listOf(
+        ReferenceEntry(index = "blinded", name = "Blinded"),
+        ReferenceEntry(index = "prone", name = "Prone"),
+    )
 
     @BeforeTest
     fun setUp() = Dispatchers.setMain(dispatcher)
@@ -36,12 +39,15 @@ class ReferenceViewModelTest {
         val repository = FakeReferenceRepository()
         val viewModel = ReferenceViewModel(repository)
 
-        assertEquals(ReferenceListState.Loading, viewModel.state.value.list)
+        assertEquals(expected = ReferenceListState.Loading, actual = viewModel.state.value.list)
         advanceUntilIdle()
 
-        assertEquals(ReferenceKind.Classes, viewModel.state.value.kind)
-        assertEquals(ReferenceListState.Content(PreviewReference.classes), viewModel.state.value.list)
-        assertEquals(listOf(ReferenceKind.Classes), repository.listCalls)
+        assertEquals(expected = ReferenceKind.Classes, actual = viewModel.state.value.kind)
+        assertEquals(
+            expected = ReferenceListState.Content(PreviewReference.classes),
+            actual = viewModel.state.value.list,
+        )
+        assertEquals(expected = listOf(ReferenceKind.Classes), actual = repository.listCalls)
     }
 
     @Test
@@ -54,9 +60,12 @@ class ReferenceViewModelTest {
         viewModel.onAction(ReferenceAction.KindSelected(ReferenceKind.Conditions))
         advanceUntilIdle()
 
-        assertEquals(ReferenceKind.Conditions, viewModel.state.value.kind)
-        assertEquals(ReferenceListState.Content(conditions), viewModel.state.value.list)
-        assertEquals(listOf(ReferenceKind.Classes, ReferenceKind.Conditions), repository.listCalls)
+        assertEquals(expected = ReferenceKind.Conditions, actual = viewModel.state.value.kind)
+        assertEquals(expected = ReferenceListState.Content(conditions), actual = viewModel.state.value.list)
+        assertEquals(
+            expected = listOf(ReferenceKind.Classes, ReferenceKind.Conditions),
+            actual = repository.listCalls,
+        )
     }
 
     @Test
@@ -85,13 +94,13 @@ class ReferenceViewModelTest {
         runCurrent()
 
         // The new kind is selected, its request is still waiting, and the old list is gone.
-        assertEquals(ReferenceKind.Conditions, viewModel.state.value.kind)
-        assertEquals(ReferenceListState.Loading, viewModel.state.value.list)
+        assertEquals(expected = ReferenceKind.Conditions, actual = viewModel.state.value.kind)
+        assertEquals(expected = ReferenceListState.Loading, actual = viewModel.state.value.list)
 
         gate.complete(Unit)
         advanceUntilIdle()
 
-        assertEquals(ReferenceListState.Content(conditions), viewModel.state.value.list)
+        assertEquals(expected = ReferenceListState.Content(conditions), actual = viewModel.state.value.list)
     }
 
     @Test
@@ -103,7 +112,7 @@ class ReferenceViewModelTest {
         viewModel.onAction(ReferenceAction.KindSelected(ReferenceKind.Classes))
         advanceUntilIdle()
 
-        assertEquals(1, repository.listCalls.size)
+        assertEquals(expected = 1, actual = repository.listCalls.size)
     }
 
     @Test
@@ -115,12 +124,12 @@ class ReferenceViewModelTest {
         viewModel.onAction(ReferenceAction.QueryChanged(" WIZ "))
         advanceUntilIdle()
 
-        assertEquals(" WIZ ", viewModel.state.value.query)
+        assertEquals(expected = " WIZ ", actual = viewModel.state.value.query)
         assertEquals(
-            ReferenceListState.Content(listOf(ReferenceEntry("wizard", "Wizard"))),
-            viewModel.state.value.list,
+            expected = ReferenceListState.Content(listOf(ReferenceEntry(index = "wizard", name = "Wizard"))),
+            actual = viewModel.state.value.list,
         )
-        assertEquals(1, repository.listCalls.size)
+        assertEquals(expected = 1, actual = repository.listCalls.size)
     }
 
     @Test
@@ -130,30 +139,39 @@ class ReferenceViewModelTest {
 
         viewModel.onAction(ReferenceAction.QueryChanged("zzz"))
         advanceUntilIdle()
-        assertEquals(ReferenceListState.Empty, viewModel.state.value.list)
+        assertEquals(expected = ReferenceListState.Empty, actual = viewModel.state.value.list)
 
         viewModel.onAction(ReferenceAction.QueryChanged(""))
         advanceUntilIdle()
-        assertEquals(ReferenceListState.Content(PreviewReference.classes), viewModel.state.value.list)
+        assertEquals(
+            expected = ReferenceListState.Content(PreviewReference.classes),
+            actual = viewModel.state.value.list,
+        )
     }
 
     @Test
     fun theSearchStartsClosedAndClosingItClearsTheSearch() = runTest(dispatcher) {
         val viewModel = ReferenceViewModel(FakeReferenceRepository())
         advanceUntilIdle()
-        assertEquals(false, viewModel.state.value.isSearchOpen)
+        assertEquals(expected = false, actual = viewModel.state.value.isSearchOpen)
 
         viewModel.onAction(ReferenceAction.SearchOpened)
         viewModel.onAction(ReferenceAction.QueryChanged("wiz"))
         advanceUntilIdle()
-        assertEquals(true, viewModel.state.value.isSearchOpen)
-        assertEquals(ReferenceListState.Content(listOf(ReferenceEntry("wizard", "Wizard"))), viewModel.state.value.list)
+        assertEquals(expected = true, actual = viewModel.state.value.isSearchOpen)
+        assertEquals(
+            expected = ReferenceListState.Content(listOf(ReferenceEntry(index = "wizard", name = "Wizard"))),
+            actual = viewModel.state.value.list,
+        )
 
         viewModel.onAction(ReferenceAction.SearchClosed)
         advanceUntilIdle()
-        assertEquals(false, viewModel.state.value.isSearchOpen)
-        assertEquals("", viewModel.state.value.query)
-        assertEquals(ReferenceListState.Content(PreviewReference.classes), viewModel.state.value.list)
+        assertEquals(expected = false, actual = viewModel.state.value.isSearchOpen)
+        assertEquals(expected = "", actual = viewModel.state.value.query)
+        assertEquals(
+            expected = ReferenceListState.Content(PreviewReference.classes),
+            actual = viewModel.state.value.list,
+        )
     }
 
     @Test
@@ -167,7 +185,10 @@ class ReferenceViewModelTest {
         viewModel.onAction(ReferenceAction.KindSelected(ReferenceKind.Conditions))
         advanceUntilIdle()
 
-        assertEquals(ReferenceListState.Content(listOf(ReferenceEntry("prone", "Prone"))), viewModel.state.value.list)
+        assertEquals(
+            expected = ReferenceListState.Content(listOf(ReferenceEntry(index = "prone", name = "Prone"))),
+            actual = viewModel.state.value.list,
+        )
     }
 
     @Test
@@ -182,19 +203,25 @@ class ReferenceViewModelTest {
         )
         val viewModel = ReferenceViewModel(repository)
         advanceUntilIdle()
-        assertEquals(ReferenceListState.Error(DataError.Network), viewModel.state.value.list)
+        assertEquals(expected = ReferenceListState.Error(DataError.Network), actual = viewModel.state.value.list)
 
         viewModel.onAction(ReferenceAction.Retry)
         advanceUntilIdle()
 
-        assertEquals(ReferenceListState.Content(PreviewReference.classes), viewModel.state.value.list)
-        assertEquals(2, repository.listCalls.size)
+        assertEquals(
+            expected = ReferenceListState.Content(PreviewReference.classes),
+            actual = viewModel.state.value.list,
+        )
+        assertEquals(expected = 2, actual = repository.listCalls.size)
     }
 
     @Test
     fun keysRoundTrip() {
-        assertEquals("Classes/wizard", entryKey(ReferenceKind.Classes, "wizard"))
-        assertEquals(ReferenceKind.Rules to "time", parseEntryKey(entryKey(ReferenceKind.Rules, "time")))
-        assertEquals(null, parseEntryKey("Spells/fireball"))
+        assertEquals(expected = "Classes/wizard", actual = entryKey(kind = ReferenceKind.Classes, index = "wizard"))
+        assertEquals(
+            expected = ReferenceKind.Rules to "time",
+            actual = parseEntryKey(entryKey(kind = ReferenceKind.Rules, index = "time")),
+        )
+        assertEquals(expected = null, actual = parseEntryKey("Spells/fireball"))
     }
 }

@@ -1,12 +1,8 @@
 package com.bernardo.whitelabel.sample.dnd.character.data
 
-import androidx.room.Room
-import androidx.sqlite.driver.bundled.BundledSQLiteDriver
 import com.bernardo.whitelabel.sample.dnd.character.presentation.PreviewCharacters
-import com.bernardo.whitelabel.sample.dnd.common.data.db.DndDatabase
-import kotlinx.coroutines.ExperimentalCoroutinesApi
+import com.bernardo.whitelabel.sample.dnd.common.data.db.inMemoryDndDatabase
 import kotlinx.coroutines.flow.first
-import kotlinx.coroutines.test.UnconfinedTestDispatcher
 import kotlinx.coroutines.test.runTest
 import kotlin.test.AfterTest
 import kotlin.test.Test
@@ -15,13 +11,9 @@ import kotlin.test.assertNull
 import kotlin.test.assertTrue
 
 /** Runs the real Room database (in memory, bundled SQLite) on the JVM. */
-@OptIn(ExperimentalCoroutinesApi::class)
 class CharacterRepositoryImplTest {
 
-    private val database = Room.inMemoryDatabaseBuilder<DndDatabase>()
-        .setDriver(BundledSQLiteDriver())
-        .setQueryCoroutineContext(UnconfinedTestDispatcher())
-        .build()
+    private val database = inMemoryDndDatabase()
 
     private var clock = 0L
     private val repository = CharacterRepositoryImpl(dao = database.characterDao(), now = { ++clock })

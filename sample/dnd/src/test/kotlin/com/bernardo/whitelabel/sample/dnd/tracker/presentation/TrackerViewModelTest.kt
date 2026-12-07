@@ -48,14 +48,20 @@ class TrackerViewModelTest {
     fun tearDown() = Dispatchers.resetMain()
 
     private val goblin = PreviewMonsters.goblin
-    private val goblinEntry = EncounterEntry(goblin.index, goblin.name, goblin.challengeRating, goblin.xp, count = 1)
+    private val goblinEntry = EncounterEntry(
+        index = goblin.index,
+        name = goblin.name,
+        challengeRating = goblin.challengeRating,
+        xp = goblin.xp,
+        count = 1,
+    )
 
     private fun viewModel(
         repository: CombatRepository = FakeCombatRepository(),
         monsters: FakeMonsterRepository = FakeMonsterRepository(),
         characters: FakeCharacterRepository = FakeCharacterRepository(),
         roll: () -> Int = { 10 },
-    ) = TrackerViewModel(repository, monsters, characters, roll)
+    ) = TrackerViewModel(repository = repository, monsters = monsters, characters = characters, rollD20 = roll)
 
     @Test
     fun readsTheSavedFightOnStart() = runTest(dispatcher) {
@@ -77,7 +83,7 @@ class TrackerViewModelTest {
         advanceUntilIdle()
 
         assertTrue(viewModel.state.value.isLoaded)
-        assertEquals(saved, viewModel.state.value.combat)
+        assertEquals(expected = saved, actual = viewModel.state.value.combat)
     }
 
     @Test
@@ -86,17 +92,20 @@ class TrackerViewModelTest {
         advanceUntilIdle()
 
         viewModel.onAction(TrackerAction.AddEncounter(listOf(goblinEntry.copy(count = 2))))
-        assertEquals(listOf("Goblin"), viewModel.state.value.loading)
+        assertEquals(expected = listOf("Goblin"), actual = viewModel.state.value.loading)
         advanceUntilIdle()
 
         val combatants = viewModel.state.value.combat.combatants
-        assertEquals(listOf("Goblin 1", "Goblin 2"), combatants.map { it.name })
-        assertEquals(listOf(7, 7), combatants.map { it.maxHitPoints })
+        assertEquals(expected = listOf("Goblin 1", "Goblin 2"), actual = combatants.map { it.name })
+        assertEquals(expected = listOf(7, 7), actual = combatants.map { it.maxHitPoints })
         // Dexterity 14 is a +2 modifier; the goblin's armor class is 15.
-        assertEquals(listOf(2, 2), combatants.map { it.dexModifier })
-        assertEquals(listOf(15, 15), combatants.map { it.armorClass })
-        assertEquals(listOf(CombatantKind.Monster, CombatantKind.Monster), combatants.map { it.kind })
-        assertEquals(emptyList(), viewModel.state.value.loading)
+        assertEquals(expected = listOf(2, 2), actual = combatants.map { it.dexModifier })
+        assertEquals(expected = listOf(15, 15), actual = combatants.map { it.armorClass })
+        assertEquals(
+            expected = listOf(CombatantKind.Monster, CombatantKind.Monster),
+            actual = combatants.map { it.kind },
+        )
+        assertEquals(expected = emptyList(), actual = viewModel.state.value.loading)
     }
 
     @Test
@@ -104,12 +113,15 @@ class TrackerViewModelTest {
         val viewModel = viewModel()
         advanceUntilIdle()
 
-        viewModel.onAction(TrackerAction.AddMonster("goblin", "Goblin"))
+        viewModel.onAction(TrackerAction.AddMonster(index = "goblin", name = "Goblin"))
         advanceUntilIdle()
-        viewModel.onAction(TrackerAction.AddMonster("goblin", "Goblin"))
+        viewModel.onAction(TrackerAction.AddMonster(index = "goblin", name = "Goblin"))
         advanceUntilIdle()
 
-        assertEquals(listOf("Goblin", "Goblin 2"), viewModel.state.value.combat.combatants.map { it.name })
+        assertEquals(
+            expected = listOf("Goblin", "Goblin 2"),
+            actual = viewModel.state.value.combat.combatants.map { it.name },
+        )
     }
 
     @Test
@@ -118,12 +130,12 @@ class TrackerViewModelTest {
         val viewModel = viewModel(monsters = monsters)
         advanceUntilIdle()
 
-        viewModel.onAction(TrackerAction.AddMonster("goblin", "Goblin"))
+        viewModel.onAction(TrackerAction.AddMonster(index = "goblin", name = "Goblin"))
         advanceUntilIdle()
 
-        assertEquals(DataError.Network, viewModel.state.value.error)
-        assertEquals(emptyList(), viewModel.state.value.combat.combatants)
-        assertEquals(emptyList(), viewModel.state.value.loading)
+        assertEquals(expected = DataError.Network, actual = viewModel.state.value.error)
+        assertEquals(expected = emptyList(), actual = viewModel.state.value.combat.combatants)
+        assertEquals(expected = emptyList(), actual = viewModel.state.value.loading)
 
         viewModel.onAction(TrackerAction.DismissError)
         assertNull(viewModel.state.value.error)
@@ -134,17 +146,17 @@ class TrackerViewModelTest {
         val elara = PreviewCharacters.elara.copy(id = 1)
         val viewModel = viewModel(characters = FakeCharacterRepository(listOf(elara)))
         advanceUntilIdle()
-        assertEquals(listOf(elara), viewModel.state.value.characters)
+        assertEquals(expected = listOf(elara), actual = viewModel.state.value.characters)
 
         viewModel.onAction(TrackerAction.AddCharacter(1))
         advanceUntilIdle()
 
         val added = viewModel.state.value.combat.combatants.single()
-        assertEquals(elara.name, added.name)
-        assertEquals(CombatantKind.Character, added.kind)
-        assertEquals(elara.maxHitPoints, added.maxHitPoints)
-        assertEquals(elara.maxHitPoints, added.hitPoints)
-        assertEquals(elara.armorClass, added.armorClass)
+        assertEquals(expected = elara.name, actual = added.name)
+        assertEquals(expected = CombatantKind.Character, actual = added.kind)
+        assertEquals(expected = elara.maxHitPoints, actual = added.maxHitPoints)
+        assertEquals(expected = elara.maxHitPoints, actual = added.hitPoints)
+        assertEquals(expected = elara.armorClass, actual = added.armorClass)
     }
 
     @Test
@@ -155,14 +167,14 @@ class TrackerViewModelTest {
         viewModel.onAction(TrackerAction.AddCharacter(99))
         advanceUntilIdle()
 
-        assertEquals(emptyList(), viewModel.state.value.combat.combatants)
+        assertEquals(expected = emptyList(), actual = viewModel.state.value.combat.combatants)
     }
 
     @Test
     fun startingRollsTheMissingInitiativesAndGivesTheFirstTurn() = runTest(dispatcher) {
         val viewModel = viewModel(roll = { 12 })
         advanceUntilIdle()
-        viewModel.onAction(TrackerAction.AddMonster("goblin", "Goblin"))
+        viewModel.onAction(TrackerAction.AddMonster(index = "goblin", name = "Goblin"))
         advanceUntilIdle()
 
         viewModel.onAction(TrackerAction.Start)
@@ -171,8 +183,8 @@ class TrackerViewModelTest {
         val combat = viewModel.state.value.combat
         assertTrue(combat.started)
         // d20 12 plus the goblin's +2 Dexterity.
-        assertEquals(14, combat.combatants.single().initiative)
-        assertEquals("Goblin", combat.active?.name)
+        assertEquals(expected = 14, actual = combat.combatants.single().initiative)
+        assertEquals(expected = "Goblin", actual = combat.active?.name)
     }
 
     @Test
@@ -202,8 +214,8 @@ class TrackerViewModelTest {
         viewModel.onAction(TrackerAction.SetInitiative(id = first, initiative = 1))
         viewModel.onAction(TrackerAction.Remove(combat.active!!.id))
         advanceUntilIdle()
-        assertEquals(7, viewModel.state.value.combat.combatants.single().hitPoints)
-        assertEquals(1, viewModel.state.value.combat.combatants.single().initiative)
+        assertEquals(expected = 7, actual = viewModel.state.value.combat.combatants.single().hitPoints)
+        assertEquals(expected = 1, actual = viewModel.state.value.combat.combatants.single().initiative)
 
         viewModel.onAction(TrackerAction.End)
         advanceUntilIdle()
@@ -211,7 +223,7 @@ class TrackerViewModelTest {
 
         viewModel.onAction(TrackerAction.Clear)
         advanceUntilIdle()
-        assertEquals(Combat(), viewModel.state.value.combat)
+        assertEquals(expected = Combat(), actual = viewModel.state.value.combat)
     }
 
     @Test
@@ -246,7 +258,7 @@ class TrackerViewModelTest {
         val viewModel = viewModel(FakeCombatRepository(saved))
 
         // Sent at once, before the first read finished.
-        viewModel.onAction(TrackerAction.Damage(1, 2))
+        viewModel.onAction(TrackerAction.Damage(id = 1, amount = 2))
         advanceUntilIdle()
 
         assertEquals(expected = 3, actual = viewModel.state.value.combat.combatants.single().hitPoints)

@@ -24,8 +24,8 @@ import kotlin.test.assertIs
 class FavoritesViewModelTest {
 
     private val dispatcher = StandardTestDispatcher()
-    private val goblin = Favorite(FavoriteKind.Monster, "goblin", "Goblin")
-    private val fireball = Favorite(FavoriteKind.Spell, "fireball", "Fireball", level = 3)
+    private val goblin = Favorite(kind = FavoriteKind.Monster, index = "goblin", name = "Goblin")
+    private val fireball = Favorite(kind = FavoriteKind.Spell, index = "fireball", name = "Fireball", level = 3)
 
     @BeforeTest
     fun setUp() = Dispatchers.setMain(dispatcher)
@@ -35,36 +35,39 @@ class FavoritesViewModelTest {
 
     @Test
     fun startsLoadingThenShowsTheEmptyState() = runTest(dispatcher) {
-        val viewModel = FavoritesViewModel(FakeFavoriteRepository(), FakeMonsterRepository())
+        val viewModel = FavoritesViewModel(favorites = FakeFavoriteRepository(), monsters = FakeMonsterRepository())
 
-        assertEquals(FavoritesUiState.Loading, viewModel.state.value)
+        assertEquals(expected = FavoritesUiState.Loading, actual = viewModel.state.value)
         advanceUntilIdle()
 
-        assertEquals(FavoritesUiState.Empty, viewModel.state.value)
+        assertEquals(expected = FavoritesUiState.Empty, actual = viewModel.state.value)
     }
 
     @Test
     fun groupsFavoritesByKind() = runTest(dispatcher) {
-        val viewModel = FavoritesViewModel(FakeFavoriteRepository(listOf(fireball, goblin)), FakeMonsterRepository())
+        val viewModel = FavoritesViewModel(
+            favorites = FakeFavoriteRepository(listOf(fireball, goblin)),
+            monsters = FakeMonsterRepository(),
+        )
         advanceUntilIdle()
 
         assertEquals(
-            FavoritesUiState.Content(monsters = listOf(goblin), spells = listOf(fireball)),
-            viewModel.state.value,
+            expected = FavoritesUiState.Content(monsters = listOf(goblin), spells = listOf(fireball)),
+            actual = viewModel.state.value,
         )
     }
 
     @Test
     fun removingTheLastFavoriteShowsTheEmptyState() = runTest(dispatcher) {
         val favorites = FakeFavoriteRepository(listOf(goblin))
-        val viewModel = FavoritesViewModel(favorites, FakeMonsterRepository())
+        val viewModel = FavoritesViewModel(favorites = favorites, monsters = FakeMonsterRepository())
         advanceUntilIdle()
 
         viewModel.onAction(FavoritesAction.Remove(goblin))
         advanceUntilIdle()
 
-        assertEquals(emptyList(), favorites.current)
-        assertEquals(FavoritesUiState.Empty, viewModel.state.value)
+        assertEquals(expected = emptyList(), actual = favorites.current)
+        assertEquals(expected = FavoritesUiState.Empty, actual = viewModel.state.value)
     }
 
     @Test
@@ -74,7 +77,7 @@ class FavoritesViewModelTest {
                 DataResult.Success(PreviewMonsters.goblin.copy(imageUrl = "https://example.test/goblin.png")),
             ),
         )
-        val viewModel = FavoritesViewModel(FakeFavoriteRepository(listOf(goblin)), monsters)
+        val viewModel = FavoritesViewModel(favorites = FakeFavoriteRepository(listOf(goblin)), monsters = monsters)
         advanceUntilIdle()
 
         viewModel.onAction(FavoritesAction.MonsterShown("goblin"))
@@ -82,14 +85,14 @@ class FavoritesViewModelTest {
         advanceUntilIdle()
 
         val content = assertIs<FavoritesUiState.Content>(viewModel.state.value)
-        assertEquals(mapOf("goblin" to "https://example.test/goblin.png"), content.monsterImages)
-        assertEquals(listOf("goblin"), monsters.detailCalls)
+        assertEquals(expected = mapOf("goblin" to "https://example.test/goblin.png"), actual = content.monsterImages)
+        assertEquals(expected = listOf("goblin"), actual = monsters.detailCalls)
     }
 
     @Test
     fun aFailedPictureLookupIsTriedAgain() = runTest(dispatcher) {
         val monsters = FakeMonsterRepository(detailResults = listOf(DataResult.Failure(DataError.Network)))
-        val viewModel = FavoritesViewModel(FakeFavoriteRepository(listOf(goblin)), monsters)
+        val viewModel = FavoritesViewModel(favorites = FakeFavoriteRepository(listOf(goblin)), monsters = monsters)
         advanceUntilIdle()
 
         viewModel.onAction(FavoritesAction.MonsterShown("goblin"))
@@ -97,13 +100,13 @@ class FavoritesViewModelTest {
         viewModel.onAction(FavoritesAction.MonsterShown("goblin"))
         advanceUntilIdle()
 
-        assertEquals(listOf("goblin", "goblin"), monsters.detailCalls)
+        assertEquals(expected = listOf("goblin", "goblin"), actual = monsters.detailCalls)
     }
 
     @Test
     fun keysRoundTrip() {
-        assertEquals("Monster/goblin", goblin.key())
-        assertEquals(FavoriteKind.Spell to "fireball", parseFavoriteKey(fireball.key()))
-        assertEquals(null, parseFavoriteKey("Dragon/goblin"))
+        assertEquals(expected = "Monster/goblin", actual = goblin.key())
+        assertEquals(expected = FavoriteKind.Spell to "fireball", actual = parseFavoriteKey(fireball.key()))
+        assertEquals(expected = null, actual = parseFavoriteKey("Dragon/goblin"))
     }
 }
