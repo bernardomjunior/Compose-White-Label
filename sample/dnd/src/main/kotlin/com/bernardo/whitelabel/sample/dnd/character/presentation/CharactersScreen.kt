@@ -25,7 +25,7 @@ import com.bernardo.whitelabel.core.ui.components.LoadingState
 import com.bernardo.whitelabel.core.ui.components.pageListItemColors
 import com.bernardo.whitelabel.core.ui.layout.AppLazyColumn
 import com.bernardo.whitelabel.core.ui.theme.PreviewTheme
-import com.bernardo.whitelabel.sample.dnd.character.domain.Character
+import com.bernardo.whitelabel.sample.dnd.character.domain.CharacterModel
 import com.bernardo.whitelabel.sample.dnd.common.presentation.Monogram
 import com.bernardo.whitelabel.sample.dnd.generated.resources.Res
 import com.bernardo.whitelabel.sample.dnd.generated.resources.character_new
@@ -100,7 +100,7 @@ fun CharactersScreen(
 
 @Composable
 private fun CharacterList(
-    characters: List<Character>,
+    characters: List<CharacterModel>,
     selectedKey: String?,
     onCharacterClick: (Long) -> Unit,
     modifier: Modifier = Modifier,

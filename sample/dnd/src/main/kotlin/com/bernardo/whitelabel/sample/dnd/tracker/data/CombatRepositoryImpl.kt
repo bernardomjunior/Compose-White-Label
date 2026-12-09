@@ -4,11 +4,11 @@ import androidx.datastore.core.DataStore
 import androidx.datastore.preferences.core.Preferences
 import androidx.datastore.preferences.core.edit
 import androidx.datastore.preferences.core.stringPreferencesKey
-import com.bernardo.whitelabel.sample.dnd.tracker.domain.Combat
 import com.bernardo.whitelabel.sample.dnd.tracker.domain.CombatCondition
+import com.bernardo.whitelabel.sample.dnd.tracker.domain.CombatModel
 import com.bernardo.whitelabel.sample.dnd.tracker.domain.CombatRepository
-import com.bernardo.whitelabel.sample.dnd.tracker.domain.Combatant
 import com.bernardo.whitelabel.sample.dnd.tracker.domain.CombatantKind
+import com.bernardo.whitelabel.sample.dnd.tracker.domain.CombatantModel
 import kotlinx.coroutines.flow.first
 import kotlinx.serialization.Serializable
 import kotlinx.serialization.json.Json
@@ -19,16 +19,16 @@ import kotlinx.serialization.json.Json
  */
 internal class CombatRepositoryImpl(private val dataStore: DataStore<Preferences>) : CombatRepository {
 
-    override suspend fun load(): Combat {
-        val text = dataStore.data.first()[COMBAT] ?: return Combat()
+    override suspend fun load(): CombatModel {
+        val text = dataStore.data.first()[COMBAT] ?: return CombatModel()
         return try {
             json.decodeFromString<CombatDto>(text).toCombat()
         } catch (_: Exception) {
-            Combat()
+            CombatModel()
         }
     }
 
-    override suspend fun save(combat: Combat) {
+    override suspend fun save(combat: CombatModel) {
         dataStore.edit { it[COMBAT] = json.encodeToString(CombatDto.from(combat)) }
     }
 
@@ -46,12 +46,12 @@ internal data class CombatDto(
     val activeId: Int? = null,
     val nextId: Int = 1,
 ) {
-    fun toCombat(): Combat {
+    fun toCombat(): CombatModel {
         // Ids must stay unique and below nextId, or new combatants could collide with saved ones.
         val list = combatants.map { it.toCombatant() }
         val safeNextId = maxOf(a = nextId, b = (list.maxOfOrNull { it.id } ?: 0) + 1)
         val active = activeId?.takeIf { id -> list.any { it.id == id } }
-        return Combat(
+        return CombatModel(
             combatants = list,
             started = started && active != null,
             round = round.coerceAtLeast(1),
@@ -61,7 +61,7 @@ internal data class CombatDto(
     }
 
     companion object {
-        fun from(combat: Combat) = CombatDto(
+        fun from(combat: CombatModel) = CombatDto(
             combatants = combat.combatants.map(CombatantDto::from),
             started = combat.started,
             round = combat.round,
@@ -83,7 +83,7 @@ internal data class CombatantDto(
     val armorClass: Int? = null,
     val conditions: List<String> = emptyList(),
 ) {
-    fun toCombatant() = Combatant(
+    fun toCombatant() = CombatantModel(
         id = id,
         name = name,
         kind = CombatantKind.entries.firstOrNull { it.name == kind } ?: CombatantKind.Monster,
@@ -96,7 +96,7 @@ internal data class CombatantDto(
     )
 
     companion object {
-        fun from(combatant: Combatant) = CombatantDto(
+        fun from(combatant: CombatantModel) = CombatantDto(
             id = combatant.id,
             name = combatant.name,
             kind = combatant.kind.name,

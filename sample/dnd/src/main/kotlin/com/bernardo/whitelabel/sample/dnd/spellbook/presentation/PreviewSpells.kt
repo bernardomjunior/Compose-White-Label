@@ -1,19 +1,19 @@
 package com.bernardo.whitelabel.sample.dnd.spellbook.presentation
 
-import com.bernardo.whitelabel.sample.dnd.spellbook.domain.Spell
-import com.bernardo.whitelabel.sample.dnd.spellbook.domain.SpellSummary
+import com.bernardo.whitelabel.sample.dnd.spellbook.domain.SpellModel
+import com.bernardo.whitelabel.sample.dnd.spellbook.domain.SpellSummaryModel
 
 /** Hardcoded sample data for previews and tests only. */
 internal object PreviewSpells {
 
     val summaries = listOf(
-        SpellSummary(index = "fire-bolt", name = "Fire Bolt", level = 0),
-        SpellSummary(index = "magic-missile", name = "Magic Missile", level = 1),
-        SpellSummary(index = "fireball", name = "Fireball", level = 3),
-        SpellSummary(index = "wish", name = "Wish", level = 9),
+        SpellSummaryModel(index = "fire-bolt", name = "Fire Bolt", level = 0),
+        SpellSummaryModel(index = "magic-missile", name = "Magic Missile", level = 1),
+        SpellSummaryModel(index = "fireball", name = "Fireball", level = 3),
+        SpellSummaryModel(index = "wish", name = "Wish", level = 9),
     )
 
-    val fireball = Spell(
+    val fireball = SpellModel(
         index = "fireball",
         name = "Fireball",
         level = 3,

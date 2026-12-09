@@ -1,12 +1,12 @@
 package com.bernardo.whitelabel.sample.dnd.character.presentation
 
 import com.bernardo.whitelabel.sample.dnd.character.domain.AbilityScoreRules
-import com.bernardo.whitelabel.sample.dnd.character.domain.BackgroundOption
-import com.bernardo.whitelabel.sample.dnd.character.domain.Character
-import com.bernardo.whitelabel.sample.dnd.character.domain.CharacterOption
-import com.bernardo.whitelabel.sample.dnd.character.domain.CharacterOrigin
-import com.bernardo.whitelabel.sample.dnd.character.domain.ClassOption
-import com.bernardo.whitelabel.sample.dnd.character.domain.RaceOption
+import com.bernardo.whitelabel.sample.dnd.character.domain.BackgroundOptionModel
+import com.bernardo.whitelabel.sample.dnd.character.domain.CharacterModel
+import com.bernardo.whitelabel.sample.dnd.character.domain.CharacterOptionModel
+import com.bernardo.whitelabel.sample.dnd.character.domain.CharacterOriginModel
+import com.bernardo.whitelabel.sample.dnd.character.domain.ClassOptionModel
+import com.bernardo.whitelabel.sample.dnd.character.domain.RaceOptionModel
 import com.bernardo.whitelabel.sample.dnd.character.domain.ScoreMethod
 import com.bernardo.whitelabel.sample.dnd.character.domain.Skill
 import com.bernardo.whitelabel.sample.dnd.character.domain.SkillRules
@@ -20,7 +20,7 @@ enum class BuilderStep { Race, Class, Background, Abilities, Skills, Review }
 /** A list of races, classes or backgrounds to pick from. */
 sealed interface OptionList {
     data object Loading : OptionList
-    data class Ready(val options: List<CharacterOption>) : OptionList
+    data class Ready(val options: List<CharacterOptionModel>) : OptionList
     data class Failed(val error: DataError) : OptionList
 }
 
@@ -57,9 +57,9 @@ data class CharacterBuilderUiState(
     val races: OptionList = OptionList.Loading,
     val classes: OptionList = OptionList.Loading,
     val backgrounds: OptionList = OptionList.Loading,
-    val raceDetails: Map<String, Picked<RaceOption>> = emptyMap(),
-    val classDetails: Map<String, Picked<ClassOption>> = emptyMap(),
-    val backgroundDetails: Map<String, Picked<BackgroundOption>> = emptyMap(),
+    val raceDetails: Map<String, Picked<RaceOptionModel>> = emptyMap(),
+    val classDetails: Map<String, Picked<ClassOptionModel>> = emptyMap(),
+    val backgroundDetails: Map<String, Picked<BackgroundOptionModel>> = emptyMap(),
     val selectedRace: String? = null,
     val selectedClass: String? = null,
     val selectedBackground: String? = null,
@@ -72,11 +72,11 @@ data class CharacterBuilderUiState(
     val savedId: Long? = null,
 ) {
     /** The picked race and its loading state. */
-    val race: Picked<RaceOption> get() = raceDetails.pickedAt(selectedRace)
+    val race: Picked<RaceOptionModel> get() = raceDetails.pickedAt(selectedRace)
 
-    val characterClass: Picked<ClassOption> get() = classDetails.pickedAt(selectedClass)
+    val characterClass: Picked<ClassOptionModel> get() = classDetails.pickedAt(selectedClass)
 
-    val background: Picked<BackgroundOption> get() = backgroundDetails.pickedAt(selectedBackground)
+    val background: Picked<BackgroundOptionModel> get() = backgroundDetails.pickedAt(selectedBackground)
 
     /** Point-buy points still to spend, or null for the other methods. */
     val pointsLeft: Int?
@@ -116,7 +116,7 @@ data class CharacterBuilderUiState(
     fun isReachable(step: BuilderStep): Boolean = BuilderStep.entries.take(step.ordinal).all(::isComplete)
 
     /** The character as it would be saved (with the name typed so far), once every step is complete. */
-    val preview: Character?
+    val preview: CharacterModel?
         get() {
             val chosenRace = race.valueOrNull() ?: return null
             val chosenClass = characterClass.valueOrNull() ?: return null
@@ -124,7 +124,7 @@ data class CharacterBuilderUiState(
             if (!AbilityScoreRules.isValid(method = method, scores = scores) || !skillsValid) return null
             return buildCharacter(
                 name = name,
-                origin = CharacterOrigin(
+                origin = CharacterOriginModel(
                     race = chosenRace,
                     characterClass = chosenClass,
                     background = chosenBackground,

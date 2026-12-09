@@ -36,10 +36,10 @@ import com.bernardo.whitelabel.sample.dnd.common.presentation.StatCard
 import com.bernardo.whitelabel.sample.dnd.common.presentation.heading
 import com.bernardo.whitelabel.sample.dnd.common.presentation.message
 import com.bernardo.whitelabel.sample.dnd.encounter.domain.Difficulty
-import com.bernardo.whitelabel.sample.dnd.encounter.domain.EncounterAssessment
-import com.bernardo.whitelabel.sample.dnd.encounter.domain.EncounterEntry
+import com.bernardo.whitelabel.sample.dnd.encounter.domain.EncounterAssessmentModel
+import com.bernardo.whitelabel.sample.dnd.encounter.domain.EncounterEntryModel
 import com.bernardo.whitelabel.sample.dnd.encounter.domain.EncounterRules
-import com.bernardo.whitelabel.sample.dnd.encounter.domain.Party
+import com.bernardo.whitelabel.sample.dnd.encounter.domain.PartyModel
 import com.bernardo.whitelabel.sample.dnd.generated.resources.Res
 import com.bernardo.whitelabel.sample.dnd.generated.resources.encounter_add_monster
 import com.bernardo.whitelabel.sample.dnd.generated.resources.encounter_adjusted_xp
@@ -189,7 +189,7 @@ fun EncounterScreen(
 }
 
 @Composable
-private fun PartyCard(party: Party, onAction: (EncounterAction) -> Unit) {
+private fun PartyCard(party: PartyModel, onAction: (EncounterAction) -> Unit) {
     Card(modifier = Modifier.fillMaxWidth()) {
         Column(modifier = Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
             Text(
@@ -218,7 +218,7 @@ private fun PartyCard(party: Party, onAction: (EncounterAction) -> Unit) {
 }
 
 @Composable
-private fun AssessmentCard(assessment: EncounterAssessment) {
+private fun AssessmentCard(assessment: EncounterAssessmentModel) {
     val colors = MaterialTheme.colorScheme
     val (container, content) = when (assessment.difficulty) {
         Difficulty.Trivial, Difficulty.Easy -> colors.secondaryContainer to colors.onSecondaryContainer
@@ -297,7 +297,7 @@ private fun AssessmentCard(assessment: EncounterAssessment) {
 }
 
 @Composable
-private fun EntryRow(entry: EncounterEntry, onAction: (EncounterAction) -> Unit) {
+private fun EntryRow(entry: EncounterEntryModel, onAction: (EncounterAction) -> Unit) {
     ListItem(
         colors = pageListItemColors(),
         supportingContent = {
@@ -379,8 +379,8 @@ internal fun formatMultiplier(value: Double): String =
     if (value % 1.0 == 0.0) value.toInt().toString() else value.toString()
 
 private val previewEntries = listOf(
-    EncounterEntry(index = "goblin", name = "Goblin", challengeRating = 0.25, xp = 50, count = 4),
-    EncounterEntry(index = "ogre", name = "Ogre", challengeRating = 2.0, xp = 450, count = 1),
+    EncounterEntryModel(index = "goblin", name = "Goblin", challengeRating = 0.25, xp = 50, count = 4),
+    EncounterEntryModel(index = "ogre", name = "Ogre", challengeRating = 2.0, xp = 450, count = 1),
 )
 
 @PreviewLightDark
@@ -406,7 +406,7 @@ private fun EncounterScreenContentPreview() {
     PreviewTheme {
         Surface {
             EncounterScreen(
-                state = EncounterUiState(party = Party(size = 4, level = 3), entries = previewEntries),
+                state = EncounterUiState(party = PartyModel(size = 4, level = 3), entries = previewEntries),
                 onAction = {},
                 onAddMonster = {},
                 onStartCombat = {},
@@ -424,7 +424,7 @@ private fun EncounterScreenLoadingAndErrorPreview() {
         Surface {
             EncounterScreen(
                 state = EncounterUiState(
-                    party = Party(size = 2, level = 1),
+                    party = PartyModel(size = 2, level = 1),
                     entries = previewEntries.take(1),
                     loading = listOf("Ogre"),
                     error = DataError.Network,

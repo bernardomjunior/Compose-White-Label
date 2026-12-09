@@ -2,9 +2,9 @@ package com.bernardo.whitelabel.sample.dnd.bestiary.data
 
 import com.bernardo.whitelabel.core.common.result.DataResult
 import com.bernardo.whitelabel.core.common.result.map
-import com.bernardo.whitelabel.sample.dnd.bestiary.domain.Monster
+import com.bernardo.whitelabel.sample.dnd.bestiary.domain.MonsterModel
 import com.bernardo.whitelabel.sample.dnd.bestiary.domain.MonsterRepository
-import com.bernardo.whitelabel.sample.dnd.bestiary.domain.MonsterSummary
+import com.bernardo.whitelabel.sample.dnd.bestiary.domain.MonsterSummaryModel
 import com.bernardo.whitelabel.sample.dnd.common.data.ResourceListDto
 import com.bernardo.whitelabel.sample.dnd.common.data.SrdApi
 import com.bernardo.whitelabel.sample.dnd.common.data.get
@@ -16,7 +16,7 @@ internal class MonsterRepositoryImpl(private val api: SrdApi) : MonsterRepositor
     override suspend fun monsters(
         query: String,
         challengeRating: Double?,
-    ): DataResult<List<MonsterSummary>, DataError> {
+    ): DataResult<List<MonsterSummaryModel>, DataError> {
         val params = buildMap {
             if (query.isNotBlank()) put(key = "name", value = query.trim())
             if (challengeRating != null) put(key = "challenge_rating", value = challengeRating.toQueryValue())
@@ -24,6 +24,6 @@ internal class MonsterRepositoryImpl(private val api: SrdApi) : MonsterRepositor
         return api.get<ResourceListDto>(path = "/monsters", query = params).map { it.toMonsterSummaries() }
     }
 
-    override suspend fun monster(index: String): DataResult<Monster, DataError> =
+    override suspend fun monster(index: String): DataResult<MonsterModel, DataError> =
         api.get<MonsterDto>("/monsters/$index").map { it.toMonster(origin = api.origin) }
 }

@@ -30,8 +30,8 @@ import com.bernardo.whitelabel.sample.dnd.common.presentation.message
 import com.bernardo.whitelabel.sample.dnd.generated.resources.Res
 import com.bernardo.whitelabel.sample.dnd.generated.resources.action_retry
 import com.bernardo.whitelabel.sample.dnd.generated.resources.error_title
-import com.bernardo.whitelabel.sample.dnd.reference.domain.ReferenceDocument
-import com.bernardo.whitelabel.sample.dnd.reference.domain.ReferenceSection
+import com.bernardo.whitelabel.sample.dnd.reference.domain.ReferenceDocumentModel
+import com.bernardo.whitelabel.sample.dnd.reference.domain.ReferenceSectionModel
 import org.jetbrains.compose.resources.stringResource
 
 /**
@@ -72,7 +72,7 @@ fun ReferenceDetailScreen(
 }
 
 @Composable
-private fun DocumentBody(document: ReferenceDocument, modifier: Modifier = Modifier) {
+private fun DocumentBody(document: ReferenceDocumentModel, modifier: Modifier = Modifier) {
     // Content is centered and capped in width so it stays readable in a wide desktop window.
     val section = Modifier.contentMaxWidth().fillMaxWidth().padding(horizontal = 16.dp)
     AppLazyColumn(
@@ -97,7 +97,7 @@ private fun DocumentBody(document: ReferenceDocument, modifier: Modifier = Modif
 }
 
 @Composable
-private fun Section(section: ReferenceSection, modifier: Modifier = Modifier) {
+private fun Section(section: ReferenceSectionModel, modifier: Modifier = Modifier) {
     Column(modifier = modifier, verticalArrangement = Arrangement.spacedBy(8.dp)) {
         val heading = section.title?.label() ?: section.heading
         if (heading != null) {

@@ -40,7 +40,7 @@ import com.bernardo.whitelabel.sample.dnd.generated.resources.spellbook_search_p
 import com.bernardo.whitelabel.sample.dnd.generated.resources.spellbook_title
 import com.bernardo.whitelabel.sample.dnd.spellbook.domain.SpellLevels
 import com.bernardo.whitelabel.sample.dnd.spellbook.domain.SpellSchool
-import com.bernardo.whitelabel.sample.dnd.spellbook.domain.SpellSummary
+import com.bernardo.whitelabel.sample.dnd.spellbook.domain.SpellSummaryModel
 import org.jetbrains.compose.resources.pluralStringResource
 import org.jetbrains.compose.resources.stringResource
 
@@ -122,11 +122,11 @@ fun SpellbookScreen(
 
 @Composable
 private fun SpellList(
-    spells: List<SpellSummary>,
+    spells: List<SpellSummaryModel>,
     favorites: Set<String>,
     selectedIndex: String?,
     onSpellClick: (String) -> Unit,
-    onToggleFavorite: (SpellSummary) -> Unit,
+    onToggleFavorite: (SpellSummaryModel) -> Unit,
     modifier: Modifier = Modifier,
 ) {
     AppLazyColumn(

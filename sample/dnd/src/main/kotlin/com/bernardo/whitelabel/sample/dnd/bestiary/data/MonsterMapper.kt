@@ -1,18 +1,18 @@
 package com.bernardo.whitelabel.sample.dnd.bestiary.data
 
-import com.bernardo.whitelabel.sample.dnd.bestiary.domain.AbilityScores
-import com.bernardo.whitelabel.sample.dnd.bestiary.domain.Monster
-import com.bernardo.whitelabel.sample.dnd.bestiary.domain.MonsterSummary
-import com.bernardo.whitelabel.sample.dnd.bestiary.domain.MonsterTrait
+import com.bernardo.whitelabel.sample.dnd.bestiary.domain.AbilityScoresModel
+import com.bernardo.whitelabel.sample.dnd.bestiary.domain.MonsterModel
+import com.bernardo.whitelabel.sample.dnd.bestiary.domain.MonsterSummaryModel
+import com.bernardo.whitelabel.sample.dnd.bestiary.domain.MonsterTraitModel
 import com.bernardo.whitelabel.sample.dnd.common.data.ResourceListDto
 import kotlinx.serialization.json.JsonElement
 import kotlinx.serialization.json.JsonPrimitive
 
-internal fun ResourceListDto.toMonsterSummaries(): List<MonsterSummary> =
-    results.map { MonsterSummary(index = it.index, name = it.name) }
+internal fun ResourceListDto.toMonsterSummaries(): List<MonsterSummaryModel> =
+    results.map { MonsterSummaryModel(index = it.index, name = it.name) }
 
 /** [origin] is the API's scheme and host; the API sends the image as a path on it. */
-internal fun MonsterDto.toMonster(origin: String): Monster = Monster(
+internal fun MonsterDto.toMonster(origin: String): MonsterModel = MonsterModel(
     index = index,
     name = name,
     size = size,
@@ -23,7 +23,7 @@ internal fun MonsterDto.toMonster(origin: String): Monster = Monster(
     hitPoints = hitPoints,
     hitDice = hitDice,
     speeds = speed.textEntries(),
-    abilityScores = AbilityScores(
+    abilityScores = AbilityScoresModel(
         strength = strength,
         dexterity = dexterity,
         constitution = constitution,
@@ -42,7 +42,7 @@ internal fun MonsterDto.toMonster(origin: String): Monster = Monster(
     imageUrl = image?.takeIf { it.isNotBlank() }?.let { origin + it },
 )
 
-private fun TraitDto.toTrait() = MonsterTrait(name = name, description = desc)
+private fun TraitDto.toTrait() = MonsterTraitModel(name = name, description = desc)
 
 /** Keeps entries whose value is text or a number; drops flags such as `"hover": true`. */
 private fun Map<String, JsonElement>.textEntries(): List<Pair<String, String>> = mapNotNull { (key, value) ->

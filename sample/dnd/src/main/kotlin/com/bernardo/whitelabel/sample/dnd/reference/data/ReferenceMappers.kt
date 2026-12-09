@@ -3,25 +3,25 @@ package com.bernardo.whitelabel.sample.dnd.reference.data
 import com.bernardo.whitelabel.sample.dnd.common.data.ResourceListDto
 import com.bernardo.whitelabel.sample.dnd.common.data.ResourceRefDto
 import com.bernardo.whitelabel.sample.dnd.reference.domain.FactLabel
-import com.bernardo.whitelabel.sample.dnd.reference.domain.ReferenceDocument
-import com.bernardo.whitelabel.sample.dnd.reference.domain.ReferenceEntry
-import com.bernardo.whitelabel.sample.dnd.reference.domain.ReferenceFact
+import com.bernardo.whitelabel.sample.dnd.reference.domain.ReferenceDocumentModel
+import com.bernardo.whitelabel.sample.dnd.reference.domain.ReferenceEntryModel
+import com.bernardo.whitelabel.sample.dnd.reference.domain.ReferenceFactModel
 import com.bernardo.whitelabel.sample.dnd.reference.domain.ReferenceKind
-import com.bernardo.whitelabel.sample.dnd.reference.domain.ReferenceSection
+import com.bernardo.whitelabel.sample.dnd.reference.domain.ReferenceSectionModel
 import com.bernardo.whitelabel.sample.dnd.reference.domain.SectionTitle
 
-internal fun ResourceListDto.toReferenceEntries(): List<ReferenceEntry> =
-    results.map { ReferenceEntry(index = it.index, name = it.name) }.sortedBy { it.name.lowercase() }
+internal fun ResourceListDto.toReferenceEntries(): List<ReferenceEntryModel> =
+    results.map { ReferenceEntryModel(index = it.index, name = it.name) }.sortedBy { it.name.lowercase() }
 
-internal fun ClassDto.toDocument(): ReferenceDocument = ReferenceDocument(
+internal fun ClassDto.toDocument(): ReferenceDocumentModel = ReferenceDocumentModel(
     kind = ReferenceKind.Classes,
     index = index,
     name = name,
     facts = listOfNotNull(
-        ReferenceFact(label = FactLabel.HitDie, value = "d$hitDie").takeIf { hitDie > 0 },
+        ReferenceFactModel(label = FactLabel.HitDie, value = "d$hitDie").takeIf { hitDie > 0 },
         savingThrows.names().takeIf { it.isNotEmpty() }
-            ?.let { ReferenceFact(label = FactLabel.SavingThrows, value = it) },
-        spellcasting?.ability?.let { ReferenceFact(label = FactLabel.SpellcastingAbility, value = it.name) },
+            ?.let { ReferenceFactModel(label = FactLabel.SavingThrows, value = it) },
+        spellcasting?.ability?.let { ReferenceFactModel(label = FactLabel.SpellcastingAbility, value = it.name) },
     ),
     sections = buildList {
         section(title = SectionTitle.Proficiencies, value = proficiencies.names())
@@ -33,25 +33,25 @@ internal fun ClassDto.toDocument(): ReferenceDocument = ReferenceDocument(
         )
         // Each spellcasting rule keeps the heading the API gives it ("Cantrips", "Spellbook", ...).
         spellcasting?.info?.forEach { info ->
-            add(ReferenceSection(heading = info.name, paragraphs = info.desc))
+            add(ReferenceSectionModel(heading = info.name, paragraphs = info.desc))
         }
         section(title = SectionTitle.Subclasses, value = subclasses.names())
     },
 )
 
-internal fun RaceDto.toDocument(): ReferenceDocument = ReferenceDocument(
+internal fun RaceDto.toDocument(): ReferenceDocumentModel = ReferenceDocumentModel(
     kind = ReferenceKind.Races,
     index = index,
     name = name,
     facts = listOfNotNull(
-        ReferenceFact(label = FactLabel.Speed, value = "$speed ft.").takeIf { speed > 0 },
-        size?.let { ReferenceFact(label = FactLabel.Size, value = it) },
+        ReferenceFactModel(label = FactLabel.Speed, value = "$speed ft.").takeIf { speed > 0 },
+        size?.let { ReferenceFactModel(label = FactLabel.Size, value = it) },
         abilityBonuses
             .joinToString { "${it.abilityScore.name} ${formatBonus(it.bonus)}" }
             .takeIf { it.isNotEmpty() }
-            ?.let { ReferenceFact(label = FactLabel.AbilityBonuses, value = it) },
+            ?.let { ReferenceFactModel(label = FactLabel.AbilityBonuses, value = it) },
         languages.names().takeIf { it.isNotEmpty() }
-            ?.let { ReferenceFact(label = FactLabel.Languages, value = it) },
+            ?.let { ReferenceFactModel(label = FactLabel.Languages, value = it) },
     ),
     sections = buildList {
         section(title = SectionTitle.Age, paragraphs = listOfNotNull(age))
@@ -63,7 +63,7 @@ internal fun RaceDto.toDocument(): ReferenceDocument = ReferenceDocument(
     },
 )
 
-internal fun ConditionDto.toDocument(): ReferenceDocument = ReferenceDocument(
+internal fun ConditionDto.toDocument(): ReferenceDocumentModel = ReferenceDocumentModel(
     kind = ReferenceKind.Conditions,
     index = index,
     name = name,
@@ -73,7 +73,7 @@ internal fun ConditionDto.toDocument(): ReferenceDocument = ReferenceDocument(
     },
 )
 
-internal fun RuleDto.toDocument(): ReferenceDocument = ReferenceDocument(
+internal fun RuleDto.toDocument(): ReferenceDocumentModel = ReferenceDocumentModel(
     kind = ReferenceKind.Rules,
     index = index,
     name = name,
@@ -91,13 +91,13 @@ internal fun RuleDto.toDocument(): ReferenceDocument = ReferenceDocument(
 internal fun List<ResourceRefDto>.names(): String = joinToString { it.name }
 
 /** Adds a section, or nothing when there is no text to show. */
-internal fun MutableList<ReferenceSection>.section(title: SectionTitle, paragraphs: List<String>) {
+internal fun MutableList<ReferenceSectionModel>.section(title: SectionTitle, paragraphs: List<String>) {
     val text = paragraphs.filter { it.isNotBlank() }
-    if (text.isNotEmpty()) add(ReferenceSection(title = title, paragraphs = text))
+    if (text.isNotEmpty()) add(ReferenceSectionModel(title = title, paragraphs = text))
 }
 
 /** A single-line value as one paragraph: skipped when empty. */
-internal fun MutableList<ReferenceSection>.section(title: SectionTitle, value: String) {
+internal fun MutableList<ReferenceSectionModel>.section(title: SectionTitle, value: String) {
     if (value.isNotBlank()) section(title = title, paragraphs = listOf(value))
 }
 

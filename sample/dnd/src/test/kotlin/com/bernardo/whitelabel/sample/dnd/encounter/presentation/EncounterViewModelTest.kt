@@ -5,8 +5,8 @@ import com.bernardo.whitelabel.sample.dnd.bestiary.presentation.FakeMonsterRepos
 import com.bernardo.whitelabel.sample.dnd.bestiary.presentation.PreviewMonsters
 import com.bernardo.whitelabel.sample.dnd.common.domain.DataError
 import com.bernardo.whitelabel.sample.dnd.encounter.domain.Difficulty
-import com.bernardo.whitelabel.sample.dnd.encounter.domain.EncounterEntry
-import com.bernardo.whitelabel.sample.dnd.encounter.domain.Party
+import com.bernardo.whitelabel.sample.dnd.encounter.domain.EncounterEntryModel
+import com.bernardo.whitelabel.sample.dnd.encounter.domain.PartyModel
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.test.StandardTestDispatcher
@@ -31,13 +31,14 @@ class EncounterViewModelTest {
     @AfterTest
     fun tearDown() = Dispatchers.resetMain()
 
-    private val goblin = EncounterEntry(index = "goblin", name = "Goblin", challengeRating = 0.25, xp = 50, count = 1)
+    private val goblin =
+        EncounterEntryModel(index = "goblin", name = "Goblin", challengeRating = 0.25, xp = 50, count = 1)
 
     @Test
     fun startsWithAPartyOfFourFirstLevelCharactersAndNoMonsters() {
         val state = EncounterViewModel(FakeMonsterRepository()).state.value
 
-        assertEquals(expected = Party(size = 4, level = 1), actual = state.party)
+        assertEquals(expected = PartyModel(size = 4, level = 1), actual = state.party)
         assertEquals(expected = emptyList(), actual = state.entries)
         assertEquals(expected = Difficulty.Trivial, actual = state.assessment.difficulty)
     }
@@ -48,11 +49,11 @@ class EncounterViewModelTest {
 
         viewModel.onAction(EncounterAction.SetPartySize(0))
         viewModel.onAction(EncounterAction.SetPartyLevel(99))
-        assertEquals(expected = Party(size = 1, level = 20), actual = viewModel.state.value.party)
+        assertEquals(expected = PartyModel(size = 1, level = 20), actual = viewModel.state.value.party)
 
         viewModel.onAction(EncounterAction.SetPartySize(99))
         viewModel.onAction(EncounterAction.SetPartyLevel(-3))
-        assertEquals(expected = Party(size = 10, level = 1), actual = viewModel.state.value.party)
+        assertEquals(expected = PartyModel(size = 10, level = 1), actual = viewModel.state.value.party)
     }
 
     @Test

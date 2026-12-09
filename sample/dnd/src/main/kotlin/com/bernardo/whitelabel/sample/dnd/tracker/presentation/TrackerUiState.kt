@@ -1,18 +1,18 @@
 package com.bernardo.whitelabel.sample.dnd.tracker.presentation
 
-import com.bernardo.whitelabel.sample.dnd.character.domain.Character
+import com.bernardo.whitelabel.sample.dnd.character.domain.CharacterModel
 import com.bernardo.whitelabel.sample.dnd.common.domain.DataError
-import com.bernardo.whitelabel.sample.dnd.encounter.domain.EncounterEntry
-import com.bernardo.whitelabel.sample.dnd.tracker.domain.Combat
+import com.bernardo.whitelabel.sample.dnd.encounter.domain.EncounterEntryModel
 import com.bernardo.whitelabel.sample.dnd.tracker.domain.CombatCondition
+import com.bernardo.whitelabel.sample.dnd.tracker.domain.CombatModel
 
 /** Everything the combat tracker shows. */
 data class TrackerUiState(
     /** False until the saved fight is read. */
     val isLoaded: Boolean = false,
-    val combat: Combat = Combat(),
+    val combat: CombatModel = CombatModel(),
     /** Saved characters that can be added to the fight. */
-    val characters: List<Character> = emptyList(),
+    val characters: List<CharacterModel> = emptyList(),
     /** Names of the monsters whose stat block is still loading. */
     val loading: List<String> = emptyList(),
     /** Why the last monster could not be added, until it is dismissed. */
@@ -21,7 +21,7 @@ data class TrackerUiState(
 
 sealed interface TrackerAction {
     /** Adds every copy of every monster of an encounter. */
-    data class AddEncounter(val entries: List<EncounterEntry>) : TrackerAction
+    data class AddEncounter(val entries: List<EncounterEntryModel>) : TrackerAction
 
     /** Adds one copy of a bestiary monster. */
     data class AddMonster(val index: String, val name: String) : TrackerAction

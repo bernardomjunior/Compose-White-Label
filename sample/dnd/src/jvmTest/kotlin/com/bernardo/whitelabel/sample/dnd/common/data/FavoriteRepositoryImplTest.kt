@@ -1,8 +1,8 @@
 package com.bernardo.whitelabel.sample.dnd.common.data
 
 import com.bernardo.whitelabel.sample.dnd.common.data.db.inMemoryDndDatabase
-import com.bernardo.whitelabel.sample.dnd.common.domain.Favorite
 import com.bernardo.whitelabel.sample.dnd.common.domain.FavoriteKind
+import com.bernardo.whitelabel.sample.dnd.common.domain.FavoriteModel
 import com.bernardo.whitelabel.sample.dnd.common.domain.observeIndexes
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.test.runTest
@@ -18,8 +18,8 @@ class FavoriteRepositoryImplTest {
     private var clock = 0L
     private val repository = FavoriteRepositoryImpl(dao = database.favoriteDao(), now = { ++clock })
 
-    private val goblin = Favorite(kind = FavoriteKind.Monster, index = "goblin", name = "Goblin")
-    private val fireball = Favorite(kind = FavoriteKind.Spell, index = "fireball", name = "Fireball", level = 3)
+    private val goblin = FavoriteModel(kind = FavoriteKind.Monster, index = "goblin", name = "Goblin")
+    private val fireball = FavoriteModel(kind = FavoriteKind.Spell, index = "fireball", name = "Fireball", level = 3)
 
     @AfterTest
     fun tearDown() = database.close()
@@ -47,8 +47,8 @@ class FavoriteRepositoryImplTest {
 
     @Test
     fun aMonsterAndASpellWithTheSameIndexAreDifferentFavorites() = runTest {
-        val monster = Favorite(kind = FavoriteKind.Monster, index = "wish", name = "Wish Monster")
-        val spell = Favorite(kind = FavoriteKind.Spell, index = "wish", name = "Wish", level = 9)
+        val monster = FavoriteModel(kind = FavoriteKind.Monster, index = "wish", name = "Wish Monster")
+        val spell = FavoriteModel(kind = FavoriteKind.Spell, index = "wish", name = "Wish", level = 9)
         repository.add(monster)
         repository.add(spell)
 

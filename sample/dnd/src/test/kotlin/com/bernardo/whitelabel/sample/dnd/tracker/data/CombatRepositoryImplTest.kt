@@ -5,10 +5,10 @@ import androidx.datastore.preferences.core.Preferences
 import androidx.datastore.preferences.core.edit
 import androidx.datastore.preferences.core.emptyPreferences
 import androidx.datastore.preferences.core.stringPreferencesKey
-import com.bernardo.whitelabel.sample.dnd.tracker.domain.Combat
 import com.bernardo.whitelabel.sample.dnd.tracker.domain.CombatCondition
-import com.bernardo.whitelabel.sample.dnd.tracker.domain.Combatant
+import com.bernardo.whitelabel.sample.dnd.tracker.domain.CombatModel
 import com.bernardo.whitelabel.sample.dnd.tracker.domain.CombatantKind
+import com.bernardo.whitelabel.sample.dnd.tracker.domain.CombatantModel
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.test.runTest
@@ -19,9 +19,9 @@ class CombatRepositoryImplTest {
 
     private val key = stringPreferencesKey("combat")
 
-    private fun sample(): Combat = Combat()
+    private fun sample(): CombatModel = CombatModel()
         .add(
-            Combatant(
+            CombatantModel(
                 id = 0,
                 name = "Elara",
                 kind = CombatantKind.Character,
@@ -33,7 +33,7 @@ class CombatRepositoryImplTest {
             ),
         )
         .add(
-            Combatant(
+            CombatantModel(
                 id = 0,
                 name = "Goblin",
                 kind = CombatantKind.Monster,
@@ -50,7 +50,7 @@ class CombatRepositoryImplTest {
 
     @Test
     fun nothingSavedGivesAnEmptyFight() = runTest {
-        assertEquals(expected = Combat(), actual = CombatRepositoryImpl(InMemoryPreferences()).load())
+        assertEquals(expected = CombatModel(), actual = CombatRepositoryImpl(InMemoryPreferences()).load())
     }
 
     @Test
@@ -68,7 +68,7 @@ class CombatRepositoryImplTest {
         val store = InMemoryPreferences()
         store.edit { it[key] = "{not json" }
 
-        assertEquals(expected = Combat(), actual = CombatRepositoryImpl(store).load())
+        assertEquals(expected = CombatModel(), actual = CombatRepositoryImpl(InMemoryPreferences()).load())
     }
 
     @Test

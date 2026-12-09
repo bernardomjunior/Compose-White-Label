@@ -1,11 +1,11 @@
 package com.bernardo.whitelabel.sample.dnd.character.data
 
 import com.bernardo.whitelabel.core.common.result.DataResult
-import com.bernardo.whitelabel.sample.dnd.character.domain.BackgroundOption
-import com.bernardo.whitelabel.sample.dnd.character.domain.CharacterOption
-import com.bernardo.whitelabel.sample.dnd.character.domain.ClassOption
-import com.bernardo.whitelabel.sample.dnd.character.domain.EquipmentItem
-import com.bernardo.whitelabel.sample.dnd.character.domain.RaceOption
+import com.bernardo.whitelabel.sample.dnd.character.domain.BackgroundOptionModel
+import com.bernardo.whitelabel.sample.dnd.character.domain.CharacterOptionModel
+import com.bernardo.whitelabel.sample.dnd.character.domain.ClassOptionModel
+import com.bernardo.whitelabel.sample.dnd.character.domain.EquipmentItemModel
+import com.bernardo.whitelabel.sample.dnd.character.domain.RaceOptionModel
 import com.bernardo.whitelabel.sample.dnd.character.domain.Skill
 import com.bernardo.whitelabel.sample.dnd.common.data.FakeNetworkClient
 import com.bernardo.whitelabel.sample.dnd.common.data.FakeResponse
@@ -34,10 +34,10 @@ class CharacterOptionsRepositoryImplTest {
 
         assertEquals(
             expected = listOf(
-                CharacterOption(index = "acolyte", name = "Acolyte"),
-                CharacterOption(index = "sage", name = "Sage"),
+                CharacterOptionModel(index = "acolyte", name = "Acolyte"),
+                CharacterOptionModel(index = "sage", name = "Sage"),
             ),
-            actual = assertIs<DataResult.Success<List<CharacterOption>>>(result).value,
+            actual = assertIs<DataResult.Success<List<CharacterOptionModel>>>(result).value,
         )
         assertEquals(expected = "/backgrounds", actual = client.requests.single().path)
     }
@@ -46,8 +46,8 @@ class CharacterOptionsRepositoryImplTest {
     fun aClassKeepsItsSkillChoiceSavesAndEquipment() = runTest {
         val result = repository(FIGHTER).characterClass("fighter")
 
-        val fighter = assertIs<DataResult.Success<ClassOption>>(result).value
-        assertEquals(expected = CharacterOption(index = "fighter", name = "Fighter"), actual = fighter.option)
+        val fighter = assertIs<DataResult.Success<ClassOptionModel>>(result).value
+        assertEquals(expected = CharacterOptionModel(index = "fighter", name = "Fighter"), actual = fighter.option)
         assertEquals(expected = 10, actual = fighter.hitDie)
         assertEquals(expected = setOf(Ability.Strength, Ability.Constitution), actual = fighter.savingThrows)
         assertEquals(expected = 2, actual = fighter.skillCount)
@@ -56,7 +56,7 @@ class CharacterOptionsRepositoryImplTest {
             actual = fighter.skillOptions,
         )
         assertEquals(
-            expected = listOf(EquipmentItem("Longsword"), EquipmentItem(name = "Arrow", quantity = 20)),
+            expected = listOf(EquipmentItemModel("Longsword"), EquipmentItemModel(name = "Arrow", quantity = 20)),
             actual = fighter.equipment,
         )
         // A choice without words is left out.
@@ -70,7 +70,7 @@ class CharacterOptionsRepositoryImplTest {
             {"choose":2,"from":{"options":[{"option_type":"reference","item":{"index":"skill-stealth","name":"Skill: Stealth"}},
                                            {"option_type":"reference","item":{"index":"skill-history","name":"Skill: History"}}]}}]}"""
 
-        val monk = assertIs<DataResult.Success<ClassOption>>(repository(body).characterClass("monk")).value
+        val monk = assertIs<DataResult.Success<ClassOptionModel>>(repository(body).characterClass("monk")).value
 
         assertEquals(expected = 2, actual = monk.skillCount)
         assertEquals(expected = listOf(Skill.Stealth, Skill.History), actual = monk.skillOptions)
@@ -84,7 +84,7 @@ class CharacterOptionsRepositoryImplTest {
             {"ability_score":{"index":"cha","name":"CHA"},"bonus":1},
             {"ability_score":{"index":"luck","name":"LUCK"},"bonus":5}]}"""
 
-        val human = assertIs<DataResult.Success<RaceOption>>(repository(body).race("human")).value
+        val human = assertIs<DataResult.Success<RaceOptionModel>>(repository(body).race("human")).value
 
         assertEquals(expected = 30, actual = human.speed)
         assertEquals(expected = mapOf(Ability.Strength to 2, Ability.Charisma to 1), actual = human.abilityBonuses)
@@ -94,10 +94,10 @@ class CharacterOptionsRepositoryImplTest {
     fun aBackgroundGivesItsSkillsAndEquipment() = runTest {
         val result = repository(ACOLYTE).background("acolyte")
 
-        val acolyte = assertIs<DataResult.Success<BackgroundOption>>(result).value
+        val acolyte = assertIs<DataResult.Success<BackgroundOptionModel>>(result).value
         assertEquals(expected = setOf(Skill.Insight, Skill.Religion), actual = acolyte.skills)
         assertEquals(
-            expected = listOf(EquipmentItem("Clothes, common"), EquipmentItem("Pouch")),
+            expected = listOf(EquipmentItemModel("Clothes, common"), EquipmentItemModel("Pouch")),
             actual = acolyte.equipment,
         )
     }

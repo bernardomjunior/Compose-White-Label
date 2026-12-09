@@ -21,8 +21,8 @@ import com.bernardo.whitelabel.core.ui.components.LoadingState
 import com.bernardo.whitelabel.core.ui.layout.AppLazyColumn
 import com.bernardo.whitelabel.core.ui.layout.contentMaxWidth
 import com.bernardo.whitelabel.core.ui.theme.PreviewTheme
-import com.bernardo.whitelabel.sample.dnd.bestiary.domain.Monster
-import com.bernardo.whitelabel.sample.dnd.bestiary.domain.MonsterTrait
+import com.bernardo.whitelabel.sample.dnd.bestiary.domain.MonsterModel
+import com.bernardo.whitelabel.sample.dnd.bestiary.domain.MonsterTraitModel
 import com.bernardo.whitelabel.sample.dnd.common.domain.DataError
 import com.bernardo.whitelabel.sample.dnd.common.presentation.BackNavigationIcon
 import com.bernardo.whitelabel.sample.dnd.common.presentation.FavoriteToggle
@@ -86,7 +86,7 @@ fun MonsterDetailScreen(
 }
 
 @Composable
-private fun monsterSubtitle(monster: Monster): String = if (monster.subtype == null) {
+private fun monsterSubtitle(monster: MonsterModel): String = if (monster.subtype == null) {
     stringResource(Res.string.monster_subtitle, monster.size, monster.type, monster.alignment)
 } else {
     stringResource(
@@ -99,7 +99,7 @@ private fun monsterSubtitle(monster: Monster): String = if (monster.subtype == n
 }
 
 @Composable
-private fun StatBlock(monster: Monster, modifier: Modifier = Modifier) {
+private fun StatBlock(monster: MonsterModel, modifier: Modifier = Modifier) {
     // Content is centered and capped in width so it stays readable in a wide desktop window.
     val section = Modifier.contentMaxWidth().fillMaxWidth().padding(horizontal = 16.dp)
     AppLazyColumn(
@@ -127,7 +127,7 @@ private fun StatBlock(monster: Monster, modifier: Modifier = Modifier) {
 
 private fun androidx.compose.foundation.lazy.LazyListScope.traitSection(
     title: StringResource,
-    traits: List<MonsterTrait>,
+    traits: List<MonsterTraitModel>,
     modifier: Modifier,
 ) {
     if (traits.isEmpty()) return

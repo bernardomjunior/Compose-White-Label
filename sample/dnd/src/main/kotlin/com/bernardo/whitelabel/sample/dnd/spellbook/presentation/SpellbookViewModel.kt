@@ -3,8 +3,8 @@ package com.bernardo.whitelabel.sample.dnd.spellbook.presentation
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.bernardo.whitelabel.core.common.result.DataResult
-import com.bernardo.whitelabel.sample.dnd.common.domain.Favorite
 import com.bernardo.whitelabel.sample.dnd.common.domain.FavoriteKind
+import com.bernardo.whitelabel.sample.dnd.common.domain.FavoriteModel
 import com.bernardo.whitelabel.sample.dnd.common.domain.FavoriteRepository
 import com.bernardo.whitelabel.sample.dnd.common.domain.observeIndexes
 import com.bernardo.whitelabel.sample.dnd.common.domain.toggle
@@ -66,7 +66,7 @@ class SpellbookViewModel(private val repository: SpellRepository, private val fa
                 val isFavorite = spell.index in _state.value.favorites
                 viewModelScope.launch {
                     favorites.toggle(
-                        favorite = Favorite(
+                        favorite = FavoriteModel(
                             kind = FavoriteKind.Spell,
                             index = spell.index,
                             name = spell.name,

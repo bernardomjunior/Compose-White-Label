@@ -1,13 +1,13 @@
 package com.bernardo.whitelabel.sample.dnd.character.presentation
 
 import com.bernardo.whitelabel.sample.dnd.character.domain.AbilityScoreRules
-import com.bernardo.whitelabel.sample.dnd.character.domain.BackgroundOption
-import com.bernardo.whitelabel.sample.dnd.character.domain.Character
-import com.bernardo.whitelabel.sample.dnd.character.domain.CharacterOption
-import com.bernardo.whitelabel.sample.dnd.character.domain.CharacterOrigin
-import com.bernardo.whitelabel.sample.dnd.character.domain.ClassOption
-import com.bernardo.whitelabel.sample.dnd.character.domain.EquipmentItem
-import com.bernardo.whitelabel.sample.dnd.character.domain.RaceOption
+import com.bernardo.whitelabel.sample.dnd.character.domain.BackgroundOptionModel
+import com.bernardo.whitelabel.sample.dnd.character.domain.CharacterModel
+import com.bernardo.whitelabel.sample.dnd.character.domain.CharacterOptionModel
+import com.bernardo.whitelabel.sample.dnd.character.domain.CharacterOriginModel
+import com.bernardo.whitelabel.sample.dnd.character.domain.ClassOptionModel
+import com.bernardo.whitelabel.sample.dnd.character.domain.EquipmentItemModel
+import com.bernardo.whitelabel.sample.dnd.character.domain.RaceOptionModel
 import com.bernardo.whitelabel.sample.dnd.character.domain.ScoreMethod
 import com.bernardo.whitelabel.sample.dnd.character.domain.Skill
 import com.bernardo.whitelabel.sample.dnd.character.domain.buildCharacter
@@ -16,37 +16,37 @@ import com.bernardo.whitelabel.sample.dnd.common.domain.Ability
 /** Hardcoded sample data for previews and tests (never a ViewModel or Koin). */
 internal object PreviewCharacters {
     val races = listOf(
-        CharacterOption(index = "dwarf", name = "Dwarf"),
-        CharacterOption(index = "elf", name = "Elf"),
-        CharacterOption(index = "halfling", name = "Halfling"),
+        CharacterOptionModel(index = "dwarf", name = "Dwarf"),
+        CharacterOptionModel(index = "elf", name = "Elf"),
+        CharacterOptionModel(index = "halfling", name = "Halfling"),
     )
     val classes = listOf(
-        CharacterOption(index = "fighter", name = "Fighter"),
-        CharacterOption(index = "wizard", name = "Wizard"),
+        CharacterOptionModel(index = "fighter", name = "Fighter"),
+        CharacterOptionModel(index = "wizard", name = "Wizard"),
     )
-    val backgrounds = listOf(CharacterOption(index = "acolyte", name = "Acolyte"))
+    val backgrounds = listOf(CharacterOptionModel(index = "acolyte", name = "Acolyte"))
 
-    val elf = RaceOption(
-        option = CharacterOption(index = "elf", name = "Elf"),
+    val elf = RaceOptionModel(
+        option = CharacterOptionModel(index = "elf", name = "Elf"),
         speed = 30,
         abilityBonuses = mapOf(Ability.Dexterity to 2),
     )
 
-    val dwarf = RaceOption(
-        option = CharacterOption(index = "dwarf", name = "Dwarf"),
+    val dwarf = RaceOptionModel(
+        option = CharacterOptionModel(index = "dwarf", name = "Dwarf"),
         speed = 25,
         abilityBonuses = mapOf(Ability.Constitution to 2),
     )
 
     /** Dwarf and elf loaded, halfling still loading. */
-    val raceDetails: Map<String, Picked<RaceOption>> = mapOf(
+    val raceDetails: Map<String, Picked<RaceOptionModel>> = mapOf(
         "dwarf" to Picked.Ready(index = "dwarf", value = dwarf),
         "elf" to Picked.Ready(index = "elf", value = elf),
         "halfling" to Picked.Loading("halfling"),
     )
 
-    val wizard = ClassOption(
-        option = CharacterOption(index = "wizard", name = "Wizard"),
+    val wizard = ClassOptionModel(
+        option = CharacterOptionModel(index = "wizard", name = "Wizard"),
         hitDie = 6,
         savingThrows = setOf(Ability.Intelligence, Ability.Wisdom),
         skillCount = 2,
@@ -58,14 +58,14 @@ internal object PreviewCharacters {
             Skill.Medicine,
             Skill.Religion,
         ),
-        equipment = listOf(EquipmentItem("Spellbook")),
+        equipment = listOf(EquipmentItemModel("Spellbook")),
         equipmentChoices = listOf("(a) a quarterstaff or (b) a dagger", "(a) a component pouch or (b) an arcane focus"),
     )
 
-    val acolyte = BackgroundOption(
-        option = CharacterOption(index = "acolyte", name = "Acolyte"),
+    val acolyte = BackgroundOptionModel(
+        option = CharacterOptionModel(index = "acolyte", name = "Acolyte"),
         skills = setOf(Skill.Insight, Skill.Religion),
-        equipment = listOf(EquipmentItem("Clothes, common"), EquipmentItem("Pouch")),
+        equipment = listOf(EquipmentItemModel("Clothes, common"), EquipmentItemModel("Pouch")),
     )
 
     /** Standard array with intelligence first. */
@@ -78,9 +78,9 @@ internal object PreviewCharacters {
         Ability.Charisma to 10,
     )
 
-    val elara: Character = buildCharacter(
+    val elara: CharacterModel = buildCharacter(
         name = "Elara",
-        origin = CharacterOrigin(
+        origin = CharacterOriginModel(
             race = elf,
             characterClass = wizard,
             background = acolyte,
@@ -90,11 +90,11 @@ internal object PreviewCharacters {
         chosenSkills = setOf(Skill.Arcana, Skill.History),
     ).copy(id = 1)
 
-    val brom: Character = elara.copy(
+    val brom: CharacterModel = elara.copy(
         id = 2,
         name = "Brom",
-        race = CharacterOption(index = "dwarf", name = "Dwarf"),
-        characterClass = CharacterOption(index = "fighter", name = "Fighter"),
+        race = CharacterOptionModel(index = "dwarf", name = "Dwarf"),
+        characterClass = CharacterOptionModel(index = "fighter", name = "Fighter"),
         hitDie = 10,
         baseScores = AbilityScoreRules.initialScores(ScoreMethod.StandardArray),
     )

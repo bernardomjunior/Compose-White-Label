@@ -24,12 +24,12 @@ enum class CombatantKind { Monster, Character }
 /**
  * One creature in the fight.
  *
- * @param id unique inside a [Combat] (given by [Combat.add]).
+ * @param id unique inside a [CombatModel] (given by [CombatModel.add]).
  * @param initiative the initiative total (the roll plus [dexModifier]), or null when not set yet.
  * @param dexModifier breaks ties between equal initiatives (higher goes first).
  * @param armorClass shown for reference, null when unknown.
  */
-data class Combatant(
+data class CombatantModel(
     val id: Int,
     val name: String,
     val kind: CombatantKind,
@@ -45,12 +45,12 @@ data class Combatant(
 
 /**
  * A fight: the combatants, the round and whose turn it is. Immutable: every change returns a new
- * [Combat], so the rules are plain functions that are easy to test.
+ * [CombatModel], so the rules are plain functions that are easy to test.
  *
  * @param activeId the combatant whose turn it is, null until the fight [started].
  */
-data class Combat(
-    val combatants: List<Combatant> = emptyList(),
+data class CombatModel(
+    val combatants: List<CombatantModel> = emptyList(),
     val started: Boolean = false,
     val round: Int = 1,
     val activeId: Int? = null,
@@ -60,17 +60,17 @@ data class Combat(
      * Turn order: highest initiative first, then highest Dexterity modifier, then who was added first.
      * No initiative goes last.
      */
-    val order: List<Combatant>
+    val order: List<CombatantModel>
         get() = combatants.sortedWith(
-            compareByDescending<Combatant> { it.initiative ?: Int.MIN_VALUE }
+            compareByDescending<CombatantModel> { it.initiative ?: Int.MIN_VALUE }
                 .thenByDescending { it.dexModifier }
                 .thenBy { it.id },
         )
 
-    val active: Combatant? get() = combatants.firstOrNull { it.id == activeId }
+    val active: CombatantModel? get() = combatants.firstOrNull { it.id == activeId }
 
     /** Adds a creature; [draft]'s own id is ignored. */
-    fun add(draft: Combatant): Combat = copy(
+    fun add(draft: CombatantModel): CombatModel = copy(
         combatants = combatants + draft.copy(
             id = nextId,
             hitPoints = draft.hitPoints.coerceIn(minimumValue = 0, maximumValue = draft.maxHitPoints),
@@ -78,29 +78,29 @@ data class Combat(
         nextId = nextId + 1,
     )
 
-    fun setInitiative(id: Int, initiative: Int?): Combat = change(id) { it.copy(initiative = initiative) }
+    fun setInitiative(id: Int, initiative: Int?): CombatModel = change(id) { it.copy(initiative = initiative) }
 
     /** Takes [amount] hit points away (never below 0). A negative amount does nothing. */
-    fun damage(id: Int, amount: Int): Combat =
+    fun damage(id: Int, amount: Int): CombatModel =
         change(id) { it.copy(hitPoints = (it.hitPoints - amount.coerceAtLeast(0)).coerceAtLeast(0)) }
 
     /** Gives back [amount] hit points (never above the maximum). A negative amount does nothing. */
-    fun heal(id: Int, amount: Int): Combat =
+    fun heal(id: Int, amount: Int): CombatModel =
         change(id) { it.copy(hitPoints = (it.hitPoints + amount.coerceAtLeast(0)).coerceAtMost(it.maxHitPoints)) }
 
-    fun toggleCondition(id: Int, condition: CombatCondition): Combat = change(id) {
+    fun toggleCondition(id: Int, condition: CombatCondition): CombatModel = change(id) {
         it.copy(conditions = if (condition in it.conditions) it.conditions - condition else it.conditions + condition)
     }
 
     /** Fills in the initiative of everyone who has none: `d20 + Dexterity modifier`, with [rollD20] giving the d20. */
-    fun rollMissingInitiatives(rollD20: () -> Int): Combat = copy(
+    fun rollMissingInitiatives(rollD20: () -> Int): CombatModel = copy(
         combatants = combatants.map {
             if (it.initiative == null) it.copy(initiative = rollD20() + it.dexModifier) else it
         },
     )
 
     /** Removes a creature. If it was the active one, the turn passes to whoever comes next. */
-    fun remove(id: Int): Combat {
+    fun remove(id: Int): CombatModel {
         val remaining = combatants.filterNot { it.id == id }
         val newActive = when {
             activeId != id -> activeId
@@ -115,7 +115,7 @@ data class Combat(
     }
 
     /** Starts round 1 with the first creature in [order]. Nothing happens without combatants. */
-    fun start(): Combat {
+    fun start(): CombatModel {
         val first = order.firstOrNull() ?: return this
         return copy(started = true, round = 1, activeId = first.id)
     }
@@ -125,7 +125,7 @@ data class Combat(
      * Defeated monsters are skipped (a character at 0 hit points still takes turns, for death saves).
      * If everyone would be skipped, the turn goes to the next creature anyway.
      */
-    fun nextTurn(): Combat {
+    fun nextTurn(): CombatModel {
         val ordered = order
         val current = ordered.indexOfFirst { it.id == activeId }
         return when {
@@ -139,17 +139,17 @@ data class Combat(
     }
 
     /** Ends the fight: back to round 1 with no active turn. Combatants stay as they are. */
-    fun end(): Combat = copy(started = false, round = 1, activeId = null)
+    fun end(): CombatModel = copy(started = false, round = 1, activeId = null)
 }
 
-private fun Combat.change(id: Int, transform: (Combatant) -> Combatant): Combat =
+private fun CombatModel.change(id: Int, transform: (CombatantModel) -> CombatantModel): CombatModel =
     copy(combatants = combatants.map { if (it.id == id) transform(it) else it })
 
 /**
  * Gives the turn to the first creature after [current] in [ordered] that may act, wrapping around
  * (which starts a new round). Defeated monsters may not act; if nobody may, it moves one step.
  */
-private fun Combat.advance(ordered: List<Combatant>, current: Int): Combat {
+private fun CombatModel.advance(ordered: List<CombatantModel>, current: Int): CombatModel {
     val steps = (1..ordered.size).firstOrNull { step ->
         val candidate = ordered[(current + step) % ordered.size]
         !(candidate.isDefeated && candidate.kind == CombatantKind.Monster)

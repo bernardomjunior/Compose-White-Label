@@ -3,8 +3,8 @@ package com.bernardo.whitelabel.sample.dnd.spellbook.presentation
 import com.bernardo.whitelabel.core.common.result.DataResult
 import com.bernardo.whitelabel.sample.dnd.common.FakeFavoriteRepository
 import com.bernardo.whitelabel.sample.dnd.common.domain.DataError
-import com.bernardo.whitelabel.sample.dnd.common.domain.Favorite
 import com.bernardo.whitelabel.sample.dnd.common.domain.FavoriteKind
+import com.bernardo.whitelabel.sample.dnd.common.domain.FavoriteModel
 import com.bernardo.whitelabel.sample.dnd.spellbook.domain.SpellSchool
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.ExperimentalCoroutinesApi
@@ -124,7 +124,9 @@ class SpellbookViewModelTest {
 
         assertEquals(expected = setOf("fireball"), actual = viewModel.state.value.favorites)
         assertEquals(
-            expected = listOf(Favorite(kind = FavoriteKind.Spell, index = "fireball", name = "Fireball", level = 3)),
+            expected = listOf(
+                FavoriteModel(kind = FavoriteKind.Spell, index = "fireball", name = "Fireball", level = 3),
+            ),
             actual = favorites.current,
         )
 
@@ -138,8 +140,8 @@ class SpellbookViewModelTest {
     fun onlySpellFavoritesAreShownAsFavorites() = runTest(dispatcher) {
         val favorites = FakeFavoriteRepository(
             listOf(
-                Favorite(kind = FavoriteKind.Monster, index = "lion", name = "Lion"),
-                Favorite(kind = FavoriteKind.Spell, index = "fireball", name = "Fireball", level = 3),
+                FavoriteModel(kind = FavoriteKind.Monster, index = "lion", name = "Lion"),
+                FavoriteModel(kind = FavoriteKind.Spell, index = "fireball", name = "Fireball", level = 3),
             ),
         )
         val viewModel = SpellbookViewModel(repository = FakeSpellRepository(), favorites = favorites)

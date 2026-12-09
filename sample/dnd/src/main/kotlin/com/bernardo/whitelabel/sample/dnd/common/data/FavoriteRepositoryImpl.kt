@@ -2,8 +2,8 @@ package com.bernardo.whitelabel.sample.dnd.common.data
 
 import com.bernardo.whitelabel.sample.dnd.common.data.db.FavoriteDao
 import com.bernardo.whitelabel.sample.dnd.common.data.db.FavoriteEntity
-import com.bernardo.whitelabel.sample.dnd.common.domain.Favorite
 import com.bernardo.whitelabel.sample.dnd.common.domain.FavoriteKind
+import com.bernardo.whitelabel.sample.dnd.common.domain.FavoriteModel
 import com.bernardo.whitelabel.sample.dnd.common.domain.FavoriteRepository
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.map
@@ -11,10 +11,10 @@ import kotlinx.coroutines.flow.map
 /** Room-backed [FavoriteRepository]. [now] returns epoch milliseconds (replaceable in tests). */
 internal class FavoriteRepositoryImpl(private val dao: FavoriteDao, private val now: () -> Long) : FavoriteRepository {
 
-    override fun observeAll(): Flow<List<Favorite>> =
+    override fun observeAll(): Flow<List<FavoriteModel>> =
         dao.observeAll().map { entities -> entities.map { it.toFavorite() } }
 
-    override suspend fun add(favorite: Favorite) {
+    override suspend fun add(favorite: FavoriteModel) {
         dao.upsert(
             FavoriteEntity(
                 kind = favorite.kind.name,
@@ -31,7 +31,7 @@ internal class FavoriteRepositoryImpl(private val dao: FavoriteDao, private val 
     }
 }
 
-private fun FavoriteEntity.toFavorite() = Favorite(
+private fun FavoriteEntity.toFavorite() = FavoriteModel(
     kind = FavoriteKind.valueOf(kind),
     index = apiIndex,
     name = name,

@@ -1,8 +1,8 @@
 package com.bernardo.whitelabel.sample.dnd.bestiary.data
 
 import com.bernardo.whitelabel.core.common.result.DataResult
-import com.bernardo.whitelabel.sample.dnd.bestiary.domain.Monster
-import com.bernardo.whitelabel.sample.dnd.bestiary.domain.MonsterSummary
+import com.bernardo.whitelabel.sample.dnd.bestiary.domain.MonsterModel
+import com.bernardo.whitelabel.sample.dnd.bestiary.domain.MonsterSummaryModel
 import com.bernardo.whitelabel.sample.dnd.common.data.FakeNetworkClient
 import com.bernardo.whitelabel.sample.dnd.common.data.FakeResponse
 import com.bernardo.whitelabel.sample.dnd.common.data.TEST_ORIGIN
@@ -25,10 +25,10 @@ class MonsterRepositoryImplTest {
 
         assertEquals(
             expected = listOf(
-                MonsterSummary(index = "goblin", name = "Goblin"),
-                MonsterSummary(index = "lion", name = "Lion"),
+                MonsterSummaryModel(index = "goblin", name = "Goblin"),
+                MonsterSummaryModel(index = "lion", name = "Lion"),
             ),
-            actual = assertIs<DataResult.Success<List<MonsterSummary>>>(result).value,
+            actual = assertIs<DataResult.Success<List<MonsterSummaryModel>>>(result).value,
         )
         val request = client.requests.single()
         assertEquals(expected = "/monsters", actual = request.path)
@@ -51,7 +51,7 @@ class MonsterRepositoryImplTest {
     fun detailIsMapped() = runTest {
         val client = FakeNetworkClient { FakeResponse.Ok(DETAIL_JSON) }
 
-        val monster = assertIs<DataResult.Success<Monster>>(
+        val monster = assertIs<DataResult.Success<MonsterModel>>(
             MonsterRepositoryImpl(testSrdApi(client)).monster("lion"),
         ).value
 
@@ -71,7 +71,7 @@ class MonsterRepositoryImplTest {
     fun theImagePathBecomesAFullUrlOnTheApiHost() = runTest {
         val client = FakeNetworkClient { FakeResponse.Ok(DETAIL_JSON) }
 
-        val monster = assertIs<DataResult.Success<Monster>>(
+        val monster = assertIs<DataResult.Success<MonsterModel>>(
             MonsterRepositoryImpl(testSrdApi(client)).monster("lion"),
         ).value
 
@@ -86,7 +86,7 @@ class MonsterRepositoryImplTest {
         )
         val client = FakeNetworkClient { FakeResponse.Ok(noImage) }
 
-        val monster = assertIs<DataResult.Success<Monster>>(
+        val monster = assertIs<DataResult.Success<MonsterModel>>(
             MonsterRepositoryImpl(testSrdApi(client)).monster("lion"),
         ).value
 

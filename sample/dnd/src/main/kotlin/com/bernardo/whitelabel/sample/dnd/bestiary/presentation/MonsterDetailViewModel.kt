@@ -4,8 +4,8 @@ import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.bernardo.whitelabel.core.common.result.DataResult
 import com.bernardo.whitelabel.sample.dnd.bestiary.domain.MonsterRepository
-import com.bernardo.whitelabel.sample.dnd.common.domain.Favorite
 import com.bernardo.whitelabel.sample.dnd.common.domain.FavoriteKind
+import com.bernardo.whitelabel.sample.dnd.common.domain.FavoriteModel
 import com.bernardo.whitelabel.sample.dnd.common.domain.FavoriteRepository
 import com.bernardo.whitelabel.sample.dnd.common.domain.observeIndexes
 import com.bernardo.whitelabel.sample.dnd.common.domain.toggle
@@ -47,7 +47,11 @@ class MonsterDetailViewModel(
                 val monster = (_state.value as? MonsterDetailUiState.Content)?.monster ?: return
                 viewModelScope.launch {
                     favorites.toggle(
-                        favorite = Favorite(kind = FavoriteKind.Monster, index = monster.index, name = monster.name),
+                        favorite = FavoriteModel(
+                            kind = FavoriteKind.Monster,
+                            index = monster.index,
+                            name = monster.name,
+                        ),
                         isFavorite = isFavorite,
                     )
                 }

@@ -1,13 +1,13 @@
 package com.bernardo.whitelabel.sample.dnd.spellbook.data
 
 import com.bernardo.whitelabel.sample.dnd.common.data.ResourceListDto
-import com.bernardo.whitelabel.sample.dnd.spellbook.domain.Spell
-import com.bernardo.whitelabel.sample.dnd.spellbook.domain.SpellSummary
+import com.bernardo.whitelabel.sample.dnd.spellbook.domain.SpellModel
+import com.bernardo.whitelabel.sample.dnd.spellbook.domain.SpellSummaryModel
 
-internal fun ResourceListDto.toSpellSummaries(): List<SpellSummary> =
-    results.map { SpellSummary(index = it.index, name = it.name, level = it.level ?: 0) }
+internal fun ResourceListDto.toSpellSummaries(): List<SpellSummaryModel> =
+    results.map { SpellSummaryModel(index = it.index, name = it.name, level = it.level ?: 0) }
 
-internal fun SpellDto.toSpell(): Spell = Spell(
+internal fun SpellDto.toSpell(): SpellModel = SpellModel(
     index = index,
     name = name,
     level = level,

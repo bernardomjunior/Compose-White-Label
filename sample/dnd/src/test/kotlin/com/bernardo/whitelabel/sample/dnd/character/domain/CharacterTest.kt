@@ -45,7 +45,7 @@ class CharacterTest {
     fun buildingMergesBackgroundSkillsAndEquipmentAndTrimsTheName() {
         val built = buildCharacter(
             name = "  Elara ",
-            origin = CharacterOrigin(
+            origin = CharacterOriginModel(
                 race = PreviewCharacters.elf,
                 characterClass = PreviewCharacters.wizard,
                 background = PreviewCharacters.acolyte,

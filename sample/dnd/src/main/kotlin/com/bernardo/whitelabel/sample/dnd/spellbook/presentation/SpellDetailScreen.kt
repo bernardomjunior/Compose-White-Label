@@ -43,7 +43,7 @@ import com.bernardo.whitelabel.sample.dnd.generated.resources.spell_range
 import com.bernardo.whitelabel.sample.dnd.generated.resources.spell_ritual
 import com.bernardo.whitelabel.sample.dnd.generated.resources.spell_subtitle
 import com.bernardo.whitelabel.sample.dnd.generated.resources.spell_subtitle_cantrip
-import com.bernardo.whitelabel.sample.dnd.spellbook.domain.Spell
+import com.bernardo.whitelabel.sample.dnd.spellbook.domain.SpellModel
 import org.jetbrains.compose.resources.stringResource
 
 /**
@@ -91,14 +91,14 @@ fun SpellDetailScreen(
 }
 
 @Composable
-private fun spellSubtitle(spell: Spell): String = if (spell.level == 0) {
+private fun spellSubtitle(spell: SpellModel): String = if (spell.level == 0) {
     stringResource(Res.string.spell_subtitle_cantrip, spell.school)
 } else {
     stringResource(Res.string.spell_subtitle, spell.level, spell.school.lowercase())
 }
 
 @Composable
-private fun SpellBody(spell: Spell, modifier: Modifier = Modifier) {
+private fun SpellBody(spell: SpellModel, modifier: Modifier = Modifier) {
     // Content is centered and capped in width so it stays readable in a wide desktop window.
     val section = Modifier.contentMaxWidth().fillMaxWidth().padding(horizontal = 16.dp)
     AppLazyColumn(

@@ -24,8 +24,8 @@ import com.bernardo.whitelabel.core.ui.components.LoadingState
 import com.bernardo.whitelabel.core.ui.components.pageListItemColors
 import com.bernardo.whitelabel.core.ui.layout.AppLazyColumn
 import com.bernardo.whitelabel.core.ui.theme.PreviewTheme
-import com.bernardo.whitelabel.sample.dnd.common.domain.Favorite
 import com.bernardo.whitelabel.sample.dnd.common.domain.FavoriteKind
+import com.bernardo.whitelabel.sample.dnd.common.domain.FavoriteModel
 import com.bernardo.whitelabel.sample.dnd.common.presentation.AvatarImage
 import com.bernardo.whitelabel.sample.dnd.common.presentation.FavoriteToggle
 import com.bernardo.whitelabel.sample.dnd.common.presentation.Monogram
@@ -46,7 +46,7 @@ import org.jetbrains.compose.resources.stringResource
  * Saved monsters and spells, in two groups. Stateless: state in, actions out.
  *
  * @param selectedKey the favorite shown in the detail pane (highlighted on wide windows), if any.
- * @param onFavoriteClick receives the favorite's key (see `Favorite.key`).
+ * @param onFavoriteClick receives the favorite's key (see `FavoriteModel.key`).
  */
 @Composable
 fun FavoritesScreen(
@@ -88,7 +88,7 @@ private fun FavoritesList(
     state: FavoritesUiState.Content,
     selectedKey: String?,
     onFavoriteClick: (String) -> Unit,
-    onRemove: (Favorite) -> Unit,
+    onRemove: (FavoriteModel) -> Unit,
     onMonsterShow: (String) -> Unit,
     modifier: Modifier = Modifier,
 ) {
@@ -125,11 +125,11 @@ private fun FavoritesList(
 /** A titled group of favorites; [leading] draws the picture of each row, when the group has one. */
 private fun LazyListScope.section(
     title: StringResource,
-    favorites: List<Favorite>,
+    favorites: List<FavoriteModel>,
     selectedKey: String?,
     onFavoriteClick: (String) -> Unit,
-    onRemove: (Favorite) -> Unit,
-    leading: (@Composable (Favorite) -> Unit)? = null,
+    onRemove: (FavoriteModel) -> Unit,
+    leading: (@Composable (FavoriteModel) -> Unit)? = null,
 ) {
     if (favorites.isEmpty()) return
     item(key = title.key) {
@@ -157,10 +157,10 @@ private fun LazyListScope.section(
 
 private val previewFavorites = FavoritesUiState.Content(
     monsters = listOf(
-        Favorite(kind = FavoriteKind.Monster, index = "goblin", name = "Goblin"),
-        Favorite(kind = FavoriteKind.Monster, index = "lion", name = "Lion"),
+        FavoriteModel(kind = FavoriteKind.Monster, index = "goblin", name = "Goblin"),
+        FavoriteModel(kind = FavoriteKind.Monster, index = "lion", name = "Lion"),
     ),
-    spells = listOf(Favorite(kind = FavoriteKind.Spell, index = "fireball", name = "Fireball", level = 3)),
+    spells = listOf(FavoriteModel(kind = FavoriteKind.Spell, index = "fireball", name = "Fireball", level = 3)),
 )
 
 @PreviewLightDark

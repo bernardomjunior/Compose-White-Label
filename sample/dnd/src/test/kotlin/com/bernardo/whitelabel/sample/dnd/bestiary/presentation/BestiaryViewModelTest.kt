@@ -1,14 +1,14 @@
 package com.bernardo.whitelabel.sample.dnd.bestiary.presentation
 
 import com.bernardo.whitelabel.core.common.result.DataResult
-import com.bernardo.whitelabel.sample.dnd.bestiary.domain.Monster
-import com.bernardo.whitelabel.sample.dnd.bestiary.domain.MonsterBrief
+import com.bernardo.whitelabel.sample.dnd.bestiary.domain.MonsterBriefModel
+import com.bernardo.whitelabel.sample.dnd.bestiary.domain.MonsterModel
 import com.bernardo.whitelabel.sample.dnd.bestiary.domain.MonsterRepository
-import com.bernardo.whitelabel.sample.dnd.bestiary.domain.MonsterSummary
+import com.bernardo.whitelabel.sample.dnd.bestiary.domain.MonsterSummaryModel
 import com.bernardo.whitelabel.sample.dnd.common.FakeFavoriteRepository
 import com.bernardo.whitelabel.sample.dnd.common.domain.DataError
-import com.bernardo.whitelabel.sample.dnd.common.domain.Favorite
 import com.bernardo.whitelabel.sample.dnd.common.domain.FavoriteKind
+import com.bernardo.whitelabel.sample.dnd.common.domain.FavoriteModel
 import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.ExperimentalCoroutinesApi
@@ -171,7 +171,7 @@ class BestiaryViewModelTest {
 
         assertEquals(expected = setOf(goblin.index), actual = viewModel.state.value.favorites)
         assertEquals(
-            expected = listOf(Favorite(kind = FavoriteKind.Monster, index = goblin.index, name = goblin.name)),
+            expected = listOf(FavoriteModel(kind = FavoriteKind.Monster, index = goblin.index, name = goblin.name)),
             actual = favorites.current,
         )
 
@@ -185,8 +185,8 @@ class BestiaryViewModelTest {
     fun onlyMonsterFavoritesAreShownAsFavorites() = runTest(dispatcher) {
         val favorites = FakeFavoriteRepository(
             listOf(
-                Favorite(kind = FavoriteKind.Spell, index = "fireball", name = "Fireball", level = 3),
-                Favorite(kind = FavoriteKind.Monster, index = "lion", name = "Lion"),
+                FavoriteModel(kind = FavoriteKind.Spell, index = "fireball", name = "Fireball", level = 3),
+                FavoriteModel(kind = FavoriteKind.Monster, index = "lion", name = "Lion"),
             ),
         )
         val viewModel = BestiaryViewModel(repository = FakeMonsterRepository(), favorites = favorites)
@@ -209,7 +209,9 @@ class BestiaryViewModelTest {
 
         assertEquals(expected = listOf("goblin"), actual = repository.detailCalls)
         assertEquals(
-            expected = mapOf("goblin" to MonsterBrief(type = "humanoid", challengeRating = 0.25, imageUrl = null)),
+            expected = mapOf(
+                "goblin" to MonsterBriefModel(type = "humanoid", challengeRating = 0.25, imageUrl = null),
+            ),
             actual = viewModel.state.value.briefs,
         )
     }
@@ -264,9 +266,9 @@ private class GatedMonsterRepository : MonsterRepository {
     override suspend fun monsters(
         query: String,
         challengeRating: Double?,
-    ): DataResult<List<MonsterSummary>, DataError> = DataResult.Success(emptyList())
+    ): DataResult<List<MonsterSummaryModel>, DataError> = DataResult.Success(emptyList())
 
-    override suspend fun monster(index: String): DataResult<Monster, DataError> {
+    override suspend fun monster(index: String): DataResult<MonsterModel, DataError> {
         running++
         maxRunning = maxOf(a = maxRunning, b = running)
         gate.await()

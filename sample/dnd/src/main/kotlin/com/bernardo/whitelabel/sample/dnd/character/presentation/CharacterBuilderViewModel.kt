@@ -4,7 +4,7 @@ import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.bernardo.whitelabel.core.common.result.DataResult
 import com.bernardo.whitelabel.sample.dnd.character.domain.AbilityScoreRules
-import com.bernardo.whitelabel.sample.dnd.character.domain.CharacterOption
+import com.bernardo.whitelabel.sample.dnd.character.domain.CharacterOptionModel
 import com.bernardo.whitelabel.sample.dnd.character.domain.CharacterOptionsRepository
 import com.bernardo.whitelabel.sample.dnd.character.domain.CharacterRepository
 import com.bernardo.whitelabel.sample.dnd.character.domain.ScoreMethod
@@ -190,7 +190,7 @@ class CharacterBuilderViewModel(
 
     /** Loads a list, then the details of every option in it. */
     private fun loadList(
-        load: suspend () -> DataResult<List<CharacterOption>, DataError>,
+        load: suspend () -> DataResult<List<CharacterOptionModel>, DataError>,
         details: DetailLoader<*>,
         set: CharacterBuilderUiState.(OptionList) -> CharacterBuilderUiState,
     ) {

@@ -13,7 +13,7 @@ class CombatTest {
         dex: Int = 0,
         hp: Int = 10,
         kind: CombatantKind = CombatantKind.Monster,
-    ) = Combatant(
+    ) = CombatantModel(
         id = 0,
         name = name,
         kind = kind,
@@ -24,11 +24,12 @@ class CombatTest {
         armorClass = 12,
     )
 
-    private fun combatOf(vararg creatures: Combatant): Combat = creatures.fold(Combat()) { combat, c -> combat.add(c) }
+    private fun combatOf(vararg creatures: CombatantModel): CombatModel =
+        creatures.fold(CombatModel()) { combat, c -> combat.add(c) }
 
-    private fun Combat.names() = order.map { it.name }
+    private fun CombatModel.names() = order.map { it.name }
 
-    private fun Combat.idOf(name: String) = combatants.first { it.name == name }.id
+    private fun CombatModel.idOf(name: String) = combatants.first { it.name == name }.id
 
     @Test
     fun addingGivesEachCreatureItsOwnId() {
@@ -131,7 +132,7 @@ class CombatTest {
 
     @Test
     fun startingWithNoCombatantsDoesNothing() {
-        assertEquals(expected = Combat(), actual = Combat().start())
+        assertEquals(expected = CombatModel(), actual = CombatModel().start())
     }
 
     @Test

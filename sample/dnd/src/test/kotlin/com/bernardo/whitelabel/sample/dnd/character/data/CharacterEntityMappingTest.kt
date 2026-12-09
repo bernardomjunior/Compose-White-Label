@@ -1,6 +1,6 @@
 package com.bernardo.whitelabel.sample.dnd.character.data
 
-import com.bernardo.whitelabel.sample.dnd.character.domain.EquipmentItem
+import com.bernardo.whitelabel.sample.dnd.character.domain.EquipmentItemModel
 import com.bernardo.whitelabel.sample.dnd.character.domain.ScoreMethod
 import com.bernardo.whitelabel.sample.dnd.character.presentation.PreviewCharacters
 import com.bernardo.whitelabel.sample.dnd.common.domain.Ability
@@ -12,7 +12,10 @@ class CharacterEntityMappingTest {
     @Test
     fun aCharacterSurvivesTheRoundTrip() {
         val character = PreviewCharacters.elara.copy(
-            equipment = listOf(EquipmentItem(name = "Arrow", quantity = 20), EquipmentItem(name = "Spellbook")),
+            equipment = listOf(
+                EquipmentItemModel(name = "Arrow", quantity = 20),
+                EquipmentItemModel(name = "Spellbook"),
+            ),
         )
 
         assertEquals(expected = character, actual = character.toEntity(createdAt = 5).toCharacter())
@@ -51,7 +54,7 @@ class CharacterEntityMappingTest {
         assertEquals(expected = setOf(Ability.Intelligence), actual = character.savingThrows)
         assertEquals(expected = 1, actual = character.skills.size)
         assertEquals(
-            expected = listOf(EquipmentItem(name = "Rope"), EquipmentItem(name = "Torch", quantity = 2)),
+            expected = listOf(EquipmentItemModel(name = "Rope"), EquipmentItemModel(name = "Torch", quantity = 2)),
             actual = character.equipment,
         )
     }

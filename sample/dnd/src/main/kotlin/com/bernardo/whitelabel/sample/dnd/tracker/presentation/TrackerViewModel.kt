@@ -3,15 +3,15 @@ package com.bernardo.whitelabel.sample.dnd.tracker.presentation
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.bernardo.whitelabel.core.common.result.DataResult
-import com.bernardo.whitelabel.sample.dnd.bestiary.domain.Monster
+import com.bernardo.whitelabel.sample.dnd.bestiary.domain.MonsterModel
 import com.bernardo.whitelabel.sample.dnd.bestiary.domain.MonsterRepository
 import com.bernardo.whitelabel.sample.dnd.character.domain.CharacterRepository
 import com.bernardo.whitelabel.sample.dnd.common.domain.Ability
 import com.bernardo.whitelabel.sample.dnd.common.domain.abilityModifier
-import com.bernardo.whitelabel.sample.dnd.tracker.domain.Combat
+import com.bernardo.whitelabel.sample.dnd.tracker.domain.CombatModel
 import com.bernardo.whitelabel.sample.dnd.tracker.domain.CombatRepository
-import com.bernardo.whitelabel.sample.dnd.tracker.domain.Combatant
 import com.bernardo.whitelabel.sample.dnd.tracker.domain.CombatantKind
+import com.bernardo.whitelabel.sample.dnd.tracker.domain.CombatantModel
 import com.bernardo.whitelabel.sample.dnd.tracker.domain.numberedNames
 import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -69,7 +69,7 @@ class TrackerViewModel(
     }
 
     /** The fight after [action]. */
-    private fun Combat.applying(action: TrackerAction.CombatChange): Combat = when (action) {
+    private fun CombatModel.applying(action: TrackerAction.CombatChange): CombatModel = when (action) {
         is TrackerAction.SetInitiative -> setInitiative(id = action.id, initiative = action.initiative)
 
         is TrackerAction.Damage -> damage(id = action.id, amount = action.amount)
@@ -90,7 +90,7 @@ class TrackerViewModel(
         TrackerAction.End -> end()
 
         // Removes everyone and ends the fight.
-        TrackerAction.Clear -> Combat()
+        TrackerAction.Clear -> CombatModel()
     }
 
     private fun addMonster(index: String, name: String, count: Int) {
@@ -111,7 +111,7 @@ class TrackerViewModel(
             val name = numberedNames(base = character.name, existing = combat.combatants.map { it.name }, count = 1)
                 .single()
             combat.add(
-                Combatant(
+                CombatantModel(
                     id = 0,
                     name = name,
                     kind = CombatantKind.Character,
@@ -125,11 +125,11 @@ class TrackerViewModel(
         }
     }
 
-    private fun Combat.addCopies(monster: Monster, count: Int): Combat {
+    private fun CombatModel.addCopies(monster: MonsterModel, count: Int): CombatModel {
         var result = this
         numberedNames(base = monster.name, existing = combatants.map { it.name }, count = count).forEach { name ->
             result = result.add(
-                Combatant(
+                CombatantModel(
                     id = 0,
                     name = name,
                     kind = CombatantKind.Monster,
@@ -145,7 +145,7 @@ class TrackerViewModel(
     }
 
     /** Applies [change] to the fight once it is loaded, shows the result and saves it. */
-    private fun mutate(change: (Combat) -> Combat) {
+    private fun mutate(change: (CombatModel) -> CombatModel) {
         viewModelScope.launch {
             loaded.await()
             val updated = change(_state.value.combat)

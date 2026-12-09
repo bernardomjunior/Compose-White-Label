@@ -42,7 +42,7 @@ import com.bernardo.whitelabel.core.ui.components.LoadingState
 import com.bernardo.whitelabel.core.ui.layout.AppLazyColumn
 import com.bernardo.whitelabel.core.ui.layout.AppScrollColumn
 import com.bernardo.whitelabel.core.ui.theme.PreviewTheme
-import com.bernardo.whitelabel.sample.dnd.character.domain.Character
+import com.bernardo.whitelabel.sample.dnd.character.domain.CharacterModel
 import com.bernardo.whitelabel.sample.dnd.common.domain.DataError
 import com.bernardo.whitelabel.sample.dnd.common.presentation.BackNavigationIcon
 import com.bernardo.whitelabel.sample.dnd.common.presentation.Monogram
@@ -79,10 +79,10 @@ import com.bernardo.whitelabel.sample.dnd.generated.resources.tracker_roll
 import com.bernardo.whitelabel.sample.dnd.generated.resources.tracker_round
 import com.bernardo.whitelabel.sample.dnd.generated.resources.tracker_start
 import com.bernardo.whitelabel.sample.dnd.generated.resources.tracker_title
-import com.bernardo.whitelabel.sample.dnd.tracker.domain.Combat
 import com.bernardo.whitelabel.sample.dnd.tracker.domain.CombatCondition
-import com.bernardo.whitelabel.sample.dnd.tracker.domain.Combatant
+import com.bernardo.whitelabel.sample.dnd.tracker.domain.CombatModel
 import com.bernardo.whitelabel.sample.dnd.tracker.domain.CombatantKind
+import com.bernardo.whitelabel.sample.dnd.tracker.domain.CombatantModel
 import org.jetbrains.compose.resources.painterResource
 import org.jetbrains.compose.resources.stringResource
 
@@ -222,7 +222,7 @@ fun TrackerScreen(
 }
 
 @Composable
-private fun TurnControls(combat: Combat, onAction: (TrackerAction) -> Unit) {
+private fun TurnControls(combat: CombatModel, onAction: (TrackerAction) -> Unit) {
     Row(horizontalArrangement = Arrangement.spacedBy(8.dp), modifier = Modifier.fillMaxWidth()) {
         if (combat.started) {
             Button(onClick = { onAction(TrackerAction.NextTurn) }, modifier = Modifier.weight(1f)) {
@@ -245,7 +245,7 @@ private fun TurnControls(combat: Combat, onAction: (TrackerAction) -> Unit) {
 }
 
 @Composable
-private fun CombatantCard(combatant: Combatant, isActive: Boolean, onClick: () -> Unit) {
+private fun CombatantCard(combatant: CombatantModel, isActive: Boolean, onClick: () -> Unit) {
     val colors = MaterialTheme.colorScheme
     Card(
         onClick = onClick,
@@ -303,7 +303,7 @@ private fun CombatantCard(combatant: Combatant, isActive: Boolean, onClick: () -
 private const val MAX_AMOUNT_DIGITS = 4
 
 @Composable
-private fun CombatantDialog(combatant: Combatant, onAction: (TrackerAction) -> Unit, onDismiss: () -> Unit) {
+private fun CombatantDialog(combatant: CombatantModel, onAction: (TrackerAction) -> Unit, onDismiss: () -> Unit) {
     var amount by remember(combatant.id) { mutableStateOf("") }
     var initiative by remember(combatant.id) { mutableStateOf(combatant.initiative?.toString().orEmpty()) }
     val value = amount.toIntOrNull()
@@ -387,7 +387,7 @@ private fun CombatantDialog(combatant: Combatant, onAction: (TrackerAction) -> U
 }
 
 @Composable
-private fun CharacterPickerDialog(characters: List<Character>, onPick: (Long) -> Unit, onDismiss: () -> Unit) {
+private fun CharacterPickerDialog(characters: List<CharacterModel>, onPick: (Long) -> Unit, onDismiss: () -> Unit) {
     AlertDialog(
         onDismissRequest = onDismiss,
         title = { Text(stringResource(Res.string.tracker_pick_character)) },
@@ -408,10 +408,10 @@ private fun CharacterPickerDialog(characters: List<Character>, onPick: (Long) ->
     )
 }
 
-private fun sampleCombat(): Combat {
-    var combat = Combat()
+private fun sampleCombat(): CombatModel {
+    var combat = CombatModel()
     val combats = listOf(
-        Combatant(
+        CombatantModel(
             id = 0,
             name = "Elara",
             kind = CombatantKind.Character,
@@ -421,7 +421,7 @@ private fun sampleCombat(): Combat {
             dexModifier = 2,
             armorClass = 12,
         ),
-        Combatant(
+        CombatantModel(
             id = 0,
             name = "Goblin 1",
             kind = CombatantKind.Monster,
@@ -431,7 +431,7 @@ private fun sampleCombat(): Combat {
             dexModifier = 2,
             armorClass = 15,
         ),
-        Combatant(
+        CombatantModel(
             id = 0,
             name = "Goblin 2",
             kind = CombatantKind.Monster,
@@ -441,7 +441,7 @@ private fun sampleCombat(): Combat {
             dexModifier = 2,
             armorClass = 15,
         ),
-        Combatant(
+        CombatantModel(
             id = 0,
             name = "Ogre",
             kind = CombatantKind.Monster,

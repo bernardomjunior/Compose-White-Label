@@ -7,23 +7,23 @@ import kotlinx.coroutines.flow.Flow
 /** Characters saved on the device. */
 interface CharacterRepository {
     /** All characters, newest first. */
-    fun observeAll(): Flow<List<Character>>
+    fun observeAll(): Flow<List<CharacterModel>>
 
     /** One character, or null when it does not exist (or was deleted). */
-    fun observe(id: Long): Flow<Character?>
+    fun observe(id: Long): Flow<CharacterModel?>
 
     /** Saves a new character and returns its id. */
-    suspend fun save(character: Character): Long
+    suspend fun save(character: CharacterModel): Long
 
     suspend fun delete(id: Long)
 }
 
 /** The races, classes and backgrounds a character can be built from (from the API, cached). */
 interface CharacterOptionsRepository {
-    suspend fun races(): DataResult<List<CharacterOption>, DataError>
-    suspend fun classes(): DataResult<List<CharacterOption>, DataError>
-    suspend fun backgrounds(): DataResult<List<CharacterOption>, DataError>
-    suspend fun race(index: String): DataResult<RaceOption, DataError>
-    suspend fun characterClass(index: String): DataResult<ClassOption, DataError>
-    suspend fun background(index: String): DataResult<BackgroundOption, DataError>
+    suspend fun races(): DataResult<List<CharacterOptionModel>, DataError>
+    suspend fun classes(): DataResult<List<CharacterOptionModel>, DataError>
+    suspend fun backgrounds(): DataResult<List<CharacterOptionModel>, DataError>
+    suspend fun race(index: String): DataResult<RaceOptionModel, DataError>
+    suspend fun characterClass(index: String): DataResult<ClassOptionModel, DataError>
+    suspend fun background(index: String): DataResult<BackgroundOptionModel, DataError>
 }

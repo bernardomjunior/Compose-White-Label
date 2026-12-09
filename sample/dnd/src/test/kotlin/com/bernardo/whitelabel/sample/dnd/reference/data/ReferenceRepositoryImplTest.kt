@@ -6,10 +6,10 @@ import com.bernardo.whitelabel.sample.dnd.common.data.FakeResponse
 import com.bernardo.whitelabel.sample.dnd.common.data.testSrdApi
 import com.bernardo.whitelabel.sample.dnd.common.domain.DataError
 import com.bernardo.whitelabel.sample.dnd.reference.domain.FactLabel
-import com.bernardo.whitelabel.sample.dnd.reference.domain.ReferenceDocument
-import com.bernardo.whitelabel.sample.dnd.reference.domain.ReferenceEntry
+import com.bernardo.whitelabel.sample.dnd.reference.domain.ReferenceDocumentModel
+import com.bernardo.whitelabel.sample.dnd.reference.domain.ReferenceEntryModel
 import com.bernardo.whitelabel.sample.dnd.reference.domain.ReferenceKind
-import com.bernardo.whitelabel.sample.dnd.reference.domain.ReferenceSection
+import com.bernardo.whitelabel.sample.dnd.reference.domain.ReferenceSectionModel
 import com.bernardo.whitelabel.sample.dnd.reference.domain.SectionTitle
 import kotlinx.coroutines.test.runTest
 import kotlin.test.Test
@@ -28,12 +28,12 @@ class ReferenceRepositoryImplTest {
         ),
     )
 
-    private suspend fun ReferenceRepositoryImpl.load(kind: ReferenceKind, index: String): ReferenceDocument =
-        assertIs<DataResult.Success<ReferenceDocument>>(document(kind = kind, index = index)).value
+    private suspend fun ReferenceRepositoryImpl.load(kind: ReferenceKind, index: String): ReferenceDocumentModel =
+        assertIs<DataResult.Success<ReferenceDocumentModel>>(document(kind = kind, index = index)).value
 
-    private fun ReferenceDocument.fact(label: FactLabel) = facts.firstOrNull { it.label == label }?.value
+    private fun ReferenceDocumentModel.fact(label: FactLabel) = facts.firstOrNull { it.label == label }?.value
 
-    private fun ReferenceDocument.section(title: SectionTitle): ReferenceSection? =
+    private fun ReferenceDocumentModel.section(title: SectionTitle): ReferenceSectionModel? =
         sections.firstOrNull { it.title == title }
 
     @Test
@@ -50,11 +50,11 @@ class ReferenceRepositoryImplTest {
 
         assertEquals(
             expected = listOf(
-                ReferenceEntry(index = "bard", name = "Bard"),
-                ReferenceEntry(index = "cleric", name = "cleric"),
-                ReferenceEntry(index = "wizard", name = "Wizard"),
+                ReferenceEntryModel(index = "bard", name = "Bard"),
+                ReferenceEntryModel(index = "cleric", name = "cleric"),
+                ReferenceEntryModel(index = "wizard", name = "Wizard"),
             ),
-            actual = assertIs<DataResult.Success<List<ReferenceEntry>>>(result).value,
+            actual = assertIs<DataResult.Success<List<ReferenceEntryModel>>>(result).value,
         )
         assertEquals(expected = "/classes", actual = client.requests.single().path)
         assertEquals(expected = emptyMap(), actual = client.requests.single().queryParams)

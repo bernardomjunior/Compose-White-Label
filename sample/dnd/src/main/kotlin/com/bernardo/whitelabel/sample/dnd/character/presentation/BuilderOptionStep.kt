@@ -18,9 +18,9 @@ import com.bernardo.whitelabel.core.ui.components.ErrorState
 import com.bernardo.whitelabel.core.ui.components.LoadingState
 import com.bernardo.whitelabel.core.ui.components.pageListItemColors
 import com.bernardo.whitelabel.core.ui.layout.AppLazyColumn
-import com.bernardo.whitelabel.sample.dnd.character.domain.BackgroundOption
-import com.bernardo.whitelabel.sample.dnd.character.domain.ClassOption
-import com.bernardo.whitelabel.sample.dnd.character.domain.RaceOption
+import com.bernardo.whitelabel.sample.dnd.character.domain.BackgroundOptionModel
+import com.bernardo.whitelabel.sample.dnd.character.domain.ClassOptionModel
+import com.bernardo.whitelabel.sample.dnd.character.domain.RaceOptionModel
 import com.bernardo.whitelabel.sample.dnd.character.domain.Skill
 import com.bernardo.whitelabel.sample.dnd.common.domain.Ability
 import com.bernardo.whitelabel.sample.dnd.common.presentation.formatModifier
@@ -109,7 +109,7 @@ private fun <T> PickedDetails(picked: Picked<T>, onRetry: () -> Unit, info: @Com
 }
 
 @Composable
-internal fun raceInfo(race: RaceOption): String {
+internal fun raceInfo(race: RaceOptionModel): String {
     val bonuses = Ability.entries.mapNotNull { ability ->
         race.abilityBonuses[ability]?.let { "${ability.shortLabel()} ${formatModifier(it)}" }
     }
@@ -118,13 +118,13 @@ internal fun raceInfo(race: RaceOption): String {
 }
 
 @Composable
-internal fun classInfo(characterClass: ClassOption): String {
+internal fun classInfo(characterClass: ClassOptionModel): String {
     val saves = Ability.entries.filter { it in characterClass.savingThrows }.map { it.shortLabel() }
     return stringResource(Res.string.builder_class_info, characterClass.hitDie, saves.joinToString(", "))
 }
 
 @Composable
-internal fun backgroundInfo(background: BackgroundOption): String {
+internal fun backgroundInfo(background: BackgroundOptionModel): String {
     val skills = Skill.entries.filter { it in background.skills }.map { it.label() }
     return stringResource(Res.string.builder_background_info, skills.joinToString(", "))
 }

@@ -4,15 +4,15 @@ package com.bernardo.whitelabel.sample.dnd.encounter.domain
 enum class Difficulty { Trivial, Easy, Medium, Hard, Deadly }
 
 /** The adjusted XP at which an encounter reaches each difficulty, for a whole party. */
-data class XpThresholds(val easy: Int, val medium: Int, val hard: Int, val deadly: Int) {
-    operator fun plus(other: XpThresholds) = XpThresholds(
+data class XpThresholdsModel(val easy: Int, val medium: Int, val hard: Int, val deadly: Int) {
+    operator fun plus(other: XpThresholdsModel) = XpThresholdsModel(
         easy = easy + other.easy,
         medium = medium + other.medium,
         hard = hard + other.hard,
         deadly = deadly + other.deadly,
     )
 
-    operator fun times(count: Int) = XpThresholds(
+    operator fun times(count: Int) = XpThresholdsModel(
         easy = easy * count,
         medium = medium * count,
         hard = hard * count,
@@ -21,7 +21,7 @@ data class XpThresholds(val easy: Int, val medium: Int, val hard: Int, val deadl
 }
 
 /** One kind of monster in an encounter: [count] copies of a monster worth [xp] each. */
-data class EncounterEntry(
+data class EncounterEntryModel(
     val index: String,
     val name: String,
     val challengeRating: Double,
@@ -30,10 +30,10 @@ data class EncounterEntry(
 )
 
 /** The party: [size] characters who are all at [level]. */
-data class Party(val size: Int, val level: Int)
+data class PartyModel(val size: Int, val level: Int)
 
 /** The result of [assessEncounter]. */
-data class EncounterAssessment(
+data class EncounterAssessmentModel(
     /** XP of all the monsters added up, which is what the party shares as a reward. */
     val totalXp: Int,
     /** Number of monsters (every copy counted). */
@@ -42,7 +42,7 @@ data class EncounterAssessment(
     val multiplier: Double,
     /** [totalXp] times [multiplier]: the number compared with [thresholds]. */
     val adjustedXp: Int,
-    val thresholds: XpThresholds,
+    val thresholds: XpThresholdsModel,
     val difficulty: Difficulty,
     /** [totalXp] split evenly between the party's characters (rounded down). */
     val xpPerCharacter: Int,
@@ -57,39 +57,39 @@ object EncounterRules {
 
     /** XP a single character needs for an easy, medium, hard and deadly encounter, by level (index 0 is level 1). */
     private val thresholdsByLevel = listOf(
-        XpThresholds(easy = 25, medium = 50, hard = 75, deadly = 100),
-        XpThresholds(easy = 50, medium = 100, hard = 150, deadly = 200),
-        XpThresholds(easy = 75, medium = 150, hard = 225, deadly = 400),
-        XpThresholds(easy = 125, medium = 250, hard = 375, deadly = 500),
-        XpThresholds(easy = 250, medium = 500, hard = 750, deadly = 1100),
-        XpThresholds(easy = 300, medium = 600, hard = 900, deadly = 1400),
-        XpThresholds(easy = 350, medium = 750, hard = 1100, deadly = 1700),
-        XpThresholds(easy = 450, medium = 900, hard = 1400, deadly = 2100),
-        XpThresholds(easy = 550, medium = 1100, hard = 1600, deadly = 2400),
-        XpThresholds(easy = 600, medium = 1200, hard = 1900, deadly = 2800),
-        XpThresholds(easy = 800, medium = 1600, hard = 2400, deadly = 3600),
-        XpThresholds(easy = 1000, medium = 2000, hard = 3000, deadly = 4500),
-        XpThresholds(easy = 1100, medium = 2200, hard = 3400, deadly = 5100),
-        XpThresholds(easy = 1250, medium = 2500, hard = 3800, deadly = 5700),
-        XpThresholds(easy = 1400, medium = 2800, hard = 4300, deadly = 6400),
-        XpThresholds(easy = 1600, medium = 3200, hard = 4800, deadly = 7200),
-        XpThresholds(easy = 2000, medium = 3900, hard = 5900, deadly = 8800),
-        XpThresholds(easy = 2100, medium = 4200, hard = 6300, deadly = 9500),
-        XpThresholds(easy = 2400, medium = 4900, hard = 7300, deadly = 10900),
-        XpThresholds(easy = 2800, medium = 5700, hard = 8500, deadly = 12700),
+        XpThresholdsModel(easy = 25, medium = 50, hard = 75, deadly = 100),
+        XpThresholdsModel(easy = 50, medium = 100, hard = 150, deadly = 200),
+        XpThresholdsModel(easy = 75, medium = 150, hard = 225, deadly = 400),
+        XpThresholdsModel(easy = 125, medium = 250, hard = 375, deadly = 500),
+        XpThresholdsModel(easy = 250, medium = 500, hard = 750, deadly = 1100),
+        XpThresholdsModel(easy = 300, medium = 600, hard = 900, deadly = 1400),
+        XpThresholdsModel(easy = 350, medium = 750, hard = 1100, deadly = 1700),
+        XpThresholdsModel(easy = 450, medium = 900, hard = 1400, deadly = 2100),
+        XpThresholdsModel(easy = 550, medium = 1100, hard = 1600, deadly = 2400),
+        XpThresholdsModel(easy = 600, medium = 1200, hard = 1900, deadly = 2800),
+        XpThresholdsModel(easy = 800, medium = 1600, hard = 2400, deadly = 3600),
+        XpThresholdsModel(easy = 1000, medium = 2000, hard = 3000, deadly = 4500),
+        XpThresholdsModel(easy = 1100, medium = 2200, hard = 3400, deadly = 5100),
+        XpThresholdsModel(easy = 1250, medium = 2500, hard = 3800, deadly = 5700),
+        XpThresholdsModel(easy = 1400, medium = 2800, hard = 4300, deadly = 6400),
+        XpThresholdsModel(easy = 1600, medium = 3200, hard = 4800, deadly = 7200),
+        XpThresholdsModel(easy = 2000, medium = 3900, hard = 5900, deadly = 8800),
+        XpThresholdsModel(easy = 2100, medium = 4200, hard = 6300, deadly = 9500),
+        XpThresholdsModel(easy = 2400, medium = 4900, hard = 7300, deadly = 10900),
+        XpThresholdsModel(easy = 2800, medium = 5700, hard = 8500, deadly = 12700),
     )
 
     /** The multipliers for the number of monsters, from the DMG, in order. Position matters (see [multiplier]). */
     private val multiplierSteps = listOf(0.5, 1.0, 1.5, 2.0, 2.5, 3.0, 4.0, 5.0)
 
     /** XP thresholds for one character of [level] (out of range levels are brought into 1 to 20). */
-    fun thresholds(level: Int): XpThresholds = thresholdsByLevel[
+    fun thresholds(level: Int): XpThresholdsModel = thresholdsByLevel[
         level.coerceIn(minimumValue = MIN_LEVEL, maximumValue = MAX_LEVEL) -
             1,
     ]
 
     /** XP thresholds for the whole [party]. */
-    fun thresholds(party: Party): XpThresholds = thresholds(party.level) * party.size.coerceAtLeast(0)
+    fun thresholds(party: PartyModel): XpThresholdsModel = thresholds(party.level) * party.size.coerceAtLeast(0)
 
     /**
      * The multiplier that makes many monsters count for more than their XP sum, because the party's
@@ -115,7 +115,7 @@ object EncounterRules {
     }
 
     /** The difficulty of an [adjustedXp] against the party's [thresholds]. */
-    fun difficulty(adjustedXp: Int, thresholds: XpThresholds): Difficulty = when {
+    fun difficulty(adjustedXp: Int, thresholds: XpThresholdsModel): Difficulty = when {
         adjustedXp >= thresholds.deadly -> Difficulty.Deadly
         adjustedXp >= thresholds.hard -> Difficulty.Hard
         adjustedXp >= thresholds.medium -> Difficulty.Medium
@@ -148,23 +148,23 @@ fun xpForChallengeRating(challengeRating: Double): Int? = xpByChallengeRating[ch
  * Ascending; empty when no rating fits, for example when the encounter is already deadly and
  * [target] is easy.
  */
-fun fittingChallengeRatings(party: Party, entries: List<EncounterEntry>, target: Difficulty): List<Double> =
+fun fittingChallengeRatings(party: PartyModel, entries: List<EncounterEntryModel>, target: Difficulty): List<Double> =
     xpByChallengeRating.entries
         .sortedBy { it.key }
         .filter { (rating, xp) ->
-            val extra = EncounterEntry(index = "", name = "", challengeRating = rating, xp = xp, count = 1)
+            val extra = EncounterEntryModel(index = "", name = "", challengeRating = rating, xp = xp, count = 1)
             assessEncounter(party = party, entries = entries + extra).difficulty <= target
         }
         .map { it.key }
 
 /** Works out the XP, multiplier and difficulty of [entries] for [party]. An encounter with no monsters is trivial. */
-fun assessEncounter(party: Party, entries: List<EncounterEntry>): EncounterAssessment {
+fun assessEncounter(party: PartyModel, entries: List<EncounterEntryModel>): EncounterAssessmentModel {
     val monsterCount = entries.sumOf { it.count }
     val totalXp = entries.sumOf { it.xp * it.count }
     val multiplier = EncounterRules.multiplier(monsterCount = monsterCount, partySize = party.size)
     val adjustedXp = (totalXp * multiplier).toInt()
     val thresholds = EncounterRules.thresholds(party)
-    return EncounterAssessment(
+    return EncounterAssessmentModel(
         totalXp = totalXp,
         monsterCount = monsterCount,
         multiplier = multiplier,

@@ -34,7 +34,7 @@ import com.bernardo.whitelabel.core.ui.components.LoadingState
 import com.bernardo.whitelabel.core.ui.layout.AppLazyColumn
 import com.bernardo.whitelabel.core.ui.layout.contentMaxWidth
 import com.bernardo.whitelabel.core.ui.theme.PreviewTheme
-import com.bernardo.whitelabel.sample.dnd.character.domain.Character
+import com.bernardo.whitelabel.sample.dnd.character.domain.CharacterModel
 import com.bernardo.whitelabel.sample.dnd.character.domain.Skill
 import com.bernardo.whitelabel.sample.dnd.common.domain.Ability
 import com.bernardo.whitelabel.sample.dnd.common.presentation.BackNavigationIcon
@@ -141,7 +141,7 @@ fun CharacterSheetScreen(
 
 /** "Level 1 Elf Wizard · Acolyte". */
 @Composable
-internal fun subtitleOf(character: Character): String = stringResource(
+internal fun subtitleOf(character: CharacterModel): String = stringResource(
     Res.string.character_subtitle,
     character.level,
     character.race.name,
@@ -154,7 +154,7 @@ internal fun subtitleOf(character: Character): String = stringResource(
  * Shared by the sheet screen and the builder's review step. Content is centered and capped in
  * width so it stays readable in a wide desktop window.
  */
-internal fun LazyListScope.characterSheet(character: Character) {
+internal fun LazyListScope.characterSheet(character: CharacterModel) {
     val section = Modifier.contentMaxWidth().fillMaxWidth().padding(horizontal = 16.dp)
     item(key = "core") {
         FlowRow(
@@ -209,7 +209,7 @@ internal fun LazyListScope.characterSheet(character: Character) {
 
 /** The items the character starts with, then the choices the class leaves open. */
 @Composable
-private fun EquipmentSection(character: Character, modifier: Modifier = Modifier) {
+private fun EquipmentSection(character: CharacterModel, modifier: Modifier = Modifier) {
     Column(modifier = modifier, verticalArrangement = Arrangement.spacedBy(4.dp)) {
         SectionTitle(stringResource(Res.string.sheet_equipment))
         character.equipment.forEach {
@@ -240,7 +240,7 @@ private fun SectionTitle(text: String) {
 
 /** Score, modifier and saving throw of one ability. Saving throws with proficiency are highlighted. */
 @Composable
-private fun AbilityCard(character: Character, ability: Ability, modifier: Modifier = Modifier) {
+private fun AbilityCard(character: CharacterModel, ability: Ability, modifier: Modifier = Modifier) {
     val proficientSave = ability in character.savingThrows
     Surface(
         modifier = modifier.widthIn(min = 96.dp),

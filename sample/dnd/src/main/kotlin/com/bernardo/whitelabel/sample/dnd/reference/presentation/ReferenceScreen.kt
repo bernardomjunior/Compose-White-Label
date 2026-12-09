@@ -48,7 +48,7 @@ import com.bernardo.whitelabel.sample.dnd.generated.resources.reference_empty_me
 import com.bernardo.whitelabel.sample.dnd.generated.resources.reference_empty_title
 import com.bernardo.whitelabel.sample.dnd.generated.resources.reference_search_placeholder
 import com.bernardo.whitelabel.sample.dnd.generated.resources.reference_title
-import com.bernardo.whitelabel.sample.dnd.reference.domain.ReferenceEntry
+import com.bernardo.whitelabel.sample.dnd.reference.domain.ReferenceEntryModel
 import com.bernardo.whitelabel.sample.dnd.reference.domain.ReferenceKind
 import org.jetbrains.compose.resources.painterResource
 import org.jetbrains.compose.resources.pluralStringResource
@@ -172,7 +172,7 @@ private fun KindSelector(selected: ReferenceKind, onSelect: (ReferenceKind) -> U
 @Composable
 private fun EntryList(
     kind: ReferenceKind,
-    entries: List<ReferenceEntry>,
+    entries: List<ReferenceEntryModel>,
     selectedKey: String?,
     onEntryClick: (String) -> Unit,
     modifier: Modifier = Modifier,

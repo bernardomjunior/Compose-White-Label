@@ -1,7 +1,7 @@
 package com.bernardo.whitelabel.sample.dnd.character.presentation
 
 import androidx.compose.runtime.Composable
-import com.bernardo.whitelabel.sample.dnd.character.domain.EquipmentItem
+import com.bernardo.whitelabel.sample.dnd.character.domain.EquipmentItemModel
 import com.bernardo.whitelabel.sample.dnd.character.domain.ScoreMethod
 import com.bernardo.whitelabel.sample.dnd.character.domain.Skill
 import com.bernardo.whitelabel.sample.dnd.generated.resources.Res
@@ -84,5 +84,5 @@ internal fun BuilderStep.label(): String = stringResource(
 
 /** "Spellbook" for one item, "Arrow ×20" for more. */
 @Composable
-internal fun EquipmentItem.label(): String =
+internal fun EquipmentItemModel.label(): String =
     if (quantity == 1) name else stringResource(Res.string.sheet_equipment_item, name, quantity)

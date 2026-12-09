@@ -6,12 +6,12 @@ import com.bernardo.whitelabel.sample.dnd.bestiary.presentation.PreviewMonsters
 import com.bernardo.whitelabel.sample.dnd.character.presentation.FakeCharacterRepository
 import com.bernardo.whitelabel.sample.dnd.character.presentation.PreviewCharacters
 import com.bernardo.whitelabel.sample.dnd.common.domain.DataError
-import com.bernardo.whitelabel.sample.dnd.encounter.domain.EncounterEntry
-import com.bernardo.whitelabel.sample.dnd.tracker.domain.Combat
+import com.bernardo.whitelabel.sample.dnd.encounter.domain.EncounterEntryModel
 import com.bernardo.whitelabel.sample.dnd.tracker.domain.CombatCondition
+import com.bernardo.whitelabel.sample.dnd.tracker.domain.CombatModel
 import com.bernardo.whitelabel.sample.dnd.tracker.domain.CombatRepository
-import com.bernardo.whitelabel.sample.dnd.tracker.domain.Combatant
 import com.bernardo.whitelabel.sample.dnd.tracker.domain.CombatantKind
+import com.bernardo.whitelabel.sample.dnd.tracker.domain.CombatantModel
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.test.StandardTestDispatcher
@@ -27,10 +27,10 @@ import kotlin.test.assertFalse
 import kotlin.test.assertNull
 import kotlin.test.assertTrue
 
-private class FakeCombatRepository(var stored: Combat = Combat()) : CombatRepository {
-    val saves = mutableListOf<Combat>()
-    override suspend fun load(): Combat = stored
-    override suspend fun save(combat: Combat) {
+private class FakeCombatRepository(var stored: CombatModel = CombatModel()) : CombatRepository {
+    val saves = mutableListOf<CombatModel>()
+    override suspend fun load(): CombatModel = stored
+    override suspend fun save(combat: CombatModel) {
         saves += combat
         stored = combat
     }
@@ -48,7 +48,7 @@ class TrackerViewModelTest {
     fun tearDown() = Dispatchers.resetMain()
 
     private val goblin = PreviewMonsters.goblin
-    private val goblinEntry = EncounterEntry(
+    private val goblinEntry = EncounterEntryModel(
         index = goblin.index,
         name = goblin.name,
         challengeRating = goblin.challengeRating,
@@ -65,8 +65,8 @@ class TrackerViewModelTest {
 
     @Test
     fun readsTheSavedFightOnStart() = runTest(dispatcher) {
-        val saved = Combat().add(
-            Combatant(
+        val saved = CombatModel().add(
+            CombatantModel(
                 id = 0,
                 name = "Saved",
                 kind = CombatantKind.Monster,
@@ -223,7 +223,7 @@ class TrackerViewModelTest {
 
         viewModel.onAction(TrackerAction.Clear)
         advanceUntilIdle()
-        assertEquals(expected = Combat(), actual = viewModel.state.value.combat)
+        assertEquals(expected = CombatModel(), actual = viewModel.state.value.combat)
     }
 
     @Test
@@ -243,8 +243,8 @@ class TrackerViewModelTest {
 
     @Test
     fun changesMadeBeforeTheSavedFightLoadedAreAppliedToIt() = runTest(dispatcher) {
-        val saved = Combat().add(
-            Combatant(
+        val saved = CombatModel().add(
+            CombatantModel(
                 id = 0,
                 name = "Saved",
                 kind = CombatantKind.Monster,

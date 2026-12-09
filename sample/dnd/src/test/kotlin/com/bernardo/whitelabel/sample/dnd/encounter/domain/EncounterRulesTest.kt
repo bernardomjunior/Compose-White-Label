@@ -7,12 +7,12 @@ import kotlin.test.assertEquals
 class EncounterRulesTest {
 
     private fun goblins(count: Int) =
-        EncounterEntry(index = "goblin", name = "Goblin", challengeRating = 0.25, xp = 50, count = count)
+        EncounterEntryModel(index = "goblin", name = "Goblin", challengeRating = 0.25, xp = 50, count = count)
 
     private fun thresholds(easy: Int, medium: Int, hard: Int, deadly: Int) =
-        XpThresholds(easy = easy, medium = medium, hard = hard, deadly = deadly)
+        XpThresholdsModel(easy = easy, medium = medium, hard = hard, deadly = deadly)
 
-    private val firstLevelParty = Party(size = 4, level = 1)
+    private val firstLevelParty = PartyModel(size = 4, level = 1)
 
     @Test
     fun thresholdsComeFromTheTableAndAddUpForTheParty() {
@@ -100,9 +100,9 @@ class EncounterRulesTest {
 
     @Test
     fun differentMonstersAreCountedTogether() {
-        val ogre = EncounterEntry(index = "ogre", name = "Ogre", challengeRating = 2.0, xp = 450, count = 1)
+        val ogre = EncounterEntryModel(index = "ogre", name = "Ogre", challengeRating = 2.0, xp = 450, count = 1)
 
-        val result = assessEncounter(party = Party(size = 4, level = 3), entries = listOf(goblins(2), ogre))
+        val result = assessEncounter(party = PartyModel(size = 4, level = 3), entries = listOf(goblins(2), ogre))
 
         assertEquals(expected = 550, actual = result.totalXp)
         assertEquals(expected = 3, actual = result.monsterCount)
@@ -168,8 +168,8 @@ class EncounterRulesTest {
 
     @Test
     fun theSameMonstersAreEasierForABiggerPartyOfTheSameLevel() {
-        val small = assessEncounter(party = Party(size = 2, level = 2), entries = listOf(goblins(3)))
-        val large = assessEncounter(party = Party(size = 6, level = 2), entries = listOf(goblins(3)))
+        val small = assessEncounter(party = PartyModel(size = 2, level = 2), entries = listOf(goblins(3)))
+        val large = assessEncounter(party = PartyModel(size = 6, level = 2), entries = listOf(goblins(3)))
 
         assertEquals(expected = 150, actual = small.totalXp)
         // 150 XP x 2.5 (three monsters, one step up for a party of two) = 375, against 100/200/300/400.

@@ -1,21 +1,21 @@
 package com.bernardo.whitelabel.sample.dnd.bestiary.presentation
 
-import com.bernardo.whitelabel.sample.dnd.bestiary.domain.AbilityScores
-import com.bernardo.whitelabel.sample.dnd.bestiary.domain.Monster
-import com.bernardo.whitelabel.sample.dnd.bestiary.domain.MonsterSummary
-import com.bernardo.whitelabel.sample.dnd.bestiary.domain.MonsterTrait
+import com.bernardo.whitelabel.sample.dnd.bestiary.domain.AbilityScoresModel
+import com.bernardo.whitelabel.sample.dnd.bestiary.domain.MonsterModel
+import com.bernardo.whitelabel.sample.dnd.bestiary.domain.MonsterSummaryModel
+import com.bernardo.whitelabel.sample.dnd.bestiary.domain.MonsterTraitModel
 
 /** Hardcoded sample data for previews only. */
 internal object PreviewMonsters {
 
     val summaries = listOf(
-        MonsterSummary(index = "goblin", name = "Goblin"),
-        MonsterSummary(index = "lion", name = "Lion"),
-        MonsterSummary(index = "tarrasque", name = "Tarrasque"),
-        MonsterSummary(index = "young-red-dragon", name = "Young Red Dragon"),
+        MonsterSummaryModel(index = "goblin", name = "Goblin"),
+        MonsterSummaryModel(index = "lion", name = "Lion"),
+        MonsterSummaryModel(index = "tarrasque", name = "Tarrasque"),
+        MonsterSummaryModel(index = "young-red-dragon", name = "Young Red Dragon"),
     )
 
-    val goblin = Monster(
+    val goblin = MonsterModel(
         index = "goblin",
         name = "Goblin",
         size = "Small",
@@ -26,7 +26,7 @@ internal object PreviewMonsters {
         hitPoints = 7,
         hitDice = "2d6",
         speeds = listOf("walk" to "30 ft."),
-        abilityScores = AbilityScores(
+        abilityScores = AbilityScoresModel(
             strength = 8,
             dexterity = 14,
             constitution = 10,
@@ -39,19 +39,19 @@ internal object PreviewMonsters {
         senses = listOf("darkvision" to "60 ft.", "passive_perception" to "9"),
         languages = "Common, Goblin",
         specialAbilities = listOf(
-            MonsterTrait(
+            MonsterTraitModel(
                 name = "Nimble Escape",
                 description = "The goblin can take the Disengage or Hide action as a bonus action " +
                     "on each of its turns.",
             ),
         ),
         actions = listOf(
-            MonsterTrait(
+            MonsterTraitModel(
                 name = "Scimitar",
                 description = "Melee Weapon Attack: +4 to hit, reach 5 ft., one target. " +
                     "Hit: 5 (1d6 + 2) slashing damage.",
             ),
-            MonsterTrait(
+            MonsterTraitModel(
                 name = "Shortbow",
                 description = "Ranged Weapon Attack: +4 to hit, range 80/320 ft., one target. " +
                     "Hit: 5 (1d6 + 2) piercing damage.",

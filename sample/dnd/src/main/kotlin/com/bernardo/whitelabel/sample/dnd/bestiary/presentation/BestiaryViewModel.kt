@@ -4,11 +4,11 @@ import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.bernardo.whitelabel.core.common.result.DataResult
 import com.bernardo.whitelabel.sample.dnd.bestiary.domain.MonsterRepository
-import com.bernardo.whitelabel.sample.dnd.bestiary.domain.MonsterSummary
+import com.bernardo.whitelabel.sample.dnd.bestiary.domain.MonsterSummaryModel
 import com.bernardo.whitelabel.sample.dnd.bestiary.domain.toBrief
 import com.bernardo.whitelabel.sample.dnd.common.domain.DataError
-import com.bernardo.whitelabel.sample.dnd.common.domain.Favorite
 import com.bernardo.whitelabel.sample.dnd.common.domain.FavoriteKind
+import com.bernardo.whitelabel.sample.dnd.common.domain.FavoriteModel
 import com.bernardo.whitelabel.sample.dnd.common.domain.FavoriteRepository
 import com.bernardo.whitelabel.sample.dnd.common.domain.observeIndexes
 import com.bernardo.whitelabel.sample.dnd.common.domain.toggle
@@ -75,7 +75,11 @@ class BestiaryViewModel(private val repository: MonsterRepository, private val f
                 val isFavorite = monster.index in _state.value.favorites
                 viewModelScope.launch {
                     favorites.toggle(
-                        favorite = Favorite(kind = FavoriteKind.Monster, index = monster.index, name = monster.name),
+                        favorite = FavoriteModel(
+                            kind = FavoriteKind.Monster,
+                            index = monster.index,
+                            name = monster.name,
+                        ),
                         isFavorite = isFavorite,
                     )
                 }
@@ -116,8 +120,8 @@ class BestiaryViewModel(private val repository: MonsterRepository, private val f
     private suspend fun monstersOfRatings(
         text: String,
         ratings: List<Double>,
-    ): DataResult<List<MonsterSummary>, DataError> {
-        val found = mutableListOf<MonsterSummary>()
+    ): DataResult<List<MonsterSummaryModel>, DataError> {
+        val found = mutableListOf<MonsterSummaryModel>()
         for (group in ratings.chunked(MAX_PARALLEL_BRIEFS)) {
             val results = coroutineScope {
                 group.map { async { repository.monsters(query = text, challengeRating = it) } }.awaitAll()

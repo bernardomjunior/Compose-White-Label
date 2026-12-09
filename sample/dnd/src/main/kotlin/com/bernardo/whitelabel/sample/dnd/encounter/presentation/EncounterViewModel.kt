@@ -4,7 +4,7 @@ import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.bernardo.whitelabel.core.common.result.DataResult
 import com.bernardo.whitelabel.sample.dnd.bestiary.domain.MonsterRepository
-import com.bernardo.whitelabel.sample.dnd.encounter.domain.EncounterEntry
+import com.bernardo.whitelabel.sample.dnd.encounter.domain.EncounterEntryModel
 import com.bernardo.whitelabel.sample.dnd.encounter.domain.EncounterRules
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
@@ -103,7 +103,7 @@ class EncounterViewModel(private val monsters: MonsterRepository) : ViewModel() 
                     is DataResult.Success -> {
                         val monster = result.value
                         val entry =
-                            EncounterEntry(
+                            EncounterEntryModel(
                                 index = monster.index,
                                 name = monster.name,
                                 challengeRating = monster.challengeRating,
@@ -125,7 +125,7 @@ class EncounterViewModel(private val monsters: MonsterRepository) : ViewModel() 
         }
     }
 
-    private fun List<EncounterEntry>.changeCount(index: String, delta: Int): List<EncounterEntry> =
+    private fun List<EncounterEntryModel>.changeCount(index: String, delta: Int): List<EncounterEntryModel> =
         mapNotNull { entry ->
             if (entry.index != index) {
                 entry

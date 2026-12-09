@@ -5,8 +5,8 @@ import com.bernardo.whitelabel.sample.dnd.bestiary.presentation.FakeMonsterRepos
 import com.bernardo.whitelabel.sample.dnd.bestiary.presentation.PreviewMonsters
 import com.bernardo.whitelabel.sample.dnd.common.FakeFavoriteRepository
 import com.bernardo.whitelabel.sample.dnd.common.domain.DataError
-import com.bernardo.whitelabel.sample.dnd.common.domain.Favorite
 import com.bernardo.whitelabel.sample.dnd.common.domain.FavoriteKind
+import com.bernardo.whitelabel.sample.dnd.common.domain.FavoriteModel
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.test.StandardTestDispatcher
@@ -24,8 +24,8 @@ import kotlin.test.assertIs
 class FavoritesViewModelTest {
 
     private val dispatcher = StandardTestDispatcher()
-    private val goblin = Favorite(kind = FavoriteKind.Monster, index = "goblin", name = "Goblin")
-    private val fireball = Favorite(kind = FavoriteKind.Spell, index = "fireball", name = "Fireball", level = 3)
+    private val goblin = FavoriteModel(kind = FavoriteKind.Monster, index = "goblin", name = "Goblin")
+    private val fireball = FavoriteModel(kind = FavoriteKind.Spell, index = "fireball", name = "Fireball", level = 3)
 
     @BeforeTest
     fun setUp() = Dispatchers.setMain(dispatcher)

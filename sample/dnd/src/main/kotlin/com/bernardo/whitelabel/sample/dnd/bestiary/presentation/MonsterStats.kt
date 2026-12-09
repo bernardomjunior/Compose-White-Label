@@ -13,7 +13,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
-import com.bernardo.whitelabel.sample.dnd.bestiary.domain.Monster
+import com.bernardo.whitelabel.sample.dnd.bestiary.domain.MonsterModel
 import com.bernardo.whitelabel.sample.dnd.bestiary.domain.formatChallengeRating
 import com.bernardo.whitelabel.sample.dnd.common.domain.abilityModifier
 import com.bernardo.whitelabel.sample.dnd.common.presentation.StatCard
@@ -39,7 +39,7 @@ import org.jetbrains.compose.resources.stringResource
 
 /** Armor class, hit points, speeds and challenge of a monster, as cards. */
 @Composable
-internal fun CoreStats(monster: Monster, modifier: Modifier = Modifier) {
+internal fun CoreStats(monster: MonsterModel, modifier: Modifier = Modifier) {
     FlowRow(
         modifier = modifier,
         horizontalArrangement = Arrangement.spacedBy(8.dp),
@@ -71,7 +71,7 @@ internal fun CoreStats(monster: Monster, modifier: Modifier = Modifier) {
 
 /** The six ability scores of a monster, side by side. */
 @Composable
-internal fun AbilityScoresRow(monster: Monster, modifier: Modifier = Modifier) {
+internal fun AbilityScoresRow(monster: MonsterModel, modifier: Modifier = Modifier) {
     val labels = listOf(
         Res.string.ability_strength,
         Res.string.ability_dexterity,
@@ -118,7 +118,7 @@ private fun AbilityCell(label: String, score: Int, modifier: Modifier = Modifier
 
 /** Senses and languages of a monster. */
 @Composable
-internal fun Details(monster: Monster, modifier: Modifier = Modifier) {
+internal fun Details(monster: MonsterModel, modifier: Modifier = Modifier) {
     Column(modifier = modifier, verticalArrangement = Arrangement.spacedBy(4.dp)) {
         DetailLine(
             label = stringResource(Res.string.monster_senses),

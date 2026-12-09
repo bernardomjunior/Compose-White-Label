@@ -2,16 +2,16 @@ package com.bernardo.whitelabel.sample.dnd.encounter.presentation
 
 import com.bernardo.whitelabel.sample.dnd.common.domain.DataError
 import com.bernardo.whitelabel.sample.dnd.encounter.domain.Difficulty
-import com.bernardo.whitelabel.sample.dnd.encounter.domain.EncounterAssessment
-import com.bernardo.whitelabel.sample.dnd.encounter.domain.EncounterEntry
-import com.bernardo.whitelabel.sample.dnd.encounter.domain.Party
+import com.bernardo.whitelabel.sample.dnd.encounter.domain.EncounterAssessmentModel
+import com.bernardo.whitelabel.sample.dnd.encounter.domain.EncounterEntryModel
+import com.bernardo.whitelabel.sample.dnd.encounter.domain.PartyModel
 import com.bernardo.whitelabel.sample.dnd.encounter.domain.assessEncounter
 import com.bernardo.whitelabel.sample.dnd.encounter.domain.fittingChallengeRatings
 
 /** Everything the encounter builder shows. */
 data class EncounterUiState(
-    val party: Party = Party(size = 4, level = 1),
-    val entries: List<EncounterEntry> = emptyList(),
+    val party: PartyModel = PartyModel(size = 4, level = 1),
+    val entries: List<EncounterEntryModel> = emptyList(),
     /** Names of the monsters whose stat block (and so XP) is still loading. */
     val loading: List<String> = emptyList(),
     /** Why the last monster could not be added, until it is dismissed. */
@@ -27,7 +27,7 @@ data class EncounterUiState(
         get() = recommendFor?.let { fittingChallengeRatings(party = party, entries = entries, target = it) }
 
     /** Worked out from the party and the monsters, never stored. */
-    val assessment: EncounterAssessment get() = assessEncounter(party = party, entries = entries)
+    val assessment: EncounterAssessmentModel get() = assessEncounter(party = party, entries = entries)
 }
 
 sealed interface EncounterAction {

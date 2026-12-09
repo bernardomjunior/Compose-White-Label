@@ -4,8 +4,8 @@ import app.cash.turbine.test
 import com.bernardo.whitelabel.core.common.result.DataResult
 import com.bernardo.whitelabel.sample.dnd.common.FakeFavoriteRepository
 import com.bernardo.whitelabel.sample.dnd.common.domain.DataError
-import com.bernardo.whitelabel.sample.dnd.common.domain.Favorite
 import com.bernardo.whitelabel.sample.dnd.common.domain.FavoriteKind
+import com.bernardo.whitelabel.sample.dnd.common.domain.FavoriteModel
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.test.StandardTestDispatcher
@@ -70,7 +70,7 @@ class MonsterDetailViewModelTest {
     @Test
     fun aSavedMonsterIsShownAsFavorite() = runTest(dispatcher) {
         val favorites = FakeFavoriteRepository(
-            listOf(Favorite(kind = FavoriteKind.Monster, index = "goblin", name = "Goblin")),
+            listOf(FavoriteModel(kind = FavoriteKind.Monster, index = "goblin", name = "Goblin")),
         )
         val viewModel = MonsterDetailViewModel(
             index = "goblin",
@@ -99,7 +99,7 @@ class MonsterDetailViewModelTest {
         advanceUntilIdle()
 
         assertEquals(
-            expected = listOf(Favorite(kind = FavoriteKind.Monster, index = "goblin", name = "Goblin")),
+            expected = listOf(FavoriteModel(kind = FavoriteKind.Monster, index = "goblin", name = "Goblin")),
             actual = favorites.current,
         )
         assertEquals(

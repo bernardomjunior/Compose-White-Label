@@ -1,12 +1,12 @@
 package com.bernardo.whitelabel.sample.dnd.character.presentation
 
-import com.bernardo.whitelabel.sample.dnd.character.domain.Character
+import com.bernardo.whitelabel.sample.dnd.character.domain.CharacterModel
 
 /** The saved characters list. */
 sealed interface CharactersUiState {
     data object Loading : CharactersUiState
     data object Empty : CharactersUiState
-    data class Content(val characters: List<Character>) : CharactersUiState
+    data class Content(val characters: List<CharacterModel>) : CharactersUiState
 }
 
 /** One character's sheet. */
@@ -15,7 +15,7 @@ sealed interface CharacterSheetUiState {
 
     /** The character does not exist (it was deleted). */
     data object Missing : CharacterSheetUiState
-    data class Content(val character: Character) : CharacterSheetUiState
+    data class Content(val character: CharacterModel) : CharacterSheetUiState
 }
 
 sealed interface CharacterSheetAction {

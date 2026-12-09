@@ -6,10 +6,10 @@ import com.bernardo.whitelabel.sample.dnd.common.data.ResourceListDto
 import com.bernardo.whitelabel.sample.dnd.common.data.SrdApi
 import com.bernardo.whitelabel.sample.dnd.common.data.get
 import com.bernardo.whitelabel.sample.dnd.common.domain.DataError
-import com.bernardo.whitelabel.sample.dnd.spellbook.domain.Spell
+import com.bernardo.whitelabel.sample.dnd.spellbook.domain.SpellModel
 import com.bernardo.whitelabel.sample.dnd.spellbook.domain.SpellRepository
 import com.bernardo.whitelabel.sample.dnd.spellbook.domain.SpellSchool
-import com.bernardo.whitelabel.sample.dnd.spellbook.domain.SpellSummary
+import com.bernardo.whitelabel.sample.dnd.spellbook.domain.SpellSummaryModel
 
 internal class SpellRepositoryImpl(private val api: SrdApi) : SpellRepository {
 
@@ -17,7 +17,7 @@ internal class SpellRepositoryImpl(private val api: SrdApi) : SpellRepository {
         query: String,
         level: Int?,
         school: SpellSchool?,
-    ): DataResult<List<SpellSummary>, DataError> {
+    ): DataResult<List<SpellSummaryModel>, DataError> {
         val params = buildMap {
             if (query.isNotBlank()) put(key = "name", value = query.trim())
             if (level != null) put(key = "level", value = level.toString())
@@ -26,6 +26,6 @@ internal class SpellRepositoryImpl(private val api: SrdApi) : SpellRepository {
         return api.get<ResourceListDto>(path = "/spells", query = params).map { it.toSpellSummaries() }
     }
 
-    override suspend fun spell(index: String): DataResult<Spell, DataError> =
+    override suspend fun spell(index: String): DataResult<SpellModel, DataError> =
         api.get<SpellDto>("/spells/$index").map { it.toSpell() }
 }

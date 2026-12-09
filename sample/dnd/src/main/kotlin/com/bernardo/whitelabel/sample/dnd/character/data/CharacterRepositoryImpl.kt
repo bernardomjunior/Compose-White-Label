@@ -1,9 +1,9 @@
 package com.bernardo.whitelabel.sample.dnd.character.data
 
-import com.bernardo.whitelabel.sample.dnd.character.domain.Character
-import com.bernardo.whitelabel.sample.dnd.character.domain.CharacterOption
+import com.bernardo.whitelabel.sample.dnd.character.domain.CharacterModel
+import com.bernardo.whitelabel.sample.dnd.character.domain.CharacterOptionModel
 import com.bernardo.whitelabel.sample.dnd.character.domain.CharacterRepository
-import com.bernardo.whitelabel.sample.dnd.character.domain.EquipmentItem
+import com.bernardo.whitelabel.sample.dnd.character.domain.EquipmentItemModel
 import com.bernardo.whitelabel.sample.dnd.character.domain.ScoreMethod
 import com.bernardo.whitelabel.sample.dnd.character.domain.Skill
 import com.bernardo.whitelabel.sample.dnd.common.data.db.CharacterDao
@@ -16,17 +16,17 @@ import kotlinx.coroutines.flow.map
 internal class CharacterRepositoryImpl(private val dao: CharacterDao, private val now: () -> Long) :
     CharacterRepository {
 
-    override fun observeAll(): Flow<List<Character>> =
+    override fun observeAll(): Flow<List<CharacterModel>> =
         dao.observeAll().map { entities -> entities.map { it.toCharacter() } }
 
-    override fun observe(id: Long): Flow<Character?> = dao.observe(id).map { it?.toCharacter() }
+    override fun observe(id: Long): Flow<CharacterModel?> = dao.observe(id).map { it?.toCharacter() }
 
-    override suspend fun save(character: Character): Long = dao.insert(character.toEntity(createdAt = now()))
+    override suspend fun save(character: CharacterModel): Long = dao.insert(character.toEntity(createdAt = now()))
 
     override suspend fun delete(id: Long) = dao.delete(id)
 }
 
-internal fun Character.toEntity(createdAt: Long) = CharacterEntity(
+internal fun CharacterModel.toEntity(createdAt: Long) = CharacterEntity(
     id = id,
     name = name,
     raceIndex = race.index,
@@ -48,12 +48,12 @@ internal fun Character.toEntity(createdAt: Long) = CharacterEntity(
 )
 
 /** Reads a row back. Damaged values fall back to safe defaults instead of failing the whole list. */
-internal fun CharacterEntity.toCharacter() = Character(
+internal fun CharacterEntity.toCharacter() = CharacterModel(
     id = id,
     name = name,
-    race = CharacterOption(index = raceIndex, name = raceName),
-    characterClass = CharacterOption(index = classIndex, name = className),
-    background = CharacterOption(index = backgroundIndex, name = backgroundName),
+    race = CharacterOptionModel(index = raceIndex, name = raceName),
+    characterClass = CharacterOptionModel(index = classIndex, name = className),
+    background = CharacterOptionModel(index = backgroundIndex, name = backgroundName),
     method = ScoreMethod.entries.firstOrNull { it.name == method } ?: ScoreMethod.Manual,
     baseScores = baseScores.decodeScores(default = 10),
     racialBonuses = racialBonuses.decodeScores(default = 0).filterValues { it != 0 },
@@ -66,9 +66,9 @@ internal fun CharacterEntity.toCharacter() = Character(
         if (quantity ==
             null
         ) {
-            EquipmentItem(line)
+            EquipmentItemModel(line)
         } else {
-            EquipmentItem(name = line.substringAfter('\t'), quantity = quantity)
+            EquipmentItemModel(name = line.substringAfter('\t'), quantity = quantity)
         }
     },
     equipmentChoices = equipmentChoices.lines().filter(String::isNotBlank),

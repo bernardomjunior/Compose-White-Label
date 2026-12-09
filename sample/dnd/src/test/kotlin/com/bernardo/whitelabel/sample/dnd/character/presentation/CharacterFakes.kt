@@ -1,13 +1,13 @@
 package com.bernardo.whitelabel.sample.dnd.character.presentation
 
 import com.bernardo.whitelabel.core.common.result.DataResult
-import com.bernardo.whitelabel.sample.dnd.character.domain.BackgroundOption
-import com.bernardo.whitelabel.sample.dnd.character.domain.Character
-import com.bernardo.whitelabel.sample.dnd.character.domain.CharacterOption
+import com.bernardo.whitelabel.sample.dnd.character.domain.BackgroundOptionModel
+import com.bernardo.whitelabel.sample.dnd.character.domain.CharacterModel
+import com.bernardo.whitelabel.sample.dnd.character.domain.CharacterOptionModel
 import com.bernardo.whitelabel.sample.dnd.character.domain.CharacterOptionsRepository
 import com.bernardo.whitelabel.sample.dnd.character.domain.CharacterRepository
-import com.bernardo.whitelabel.sample.dnd.character.domain.ClassOption
-import com.bernardo.whitelabel.sample.dnd.character.domain.RaceOption
+import com.bernardo.whitelabel.sample.dnd.character.domain.ClassOptionModel
+import com.bernardo.whitelabel.sample.dnd.character.domain.RaceOptionModel
 import com.bernardo.whitelabel.sample.dnd.common.domain.DataError
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -15,15 +15,15 @@ import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.update
 
 /** In-memory [CharacterRepository]; ids count up from 1. */
-internal class FakeCharacterRepository(initial: List<Character> = emptyList()) : CharacterRepository {
+internal class FakeCharacterRepository(initial: List<CharacterModel> = emptyList()) : CharacterRepository {
     val characters = MutableStateFlow(initial)
     private var nextId = (initial.maxOfOrNull { it.id } ?: 0) + 1
 
-    override fun observeAll(): Flow<List<Character>> = characters
+    override fun observeAll(): Flow<List<CharacterModel>> = characters
 
-    override fun observe(id: Long): Flow<Character?> = characters.map { list -> list.firstOrNull { it.id == id } }
+    override fun observe(id: Long): Flow<CharacterModel?> = characters.map { list -> list.firstOrNull { it.id == id } }
 
-    override suspend fun save(character: Character): Long {
+    override suspend fun save(character: CharacterModel): Long {
         val id = nextId++
         characters.update { listOf(character.copy(id = id)) + it }
         return id
@@ -38,12 +38,13 @@ internal class FakeCharacterRepository(initial: List<Character> = emptyList()) :
  * succeed on the retry.
  */
 internal class FakeCharacterOptionsRepository : CharacterOptionsRepository {
-    val races: MutableList<DataResult<List<CharacterOption>, DataError>> = mutableListOf()
-    val classes: MutableList<DataResult<List<CharacterOption>, DataError>> = mutableListOf()
-    val backgrounds: MutableList<DataResult<List<CharacterOption>, DataError>> = mutableListOf()
-    val raceDetails: MutableMap<String, MutableList<DataResult<RaceOption, DataError>>> = mutableMapOf()
-    val classDetails: MutableMap<String, MutableList<DataResult<ClassOption, DataError>>> = mutableMapOf()
-    val backgroundDetails: MutableMap<String, MutableList<DataResult<BackgroundOption, DataError>>> = mutableMapOf()
+    val races: MutableList<DataResult<List<CharacterOptionModel>, DataError>> = mutableListOf()
+    val classes: MutableList<DataResult<List<CharacterOptionModel>, DataError>> = mutableListOf()
+    val backgrounds: MutableList<DataResult<List<CharacterOptionModel>, DataError>> = mutableListOf()
+    val raceDetails: MutableMap<String, MutableList<DataResult<RaceOptionModel, DataError>>> = mutableMapOf()
+    val classDetails: MutableMap<String, MutableList<DataResult<ClassOptionModel, DataError>>> = mutableMapOf()
+    val backgroundDetails: MutableMap<String, MutableList<DataResult<BackgroundOptionModel, DataError>>> =
+        mutableMapOf()
 
     val requested = mutableListOf<String>()
 
@@ -53,7 +54,8 @@ internal class FakeCharacterOptionsRepository : CharacterOptionsRepository {
     private fun <T> MutableMap<String, MutableList<DataResult<T, DataError>>>.next(index: String, default: T) =
         getOrPut(index) { mutableListOf() }.next(default)
 
-    private fun option(index: String) = CharacterOption(index = index, name = index.replaceFirstChar { it.uppercase() })
+    private fun option(index: String) =
+        CharacterOptionModel(index = index, name = index.replaceFirstChar { it.uppercase() })
 
     override suspend fun races() = races.next(PreviewCharacters.races).also { requested += "races" }
     override suspend fun classes() = classes.next(PreviewCharacters.classes).also { requested += "classes" }

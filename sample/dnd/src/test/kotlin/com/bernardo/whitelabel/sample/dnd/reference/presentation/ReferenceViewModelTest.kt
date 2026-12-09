@@ -2,7 +2,7 @@ package com.bernardo.whitelabel.sample.dnd.reference.presentation
 
 import com.bernardo.whitelabel.core.common.result.DataResult
 import com.bernardo.whitelabel.sample.dnd.common.domain.DataError
-import com.bernardo.whitelabel.sample.dnd.reference.domain.ReferenceEntry
+import com.bernardo.whitelabel.sample.dnd.reference.domain.ReferenceEntryModel
 import com.bernardo.whitelabel.sample.dnd.reference.domain.ReferenceKind
 import com.bernardo.whitelabel.sample.dnd.reference.domain.ReferenceRepository
 import kotlinx.coroutines.CompletableDeferred
@@ -24,8 +24,8 @@ class ReferenceViewModelTest {
 
     private val dispatcher = StandardTestDispatcher()
     private val conditions = listOf(
-        ReferenceEntry(index = "blinded", name = "Blinded"),
-        ReferenceEntry(index = "prone", name = "Prone"),
+        ReferenceEntryModel(index = "blinded", name = "Blinded"),
+        ReferenceEntryModel(index = "prone", name = "Prone"),
     )
 
     @BeforeTest
@@ -72,7 +72,7 @@ class ReferenceViewModelTest {
     fun theOldKindsEntriesAreNeverShownUnderTheNewKind() = runTest(dispatcher) {
         val gate = CompletableDeferred<Unit>()
         val repository = object : ReferenceRepository {
-            override suspend fun entries(kind: ReferenceKind): DataResult<List<ReferenceEntry>, DataError> {
+            override suspend fun entries(kind: ReferenceKind): DataResult<List<ReferenceEntryModel>, DataError> {
                 if (kind == ReferenceKind.Conditions) gate.await()
                 return DataResult.Success(
                     if (kind ==
@@ -126,7 +126,7 @@ class ReferenceViewModelTest {
 
         assertEquals(expected = " WIZ ", actual = viewModel.state.value.query)
         assertEquals(
-            expected = ReferenceListState.Content(listOf(ReferenceEntry(index = "wizard", name = "Wizard"))),
+            expected = ReferenceListState.Content(listOf(ReferenceEntryModel(index = "wizard", name = "Wizard"))),
             actual = viewModel.state.value.list,
         )
         assertEquals(expected = 1, actual = repository.listCalls.size)
@@ -160,7 +160,7 @@ class ReferenceViewModelTest {
         advanceUntilIdle()
         assertEquals(expected = true, actual = viewModel.state.value.isSearchOpen)
         assertEquals(
-            expected = ReferenceListState.Content(listOf(ReferenceEntry(index = "wizard", name = "Wizard"))),
+            expected = ReferenceListState.Content(listOf(ReferenceEntryModel(index = "wizard", name = "Wizard"))),
             actual = viewModel.state.value.list,
         )
 
@@ -186,7 +186,7 @@ class ReferenceViewModelTest {
         advanceUntilIdle()
 
         assertEquals(
-            expected = ReferenceListState.Content(listOf(ReferenceEntry(index = "prone", name = "Prone"))),
+            expected = ReferenceListState.Content(listOf(ReferenceEntryModel(index = "prone", name = "Prone"))),
             actual = viewModel.state.value.list,
         )
     }

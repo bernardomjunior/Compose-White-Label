@@ -13,14 +13,14 @@ enum class FavoriteKind { Monster, Spell }
  * @property index the API index (`goblin`, `fireball`).
  * @property level spell level (0 for a cantrip); null for monsters.
  */
-data class Favorite(val kind: FavoriteKind, val index: String, val name: String, val level: Int? = null)
+data class FavoriteModel(val kind: FavoriteKind, val index: String, val name: String, val level: Int? = null)
 
 /** Saved entries, newest first. Used by the bestiary, spellbook and favorites features. */
 interface FavoriteRepository {
 
-    fun observeAll(): Flow<List<Favorite>>
+    fun observeAll(): Flow<List<FavoriteModel>>
 
-    suspend fun add(favorite: Favorite)
+    suspend fun add(favorite: FavoriteModel)
 
     suspend fun remove(kind: FavoriteKind, index: String)
 }
@@ -30,6 +30,6 @@ fun FavoriteRepository.observeIndexes(kind: FavoriteKind): Flow<Set<String>> =
     observeAll().map { favorites -> favorites.filter { it.kind == kind }.map { it.index }.toSet() }
 
 /** Adds [favorite] when [isFavorite] is false, removes it otherwise. */
-suspend fun FavoriteRepository.toggle(favorite: Favorite, isFavorite: Boolean) {
+suspend fun FavoriteRepository.toggle(favorite: FavoriteModel, isFavorite: Boolean) {
     if (isFavorite) remove(kind = favorite.kind, index = favorite.index) else add(favorite)
 }

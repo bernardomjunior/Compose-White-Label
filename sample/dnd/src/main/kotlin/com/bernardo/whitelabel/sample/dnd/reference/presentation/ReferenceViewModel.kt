@@ -4,7 +4,7 @@ import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.bernardo.whitelabel.core.common.result.DataResult
 import com.bernardo.whitelabel.sample.dnd.common.domain.DataError
-import com.bernardo.whitelabel.sample.dnd.reference.domain.ReferenceEntry
+import com.bernardo.whitelabel.sample.dnd.reference.domain.ReferenceEntryModel
 import com.bernardo.whitelabel.sample.dnd.reference.domain.ReferenceKind
 import com.bernardo.whitelabel.sample.dnd.reference.domain.ReferenceRepository
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -77,7 +77,7 @@ class ReferenceViewModel(private val repository: ReferenceRepository) : ViewMode
 
     private sealed interface Loaded {
         data object Loading : Loaded
-        data class Ready(val entries: List<ReferenceEntry>) : Loaded
+        data class Ready(val entries: List<ReferenceEntryModel>) : Loaded
         data class Failed(val error: DataError) : Loaded
 
         fun toListState(query: String): ReferenceListState = when (this) {

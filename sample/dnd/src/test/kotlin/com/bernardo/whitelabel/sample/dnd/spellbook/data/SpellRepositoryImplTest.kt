@@ -5,9 +5,9 @@ import com.bernardo.whitelabel.sample.dnd.common.data.FakeNetworkClient
 import com.bernardo.whitelabel.sample.dnd.common.data.FakeResponse
 import com.bernardo.whitelabel.sample.dnd.common.data.testSrdApi
 import com.bernardo.whitelabel.sample.dnd.common.domain.DataError
-import com.bernardo.whitelabel.sample.dnd.spellbook.domain.Spell
+import com.bernardo.whitelabel.sample.dnd.spellbook.domain.SpellModel
 import com.bernardo.whitelabel.sample.dnd.spellbook.domain.SpellSchool
-import com.bernardo.whitelabel.sample.dnd.spellbook.domain.SpellSummary
+import com.bernardo.whitelabel.sample.dnd.spellbook.domain.SpellSummaryModel
 import kotlinx.coroutines.test.runTest
 import kotlin.test.Test
 import kotlin.test.assertEquals
@@ -25,10 +25,10 @@ class SpellRepositoryImplTest {
 
         assertEquals(
             expected = listOf(
-                SpellSummary(index = "fire-bolt", name = "Fire Bolt", level = 0),
-                SpellSummary(index = "fireball", name = "Fireball", level = 3),
+                SpellSummaryModel(index = "fire-bolt", name = "Fire Bolt", level = 0),
+                SpellSummaryModel(index = "fireball", name = "Fireball", level = 3),
             ),
-            actual = assertIs<DataResult.Success<List<SpellSummary>>>(result).value,
+            actual = assertIs<DataResult.Success<List<SpellSummaryModel>>>(result).value,
         )
         val request = client.requests.single()
         assertEquals(expected = "/spells", actual = request.path)
@@ -56,7 +56,7 @@ class SpellRepositoryImplTest {
 
         val result = SpellRepositoryImpl(testSrdApi(client)).spell("fireball")
 
-        val spell: Spell = assertIs<DataResult.Success<Spell>>(result).value
+        val spell: SpellModel = assertIs<DataResult.Success<SpellModel>>(result).value
         assertEquals(expected = "/spells/fireball", actual = client.requests.single().path)
         assertEquals(expected = "Fireball", actual = spell.name)
         assertEquals(expected = 3, actual = spell.level)
@@ -73,7 +73,7 @@ class SpellRepositoryImplTest {
     fun cantripWithoutMaterialOrHigherLevel() = runTest {
         val client = FakeNetworkClient { FakeResponse.Ok(CANTRIP_JSON) }
 
-        val spell = assertIs<DataResult.Success<Spell>>(
+        val spell = assertIs<DataResult.Success<SpellModel>>(
             SpellRepositoryImpl(testSrdApi(client)).spell("fire-bolt"),
         ).value
 

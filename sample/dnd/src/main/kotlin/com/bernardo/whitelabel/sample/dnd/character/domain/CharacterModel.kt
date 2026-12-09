@@ -10,12 +10,12 @@ import com.bernardo.whitelabel.sample.dnd.common.domain.abilityModifier
  *
  * @param id 0 for a character not saved yet.
  */
-data class Character(
+data class CharacterModel(
     val id: Long = 0,
     val name: String,
-    val race: CharacterOption,
-    val characterClass: CharacterOption,
-    val background: CharacterOption,
+    val race: CharacterOptionModel,
+    val characterClass: CharacterOptionModel,
+    val background: CharacterOptionModel,
     val method: ScoreMethod,
     val baseScores: Map<Ability, Int>,
     val racialBonuses: Map<Ability, Int>,
@@ -23,7 +23,7 @@ data class Character(
     val hitDie: Int,
     val savingThrows: Set<Ability>,
     val skills: Set<Skill>,
-    val equipment: List<EquipmentItem>,
+    val equipment: List<EquipmentItemModel>,
     val equipmentChoices: List<String>,
 ) {
     val level: Int get() = 1
@@ -55,31 +55,35 @@ data class Character(
 object SkillRules {
 
     /** The class skills still open once the background's skills are counted. */
-    fun choosable(characterClass: ClassOption, background: BackgroundOption?): List<Skill> =
+    fun choosable(characterClass: ClassOptionModel, background: BackgroundOptionModel?): List<Skill> =
         characterClass.skillOptions.filterNot { background != null && it in background.skills }
 
     /** How many skills must be picked: the class count, or fewer if not enough are open. */
-    fun required(characterClass: ClassOption, background: BackgroundOption?): Int = minOf(
+    fun required(characterClass: ClassOptionModel, background: BackgroundOptionModel?): Int = minOf(
         a = characterClass.skillCount,
         b = choosable(characterClass = characterClass, background = background).size,
     )
 
-    fun isValid(chosen: Set<Skill>, characterClass: ClassOption, background: BackgroundOption?): Boolean =
+    fun isValid(chosen: Set<Skill>, characterClass: ClassOptionModel, background: BackgroundOptionModel?): Boolean =
         chosen.size == required(characterClass = characterClass, background = background) &&
             chosen.all { it in choosable(characterClass = characterClass, background = background) }
 }
 
 /** The race, class and background picked in the builder. */
-data class CharacterOrigin(val race: RaceOption, val characterClass: ClassOption, val background: BackgroundOption)
+data class CharacterOriginModel(
+    val race: RaceOptionModel,
+    val characterClass: ClassOptionModel,
+    val background: BackgroundOptionModel,
+)
 
 /** Builds the character to save from the builder's choices. */
 fun buildCharacter(
     name: String,
-    origin: CharacterOrigin,
+    origin: CharacterOriginModel,
     method: ScoreMethod,
     baseScores: Map<Ability, Int>,
     chosenSkills: Set<Skill>,
-): Character = Character(
+): CharacterModel = CharacterModel(
     name = name.trim(),
     race = origin.race.option,
     characterClass = origin.characterClass.option,

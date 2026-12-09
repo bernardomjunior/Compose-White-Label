@@ -29,8 +29,8 @@ import com.bernardo.whitelabel.core.ui.components.pageListItemColors
 import com.bernardo.whitelabel.core.ui.layout.AppLazyColumn
 import com.bernardo.whitelabel.core.ui.theme.PreviewTheme
 import com.bernardo.whitelabel.sample.dnd.bestiary.domain.ChallengeRatings
-import com.bernardo.whitelabel.sample.dnd.bestiary.domain.MonsterBrief
-import com.bernardo.whitelabel.sample.dnd.bestiary.domain.MonsterSummary
+import com.bernardo.whitelabel.sample.dnd.bestiary.domain.MonsterBriefModel
+import com.bernardo.whitelabel.sample.dnd.bestiary.domain.MonsterSummaryModel
 import com.bernardo.whitelabel.sample.dnd.bestiary.domain.formatChallengeRating
 import com.bernardo.whitelabel.sample.dnd.common.domain.DataError
 import com.bernardo.whitelabel.sample.dnd.common.presentation.AvatarImage
@@ -155,12 +155,12 @@ fun BestiaryScreen(
 
 @Composable
 private fun MonsterList(
-    monsters: List<MonsterSummary>,
+    monsters: List<MonsterSummaryModel>,
     favorites: Set<String>,
-    briefs: Map<String, MonsterBrief>,
+    briefs: Map<String, MonsterBriefModel>,
     selectedIndex: String?,
     onMonsterClick: (String) -> Unit,
-    onToggleFavorite: (MonsterSummary) -> Unit,
+    onToggleFavorite: (MonsterSummaryModel) -> Unit,
     onRowShow: (String) -> Unit,
     modifier: Modifier = Modifier,
 ) {
@@ -229,8 +229,8 @@ private fun BestiaryScreenContentPreview() {
                     list = MonsterListState.Content(PreviewMonsters.summaries),
                     favorites = setOf("goblin"),
                     briefs = mapOf(
-                        "goblin" to MonsterBrief(type = "humanoid", challengeRating = 0.25, imageUrl = null),
-                        "lion" to MonsterBrief(type = "beast", challengeRating = 1.0, imageUrl = null),
+                        "goblin" to MonsterBriefModel(type = "humanoid", challengeRating = 0.25, imageUrl = null),
+                        "lion" to MonsterBriefModel(type = "beast", challengeRating = 1.0, imageUrl = null),
                     ),
                 ),
                 onAction = {},

@@ -1,8 +1,8 @@
 package com.bernardo.whitelabel.sample.dnd.reference.presentation
 
 import com.bernardo.whitelabel.sample.dnd.common.domain.DataError
-import com.bernardo.whitelabel.sample.dnd.reference.domain.ReferenceDocument
-import com.bernardo.whitelabel.sample.dnd.reference.domain.ReferenceEntry
+import com.bernardo.whitelabel.sample.dnd.reference.domain.ReferenceDocumentModel
+import com.bernardo.whitelabel.sample.dnd.reference.domain.ReferenceEntryModel
 import com.bernardo.whitelabel.sample.dnd.reference.domain.ReferenceKind
 
 /** Everything the reference list screen shows. */
@@ -18,7 +18,7 @@ sealed interface ReferenceListState {
     data object Loading : ReferenceListState
 
     /** The entries of the selected kind that match the search. */
-    data class Content(val entries: List<ReferenceEntry>) : ReferenceListState
+    data class Content(val entries: List<ReferenceEntryModel>) : ReferenceListState
 
     /** The kind has entries but none match the search. */
     data object Empty : ReferenceListState
@@ -38,7 +38,7 @@ sealed interface ReferenceAction {
 
 sealed interface ReferenceDetailUiState {
     data object Loading : ReferenceDetailUiState
-    data class Content(val document: ReferenceDocument) : ReferenceDetailUiState
+    data class Content(val document: ReferenceDocumentModel) : ReferenceDetailUiState
     data class Error(val error: DataError) : ReferenceDetailUiState
 }
 

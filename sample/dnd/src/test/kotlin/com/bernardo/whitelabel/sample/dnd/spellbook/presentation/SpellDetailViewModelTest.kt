@@ -4,8 +4,8 @@ import app.cash.turbine.test
 import com.bernardo.whitelabel.core.common.result.DataResult
 import com.bernardo.whitelabel.sample.dnd.common.FakeFavoriteRepository
 import com.bernardo.whitelabel.sample.dnd.common.domain.DataError
-import com.bernardo.whitelabel.sample.dnd.common.domain.Favorite
 import com.bernardo.whitelabel.sample.dnd.common.domain.FavoriteKind
+import com.bernardo.whitelabel.sample.dnd.common.domain.FavoriteModel
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.test.StandardTestDispatcher
@@ -70,7 +70,7 @@ class SpellDetailViewModelTest {
     @Test
     fun aSavedSpellIsShownAsFavorite() = runTest(dispatcher) {
         val favorites = FakeFavoriteRepository(
-            listOf(Favorite(kind = FavoriteKind.Spell, index = "fireball", name = "Fireball", level = 3)),
+            listOf(FavoriteModel(kind = FavoriteKind.Spell, index = "fireball", name = "Fireball", level = 3)),
         )
         val viewModel = SpellDetailViewModel(
             index = "fireball",
@@ -99,7 +99,9 @@ class SpellDetailViewModelTest {
         advanceUntilIdle()
 
         assertEquals(
-            expected = listOf(Favorite(kind = FavoriteKind.Spell, index = "fireball", name = "Fireball", level = 3)),
+            expected = listOf(
+                FavoriteModel(kind = FavoriteKind.Spell, index = "fireball", name = "Fireball", level = 3),
+            ),
             actual = favorites.current,
         )
     }
