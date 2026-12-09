@@ -1,12 +1,15 @@
 package com.bernardo.whitelabel.sample.dnd.favorites.presentation
 
 import com.bernardo.whitelabel.core.common.result.DataResult
+import com.bernardo.whitelabel.sample.dnd.bestiary.domain.usecase.GetMonsterUseCase
 import com.bernardo.whitelabel.sample.dnd.bestiary.presentation.FakeMonsterRepository
 import com.bernardo.whitelabel.sample.dnd.bestiary.presentation.PreviewMonsters
 import com.bernardo.whitelabel.sample.dnd.common.FakeFavoriteRepository
 import com.bernardo.whitelabel.sample.dnd.common.domain.DataError
 import com.bernardo.whitelabel.sample.dnd.common.domain.FavoriteKind
 import com.bernardo.whitelabel.sample.dnd.common.domain.FavoriteModel
+import com.bernardo.whitelabel.sample.dnd.common.domain.usecase.ObserveFavoritesUseCase
+import com.bernardo.whitelabel.sample.dnd.common.domain.usecase.RemoveFavoriteUseCase
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.test.StandardTestDispatcher
@@ -33,9 +36,18 @@ class FavoritesViewModelTest {
     @AfterTest
     fun tearDown() = Dispatchers.resetMain()
 
+    private fun viewModel(
+        favorites: FakeFavoriteRepository = FakeFavoriteRepository(),
+        monsters: FakeMonsterRepository = FakeMonsterRepository(),
+    ) = FavoritesViewModel(
+        observeFavorites = ObserveFavoritesUseCase(favorites),
+        removeFavorite = RemoveFavoriteUseCase(favorites),
+        getMonster = GetMonsterUseCase(monsters),
+    )
+
     @Test
     fun startsLoadingThenShowsTheEmptyState() = runTest(dispatcher) {
-        val viewModel = FavoritesViewModel(favorites = FakeFavoriteRepository(), monsters = FakeMonsterRepository())
+        val viewModel = viewModel()
 
         assertEquals(expected = FavoritesUiState.Loading, actual = viewModel.state.value)
         advanceUntilIdle()
@@ -45,10 +57,7 @@ class FavoritesViewModelTest {
 
     @Test
     fun groupsFavoritesByKind() = runTest(dispatcher) {
-        val viewModel = FavoritesViewModel(
-            favorites = FakeFavoriteRepository(listOf(fireball, goblin)),
-            monsters = FakeMonsterRepository(),
-        )
+        val viewModel = viewModel(favorites = FakeFavoriteRepository(listOf(fireball, goblin)))
         advanceUntilIdle()
 
         assertEquals(
@@ -60,7 +69,7 @@ class FavoritesViewModelTest {
     @Test
     fun removingTheLastFavoriteShowsTheEmptyState() = runTest(dispatcher) {
         val favorites = FakeFavoriteRepository(listOf(goblin))
-        val viewModel = FavoritesViewModel(favorites = favorites, monsters = FakeMonsterRepository())
+        val viewModel = viewModel(favorites = favorites)
         advanceUntilIdle()
 
         viewModel.onAction(FavoritesAction.Remove(goblin))
@@ -77,7 +86,7 @@ class FavoritesViewModelTest {
                 DataResult.Success(PreviewMonsters.goblin.copy(imageUrl = "https://example.test/goblin.png")),
             ),
         )
-        val viewModel = FavoritesViewModel(favorites = FakeFavoriteRepository(listOf(goblin)), monsters = monsters)
+        val viewModel = viewModel(favorites = FakeFavoriteRepository(listOf(goblin)), monsters = monsters)
         advanceUntilIdle()
 
         viewModel.onAction(FavoritesAction.MonsterShown("goblin"))
@@ -92,7 +101,7 @@ class FavoritesViewModelTest {
     @Test
     fun aFailedPictureLookupIsTriedAgain() = runTest(dispatcher) {
         val monsters = FakeMonsterRepository(detailResults = listOf(DataResult.Failure(DataError.Network)))
-        val viewModel = FavoritesViewModel(favorites = FakeFavoriteRepository(listOf(goblin)), monsters = monsters)
+        val viewModel = viewModel(favorites = FakeFavoriteRepository(listOf(goblin)), monsters = monsters)
         advanceUntilIdle()
 
         viewModel.onAction(FavoritesAction.MonsterShown("goblin"))

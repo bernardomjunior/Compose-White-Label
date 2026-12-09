@@ -5,11 +5,15 @@ import androidx.lifecycle.viewModelScope
 import com.bernardo.whitelabel.core.common.result.DataResult
 import com.bernardo.whitelabel.sample.dnd.character.domain.AbilityScoreRules
 import com.bernardo.whitelabel.sample.dnd.character.domain.CharacterOptionModel
-import com.bernardo.whitelabel.sample.dnd.character.domain.CharacterOptionsRepository
-import com.bernardo.whitelabel.sample.dnd.character.domain.CharacterRepository
 import com.bernardo.whitelabel.sample.dnd.character.domain.ScoreMethod
 import com.bernardo.whitelabel.sample.dnd.character.domain.Skill
 import com.bernardo.whitelabel.sample.dnd.character.domain.SkillRules
+import com.bernardo.whitelabel.sample.dnd.character.domain.usecase.CharacterOptionKind
+import com.bernardo.whitelabel.sample.dnd.character.domain.usecase.GetBackgroundOptionUseCase
+import com.bernardo.whitelabel.sample.dnd.character.domain.usecase.GetCharacterOptionsUseCase
+import com.bernardo.whitelabel.sample.dnd.character.domain.usecase.GetClassOptionUseCase
+import com.bernardo.whitelabel.sample.dnd.character.domain.usecase.GetRaceOptionUseCase
+import com.bernardo.whitelabel.sample.dnd.character.domain.usecase.SaveCharacterUseCase
 import com.bernardo.whitelabel.sample.dnd.common.domain.Ability
 import com.bernardo.whitelabel.sample.dnd.common.domain.DataError
 import kotlinx.coroutines.Job
@@ -84,8 +88,11 @@ private fun CharacterBuilderUiState.withSkillToggled(skill: Skill): CharacterBui
  * the domain (`AbilityScoreRules`, `SkillRules`); this class only keeps the choices and the step.
  */
 class CharacterBuilderViewModel(
-    private val options: CharacterOptionsRepository,
-    private val characters: CharacterRepository,
+    private val getCharacterOptions: GetCharacterOptionsUseCase,
+    getRaceOption: GetRaceOptionUseCase,
+    getClassOption: GetClassOptionUseCase,
+    getBackgroundOption: GetBackgroundOptionUseCase,
+    private val saveCharacter: SaveCharacterUseCase,
 ) : ViewModel() {
 
     private val mutableState = MutableStateFlow(CharacterBuilderUiState())
@@ -101,21 +108,21 @@ class CharacterBuilderViewModel(
         selected = { it.selectedRace },
         read = { it.raceDetails },
         write = { copy(raceDetails = it) },
-        fetch = options::race,
+        fetch = { getRaceOption(it) },
     )
     private val classDetails = DetailLoader(
         step = BuilderStep.Class,
         selected = { it.selectedClass },
         read = { it.classDetails },
         write = { copy(classDetails = it) },
-        fetch = options::characterClass,
+        fetch = { getClassOption(it) },
     )
     private val backgroundDetails = DetailLoader(
         step = BuilderStep.Background,
         selected = { it.selectedBackground },
         read = { it.backgroundDetails },
         write = { copy(backgroundDetails = it) },
-        fetch = options::background,
+        fetch = { getBackgroundOption(it) },
         // A skill the picked background gives is no longer a class pick.
         onLoaded = { index, background ->
             if (selectedBackground == index) copy(skills = skills - background.skills) else this
@@ -178,13 +185,22 @@ class CharacterBuilderViewModel(
     private fun loadLists(onlyFailed: Boolean = false) {
         val state = mutableState.value
         if (!onlyFailed || state.races is OptionList.Failed) {
-            loadList(load = options::races, details = raceDetails) { list -> copy(races = list) }
+            loadList(
+                load = { getCharacterOptions(CharacterOptionKind.Race) },
+                details = raceDetails,
+            ) { list -> copy(races = list) }
         }
         if (!onlyFailed || state.classes is OptionList.Failed) {
-            loadList(load = options::classes, details = classDetails) { list -> copy(classes = list) }
+            loadList(
+                load = { getCharacterOptions(CharacterOptionKind.CharacterClass) },
+                details = classDetails,
+            ) { list -> copy(classes = list) }
         }
         if (!onlyFailed || state.backgrounds is OptionList.Failed) {
-            loadList(load = options::backgrounds, details = backgroundDetails) { list -> copy(backgrounds = list) }
+            loadList(
+                load = { getCharacterOptions(CharacterOptionKind.Background) },
+                details = backgroundDetails,
+            ) { list -> copy(backgrounds = list) }
         }
     }
 
@@ -213,7 +229,7 @@ class CharacterBuilderViewModel(
         val character = state.preview ?: return
         mutableState.update { it.copy(isSaving = true) }
         viewModelScope.launch {
-            val id = characters.save(character)
+            val id = saveCharacter(character)
             mutableState.update { it.copy(isSaving = false, savedId = id) }
         }
     }

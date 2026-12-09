@@ -4,7 +4,7 @@ import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.bernardo.whitelabel.core.common.result.DataResult
 import com.bernardo.whitelabel.sample.dnd.reference.domain.ReferenceKind
-import com.bernardo.whitelabel.sample.dnd.reference.domain.ReferenceRepository
+import com.bernardo.whitelabel.sample.dnd.reference.domain.usecase.GetReferenceDocumentUseCase
 import com.bernardo.whitelabel.sample.dnd.reference.presentation.ReferenceDetailAction
 import com.bernardo.whitelabel.sample.dnd.reference.presentation.ReferenceDetailUiState
 import kotlinx.coroutines.Job
@@ -17,7 +17,7 @@ import kotlinx.coroutines.launch
 class ReferenceDetailViewModel(
     private val kind: ReferenceKind,
     private val index: String,
-    private val repository: ReferenceRepository,
+    private val getReferenceDocument: GetReferenceDocumentUseCase,
 ) : ViewModel() {
 
     private val _state = MutableStateFlow<ReferenceDetailUiState>(ReferenceDetailUiState.Loading)
@@ -39,7 +39,8 @@ class ReferenceDetailViewModel(
         loading?.cancel()
         loading = viewModelScope.launch {
             _state.value = ReferenceDetailUiState.Loading
-            _state.value = when (val result = repository.document(kind = kind, index = index)) {
+            val result = getReferenceDocument(GetReferenceDocumentUseCase.Params(kind = kind, index = index))
+            _state.value = when (result) {
                 is DataResult.Success -> ReferenceDetailUiState.Content(result.value)
                 is DataResult.Failure -> ReferenceDetailUiState.Error(result.error)
             }

@@ -3,19 +3,14 @@ package com.bernardo.whitelabel.sample.dnd.bestiary.presentation.list
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.bernardo.whitelabel.core.common.result.DataResult
-import com.bernardo.whitelabel.sample.dnd.bestiary.domain.MonsterRepository
-import com.bernardo.whitelabel.sample.dnd.bestiary.domain.MonsterSummaryModel
 import com.bernardo.whitelabel.sample.dnd.bestiary.domain.toBrief
-import com.bernardo.whitelabel.sample.dnd.common.domain.DataError
+import com.bernardo.whitelabel.sample.dnd.bestiary.domain.usecase.GetMonsterUseCase
+import com.bernardo.whitelabel.sample.dnd.bestiary.domain.usecase.GetMonstersUseCase
 import com.bernardo.whitelabel.sample.dnd.common.domain.FavoriteKind
 import com.bernardo.whitelabel.sample.dnd.common.domain.FavoriteModel
-import com.bernardo.whitelabel.sample.dnd.common.domain.FavoriteRepository
-import com.bernardo.whitelabel.sample.dnd.common.domain.observeIndexes
-import com.bernardo.whitelabel.sample.dnd.common.domain.toggle
+import com.bernardo.whitelabel.sample.dnd.common.domain.usecase.ObserveFavoriteIndexesUseCase
+import com.bernardo.whitelabel.sample.dnd.common.domain.usecase.ToggleFavoriteUseCase
 import kotlinx.coroutines.FlowPreview
-import kotlinx.coroutines.async
-import kotlinx.coroutines.awaitAll
-import kotlinx.coroutines.coroutineScope
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
@@ -34,8 +29,12 @@ internal const val SEARCH_DEBOUNCE_MILLIS = 300L
 internal const val MAX_PARALLEL_BRIEFS = 4
 
 /** Monster list: search by name (debounced), filter by challenge rating, mark favorites. */
-class BestiaryViewModel(private val repository: MonsterRepository, private val favorites: FavoriteRepository) :
-    ViewModel() {
+class BestiaryViewModel(
+    private val getMonsters: GetMonstersUseCase,
+    private val getMonster: GetMonsterUseCase,
+    private val observeFavoriteIndexes: ObserveFavoriteIndexesUseCase,
+    private val toggleFavorite: ToggleFavoriteUseCase,
+) : ViewModel() {
 
     private val _state = MutableStateFlow(BestiaryUiState())
     val state: StateFlow<BestiaryUiState> = _state.asStateFlow()
@@ -50,7 +49,7 @@ class BestiaryViewModel(private val repository: MonsterRepository, private val f
     init {
         viewModelScope.launch { loadOnChanges() }
         viewModelScope.launch {
-            favorites.observeIndexes(FavoriteKind.Monster).collect { indexes ->
+            observeFavoriteIndexes(FavoriteKind.Monster).collect { indexes ->
                 _state.update { it.copy(favorites = indexes) }
             }
         }
@@ -74,13 +73,15 @@ class BestiaryViewModel(private val repository: MonsterRepository, private val f
                 val monster = action.monster
                 val isFavorite = monster.index in _state.value.favorites
                 viewModelScope.launch {
-                    favorites.toggle(
-                        favorite = FavoriteModel(
-                            kind = FavoriteKind.Monster,
-                            index = monster.index,
-                            name = monster.name,
+                    toggleFavorite(
+                        ToggleFavoriteUseCase.Params(
+                            favorite = FavoriteModel(
+                                kind = FavoriteKind.Monster,
+                                index = monster.index,
+                                name = monster.name,
+                            ),
+                            isFavorite = isFavorite,
                         ),
-                        isFavorite = isFavorite,
                     )
                 }
             }
@@ -100,7 +101,7 @@ class BestiaryViewModel(private val repository: MonsterRepository, private val f
         if (!requestedBriefs.add(index)) return
         viewModelScope.launch {
             briefPermits.withPermit {
-                when (val result = repository.monster(index)) {
+                when (val result = getMonster(index)) {
                     is DataResult.Success ->
                         _state.update { it.copy(briefs = it.briefs + (index to result.value.toBrief())) }
 
@@ -112,29 +113,6 @@ class BestiaryViewModel(private val repository: MonsterRepository, private val f
     }
 
     private data class Request(val text: String, val rating: Double?, val only: List<Double>?, val retry: Int)
-
-    /**
-     * The monsters of any of [ratings] whose name contains [text], by name. The API filters one
-     * rating per request, so each rating is its own request (at most [MAX_PARALLEL_BRIEFS] at once).
-     */
-    private suspend fun monstersOfRatings(
-        text: String,
-        ratings: List<Double>,
-    ): DataResult<List<MonsterSummaryModel>, DataError> {
-        val found = mutableListOf<MonsterSummaryModel>()
-        for (group in ratings.chunked(MAX_PARALLEL_BRIEFS)) {
-            val results = coroutineScope {
-                group.map { async { repository.monsters(query = text, challengeRating = it) } }.awaitAll()
-            }
-            for (result in results) {
-                when (result) {
-                    is DataResult.Success -> found += result.value
-                    is DataResult.Failure -> return result
-                }
-            }
-        }
-        return DataResult.Success(found.distinctBy { it.index }.sortedBy { it.name })
-    }
 
     @OptIn(FlowPreview::class)
     private suspend fun loadOnChanges() {
@@ -150,11 +128,9 @@ class BestiaryViewModel(private val repository: MonsterRepository, private val f
         }
             .collectLatest { (text, rating, only) ->
                 _state.update { it.copy(list = MonsterListState.Loading) }
-                val result = if (only == null) {
-                    repository.monsters(query = text, challengeRating = rating)
-                } else {
-                    monstersOfRatings(text = text, ratings = only)
-                }
+                val result = getMonsters(
+                    GetMonstersUseCase.Params(query = text, challengeRating = rating, onlyRatings = only),
+                )
                 val list = when (result) {
                     is DataResult.Success ->
                         if (result.value.isEmpty()) MonsterListState.Empty else MonsterListState.Content(result.value)

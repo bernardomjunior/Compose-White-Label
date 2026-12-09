@@ -5,11 +5,10 @@ import androidx.lifecycle.viewModelScope
 import com.bernardo.whitelabel.core.common.result.DataResult
 import com.bernardo.whitelabel.sample.dnd.common.domain.FavoriteKind
 import com.bernardo.whitelabel.sample.dnd.common.domain.FavoriteModel
-import com.bernardo.whitelabel.sample.dnd.common.domain.FavoriteRepository
-import com.bernardo.whitelabel.sample.dnd.common.domain.observeIndexes
-import com.bernardo.whitelabel.sample.dnd.common.domain.toggle
-import com.bernardo.whitelabel.sample.dnd.spellbook.domain.SpellRepository
+import com.bernardo.whitelabel.sample.dnd.common.domain.usecase.ObserveFavoriteIndexesUseCase
+import com.bernardo.whitelabel.sample.dnd.common.domain.usecase.ToggleFavoriteUseCase
 import com.bernardo.whitelabel.sample.dnd.spellbook.domain.SpellSchool
+import com.bernardo.whitelabel.sample.dnd.spellbook.domain.usecase.GetSpellsUseCase
 import com.bernardo.whitelabel.sample.dnd.spellbook.presentation.SpellListState
 import com.bernardo.whitelabel.sample.dnd.spellbook.presentation.SpellbookAction
 import com.bernardo.whitelabel.sample.dnd.spellbook.presentation.SpellbookUiState
@@ -27,8 +26,11 @@ import kotlinx.coroutines.launch
 internal const val SPELL_SEARCH_DEBOUNCE_MILLIS = 300L
 
 /** Spell list: search by name (debounced), filter by level and school, mark favorites. */
-class SpellbookViewModel(private val repository: SpellRepository, private val favorites: FavoriteRepository) :
-    ViewModel() {
+class SpellbookViewModel(
+    private val getSpells: GetSpellsUseCase,
+    private val observeFavoriteIndexes: ObserveFavoriteIndexesUseCase,
+    private val toggleFavorite: ToggleFavoriteUseCase,
+) : ViewModel() {
 
     private val _state = MutableStateFlow(SpellbookUiState())
     val state: StateFlow<SpellbookUiState> = _state.asStateFlow()
@@ -41,7 +43,7 @@ class SpellbookViewModel(private val repository: SpellRepository, private val fa
     init {
         viewModelScope.launch { loadOnChanges() }
         viewModelScope.launch {
-            favorites.observeIndexes(FavoriteKind.Spell).collect { indexes ->
+            observeFavoriteIndexes(FavoriteKind.Spell).collect { indexes ->
                 _state.update { it.copy(favorites = indexes) }
             }
         }
@@ -68,14 +70,16 @@ class SpellbookViewModel(private val repository: SpellRepository, private val fa
                 val spell = action.spell
                 val isFavorite = spell.index in _state.value.favorites
                 viewModelScope.launch {
-                    favorites.toggle(
-                        favorite = FavoriteModel(
-                            kind = FavoriteKind.Spell,
-                            index = spell.index,
-                            name = spell.name,
-                            level = spell.level,
+                    toggleFavorite(
+                        ToggleFavoriteUseCase.Params(
+                            favorite = FavoriteModel(
+                                kind = FavoriteKind.Spell,
+                                index = spell.index,
+                                name = spell.name,
+                                level = spell.level,
+                            ),
+                            isFavorite = isFavorite,
                         ),
-                        isFavorite = isFavorite,
                     )
                 }
             }
@@ -96,7 +100,8 @@ class SpellbookViewModel(private val repository: SpellRepository, private val fa
         ) { text, lvl, sch, _ -> Triple(first = text, second = lvl, third = sch) }
             .collectLatest { (text, lvl, sch) ->
                 _state.update { it.copy(list = SpellListState.Loading) }
-                val list = when (val result = repository.spells(query = text, level = lvl, school = sch)) {
+                val result = getSpells(GetSpellsUseCase.Params(query = text, level = lvl, school = sch))
+                val list = when (result) {
                     is DataResult.Success ->
                         if (result.value.isEmpty()) SpellListState.Empty else SpellListState.Content(result.value)
 

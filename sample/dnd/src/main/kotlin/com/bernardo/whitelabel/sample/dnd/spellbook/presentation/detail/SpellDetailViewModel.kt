@@ -5,10 +5,9 @@ import androidx.lifecycle.viewModelScope
 import com.bernardo.whitelabel.core.common.result.DataResult
 import com.bernardo.whitelabel.sample.dnd.common.domain.FavoriteKind
 import com.bernardo.whitelabel.sample.dnd.common.domain.FavoriteModel
-import com.bernardo.whitelabel.sample.dnd.common.domain.FavoriteRepository
-import com.bernardo.whitelabel.sample.dnd.common.domain.observeIndexes
-import com.bernardo.whitelabel.sample.dnd.common.domain.toggle
-import com.bernardo.whitelabel.sample.dnd.spellbook.domain.SpellRepository
+import com.bernardo.whitelabel.sample.dnd.common.domain.usecase.ObserveFavoriteIndexesUseCase
+import com.bernardo.whitelabel.sample.dnd.common.domain.usecase.ToggleFavoriteUseCase
+import com.bernardo.whitelabel.sample.dnd.spellbook.domain.usecase.GetSpellUseCase
 import com.bernardo.whitelabel.sample.dnd.spellbook.presentation.SpellDetailAction
 import com.bernardo.whitelabel.sample.dnd.spellbook.presentation.SpellDetailUiState
 import kotlinx.coroutines.Job
@@ -21,8 +20,9 @@ import kotlinx.coroutines.launch
 /** Description of one spell, identified by its API [index]. */
 class SpellDetailViewModel(
     private val index: String,
-    private val repository: SpellRepository,
-    private val favorites: FavoriteRepository,
+    private val getSpell: GetSpellUseCase,
+    private val observeFavoriteIndexes: ObserveFavoriteIndexesUseCase,
+    private val toggleFavorite: ToggleFavoriteUseCase,
 ) : ViewModel() {
 
     private val _state = MutableStateFlow<SpellDetailUiState>(SpellDetailUiState.Loading)
@@ -34,7 +34,7 @@ class SpellDetailViewModel(
     init {
         load()
         viewModelScope.launch {
-            favorites.observeIndexes(FavoriteKind.Spell).collect { indexes ->
+            observeFavoriteIndexes(FavoriteKind.Spell).collect { indexes ->
                 isFavorite = index in indexes
                 _state.update { current ->
                     if (current is SpellDetailUiState.Content) current.copy(isFavorite = isFavorite) else current
@@ -48,14 +48,16 @@ class SpellDetailViewModel(
             SpellDetailAction.ToggleFavorite -> {
                 val spell = (_state.value as? SpellDetailUiState.Content)?.spell ?: return
                 viewModelScope.launch {
-                    favorites.toggle(
-                        favorite = FavoriteModel(
-                            kind = FavoriteKind.Spell,
-                            index = spell.index,
-                            name = spell.name,
-                            level = spell.level,
+                    toggleFavorite(
+                        ToggleFavoriteUseCase.Params(
+                            favorite = FavoriteModel(
+                                kind = FavoriteKind.Spell,
+                                index = spell.index,
+                                name = spell.name,
+                                level = spell.level,
+                            ),
+                            isFavorite = isFavorite,
                         ),
-                        isFavorite = isFavorite,
                     )
                 }
             }
@@ -68,7 +70,7 @@ class SpellDetailViewModel(
         loading?.cancel()
         loading = viewModelScope.launch {
             _state.value = SpellDetailUiState.Loading
-            _state.value = when (val result = repository.spell(index)) {
+            _state.value = when (val result = getSpell(index)) {
                 is DataResult.Success -> SpellDetailUiState.Content(spell = result.value, isFavorite = isFavorite)
                 is DataResult.Failure -> SpellDetailUiState.Error(result.error)
             }

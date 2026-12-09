@@ -6,6 +6,9 @@ import com.bernardo.whitelabel.sample.dnd.common.FakeFavoriteRepository
 import com.bernardo.whitelabel.sample.dnd.common.domain.DataError
 import com.bernardo.whitelabel.sample.dnd.common.domain.FavoriteKind
 import com.bernardo.whitelabel.sample.dnd.common.domain.FavoriteModel
+import com.bernardo.whitelabel.sample.dnd.common.domain.usecase.ObserveFavoriteIndexesUseCase
+import com.bernardo.whitelabel.sample.dnd.common.domain.usecase.ToggleFavoriteUseCase
+import com.bernardo.whitelabel.sample.dnd.spellbook.domain.usecase.GetSpellUseCase
 import com.bernardo.whitelabel.sample.dnd.spellbook.presentation.FakeSpellRepository
 import com.bernardo.whitelabel.sample.dnd.spellbook.presentation.PreviewSpells
 import com.bernardo.whitelabel.sample.dnd.spellbook.presentation.SpellDetailAction
@@ -33,14 +36,21 @@ class SpellDetailViewModelTest {
     @AfterTest
     fun tearDown() = Dispatchers.resetMain()
 
+    private fun viewModel(
+        index: String = "fireball",
+        repository: FakeSpellRepository = FakeSpellRepository(),
+        favorites: FakeFavoriteRepository = FakeFavoriteRepository(),
+    ) = SpellDetailViewModel(
+        index = index,
+        getSpell = GetSpellUseCase(repository),
+        observeFavoriteIndexes = ObserveFavoriteIndexesUseCase(favorites),
+        toggleFavorite = ToggleFavoriteUseCase(favorites),
+    )
+
     @Test
     fun loadsTheSpellForItsIndex() = runTest(dispatcher) {
         val repository = FakeSpellRepository()
-        val viewModel = SpellDetailViewModel(
-            index = "fireball",
-            repository = repository,
-            favorites = FakeFavoriteRepository(),
-        )
+        val viewModel = viewModel(repository = repository)
 
         viewModel.state.test {
             assertEquals(expected = SpellDetailUiState.Loading, actual = awaitItem())
@@ -54,11 +64,7 @@ class SpellDetailViewModelTest {
         val repository = FakeSpellRepository(
             detailResults = listOf(DataResult.Failure(DataError.NotFound), DataResult.Success(PreviewSpells.fireball)),
         )
-        val viewModel = SpellDetailViewModel(
-            index = "fireball",
-            repository = repository,
-            favorites = FakeFavoriteRepository(),
-        )
+        val viewModel = viewModel(repository = repository)
 
         viewModel.state.test {
             assertEquals(expected = SpellDetailUiState.Loading, actual = awaitItem())
@@ -76,11 +82,7 @@ class SpellDetailViewModelTest {
         val favorites = FakeFavoriteRepository(
             listOf(FavoriteModel(kind = FavoriteKind.Spell, index = "fireball", name = "Fireball", level = 3)),
         )
-        val viewModel = SpellDetailViewModel(
-            index = "fireball",
-            repository = FakeSpellRepository(),
-            favorites = favorites,
-        )
+        val viewModel = viewModel(favorites = favorites)
         advanceUntilIdle()
 
         assertEquals(
@@ -92,11 +94,7 @@ class SpellDetailViewModelTest {
     @Test
     fun togglingSavesTheSpellWithItsLevel() = runTest(dispatcher) {
         val favorites = FakeFavoriteRepository()
-        val viewModel = SpellDetailViewModel(
-            index = "fireball",
-            repository = FakeSpellRepository(),
-            favorites = favorites,
-        )
+        val viewModel = viewModel(favorites = favorites)
         advanceUntilIdle()
 
         viewModel.onAction(SpellDetailAction.ToggleFavorite)

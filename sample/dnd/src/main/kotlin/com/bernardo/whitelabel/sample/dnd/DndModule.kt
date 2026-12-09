@@ -14,6 +14,13 @@ import com.bernardo.whitelabel.sample.dnd.common.data.repository.SettingsReposit
 import com.bernardo.whitelabel.sample.dnd.common.domain.FavoriteRepository
 import com.bernardo.whitelabel.sample.dnd.common.domain.OfflineStatus
 import com.bernardo.whitelabel.sample.dnd.common.domain.SettingsRepository
+import com.bernardo.whitelabel.sample.dnd.common.domain.usecase.ObserveFavoriteIndexesUseCase
+import com.bernardo.whitelabel.sample.dnd.common.domain.usecase.ObserveFavoritesUseCase
+import com.bernardo.whitelabel.sample.dnd.common.domain.usecase.ObserveOfflineStatusUseCase
+import com.bernardo.whitelabel.sample.dnd.common.domain.usecase.ObserveThemeModeUseCase
+import com.bernardo.whitelabel.sample.dnd.common.domain.usecase.RemoveFavoriteUseCase
+import com.bernardo.whitelabel.sample.dnd.common.domain.usecase.SetThemeModeUseCase
+import com.bernardo.whitelabel.sample.dnd.common.domain.usecase.ToggleFavoriteUseCase
 import com.bernardo.whitelabel.sample.dnd.encounter.encounterModule
 import com.bernardo.whitelabel.sample.dnd.favorites.favoritesModule
 import com.bernardo.whitelabel.sample.dnd.reference.referenceModule
@@ -21,6 +28,7 @@ import com.bernardo.whitelabel.sample.dnd.settings.settingsModule
 import com.bernardo.whitelabel.sample.dnd.spellbook.spellbookModule
 import com.bernardo.whitelabel.sample.dnd.tracker.trackerModule
 import org.koin.core.module.Module
+import org.koin.core.module.dsl.factoryOf
 import org.koin.core.module.dsl.viewModelOf
 import org.koin.dsl.module
 import kotlin.time.Clock
@@ -52,6 +60,13 @@ fun dndModule(cache: DndCacheConfig = DndCacheConfig()): Module = module {
         FavoriteRepositoryImpl(dao = get(), now = { Clock.System.now().toEpochMilliseconds() })
     }
     single<SettingsRepository> { SettingsRepositoryImpl(get()) }
+    factoryOf(::ObserveThemeModeUseCase)
+    factoryOf(::SetThemeModeUseCase)
+    factoryOf(::ObserveOfflineStatusUseCase)
+    factoryOf(::ObserveFavoritesUseCase)
+    factoryOf(::ObserveFavoriteIndexesUseCase)
+    factoryOf(::ToggleFavoriteUseCase)
+    factoryOf(::RemoveFavoriteUseCase)
     viewModelOf(::AppViewModel)
     includes(
         bestiaryModule,

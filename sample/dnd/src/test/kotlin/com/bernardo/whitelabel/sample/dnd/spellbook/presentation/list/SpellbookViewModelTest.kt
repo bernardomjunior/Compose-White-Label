@@ -5,7 +5,10 @@ import com.bernardo.whitelabel.sample.dnd.common.FakeFavoriteRepository
 import com.bernardo.whitelabel.sample.dnd.common.domain.DataError
 import com.bernardo.whitelabel.sample.dnd.common.domain.FavoriteKind
 import com.bernardo.whitelabel.sample.dnd.common.domain.FavoriteModel
+import com.bernardo.whitelabel.sample.dnd.common.domain.usecase.ObserveFavoriteIndexesUseCase
+import com.bernardo.whitelabel.sample.dnd.common.domain.usecase.ToggleFavoriteUseCase
 import com.bernardo.whitelabel.sample.dnd.spellbook.domain.SpellSchool
+import com.bernardo.whitelabel.sample.dnd.spellbook.domain.usecase.GetSpellsUseCase
 import com.bernardo.whitelabel.sample.dnd.spellbook.presentation.FakeSpellRepository
 import com.bernardo.whitelabel.sample.dnd.spellbook.presentation.PreviewSpells
 import com.bernardo.whitelabel.sample.dnd.spellbook.presentation.SpellListState
@@ -35,10 +38,19 @@ class SpellbookViewModelTest {
     @AfterTest
     fun tearDown() = Dispatchers.resetMain()
 
+    private fun viewModel(
+        repository: FakeSpellRepository = FakeSpellRepository(),
+        favorites: FakeFavoriteRepository = FakeFavoriteRepository(),
+    ) = SpellbookViewModel(
+        getSpells = GetSpellsUseCase(repository),
+        observeFavoriteIndexes = ObserveFavoriteIndexesUseCase(favorites),
+        toggleFavorite = ToggleFavoriteUseCase(favorites),
+    )
+
     @Test
     fun loadsEverySpellOnStart() = runTest(dispatcher) {
         val repository = FakeSpellRepository()
-        val viewModel = SpellbookViewModel(repository = repository, favorites = FakeFavoriteRepository())
+        val viewModel = viewModel(repository = repository)
 
         assertEquals(expected = SpellListState.Loading, actual = viewModel.state.value.list)
         advanceUntilIdle()
@@ -53,7 +65,7 @@ class SpellbookViewModelTest {
     @Test
     fun typingIsDebouncedIntoOneSearch() = runTest(dispatcher) {
         val repository = FakeSpellRepository()
-        val viewModel = SpellbookViewModel(repository = repository, favorites = FakeFavoriteRepository())
+        val viewModel = viewModel(repository = repository)
         advanceUntilIdle()
 
         viewModel.onAction(SpellbookAction.QueryChanged("f"))
@@ -74,7 +86,7 @@ class SpellbookViewModelTest {
     @Test
     fun levelZeroAndSchoolAreSentAndShown() = runTest(dispatcher) {
         val repository = FakeSpellRepository()
-        val viewModel = SpellbookViewModel(repository = repository, favorites = FakeFavoriteRepository())
+        val viewModel = viewModel(repository = repository)
         advanceUntilIdle()
 
         viewModel.onAction(SpellbookAction.LevelSelected(0))
@@ -92,9 +104,8 @@ class SpellbookViewModelTest {
 
     @Test
     fun noResultsShowTheEmptyState() = runTest(dispatcher) {
-        val viewModel = SpellbookViewModel(
+        val viewModel = viewModel(
             repository = FakeSpellRepository(listResults = listOf(DataResult.Success(emptyList()))),
-            favorites = FakeFavoriteRepository(),
         )
         advanceUntilIdle()
 
@@ -106,7 +117,7 @@ class SpellbookViewModelTest {
         val repository = FakeSpellRepository(
             listResults = listOf(DataResult.Failure(DataError.Network), DataResult.Success(PreviewSpells.summaries)),
         )
-        val viewModel = SpellbookViewModel(repository = repository, favorites = FakeFavoriteRepository())
+        val viewModel = viewModel(repository = repository)
         advanceUntilIdle()
         assertEquals(expected = SpellListState.Error(DataError.Network), actual = viewModel.state.value.list)
 
@@ -120,7 +131,7 @@ class SpellbookViewModelTest {
     @Test
     fun togglingASpellSavesItWithItsLevelAndRemovesItAgain() = runTest(dispatcher) {
         val favorites = FakeFavoriteRepository()
-        val viewModel = SpellbookViewModel(repository = FakeSpellRepository(), favorites = favorites)
+        val viewModel = viewModel(favorites = favorites)
         advanceUntilIdle()
         val fireball = PreviewSpells.summaries.first { it.index == "fireball" }
 
@@ -149,7 +160,7 @@ class SpellbookViewModelTest {
                 FavoriteModel(kind = FavoriteKind.Spell, index = "fireball", name = "Fireball", level = 3),
             ),
         )
-        val viewModel = SpellbookViewModel(repository = FakeSpellRepository(), favorites = favorites)
+        val viewModel = viewModel(favorites = favorites)
         advanceUntilIdle()
 
         assertEquals(expected = setOf("fireball"), actual = viewModel.state.value.favorites)

@@ -4,6 +4,7 @@ import app.cash.turbine.test
 import com.bernardo.whitelabel.core.common.result.DataResult
 import com.bernardo.whitelabel.sample.dnd.common.domain.DataError
 import com.bernardo.whitelabel.sample.dnd.reference.domain.ReferenceKind
+import com.bernardo.whitelabel.sample.dnd.reference.domain.usecase.GetReferenceDocumentUseCase
 import com.bernardo.whitelabel.sample.dnd.reference.presentation.FakeReferenceRepository
 import com.bernardo.whitelabel.sample.dnd.reference.presentation.PreviewReference
 import com.bernardo.whitelabel.sample.dnd.reference.presentation.ReferenceDetailAction
@@ -30,14 +31,20 @@ class ReferenceDetailViewModelTest {
     @AfterTest
     fun tearDown() = Dispatchers.resetMain()
 
+    private fun viewModel(
+        kind: ReferenceKind = ReferenceKind.Classes,
+        index: String = "wizard",
+        repository: FakeReferenceRepository = FakeReferenceRepository(),
+    ) = ReferenceDetailViewModel(
+        kind = kind,
+        index = index,
+        getReferenceDocument = GetReferenceDocumentUseCase(repository),
+    )
+
     @Test
     fun loadsTheEntryForItsKindAndIndex() = runTest(dispatcher) {
         val repository = FakeReferenceRepository()
-        val viewModel = ReferenceDetailViewModel(
-            kind = ReferenceKind.Classes,
-            index = "wizard",
-            repository = repository,
-        )
+        val viewModel = viewModel(repository = repository)
 
         viewModel.state.test {
             assertEquals(expected = ReferenceDetailUiState.Loading, actual = awaitItem())
@@ -54,11 +61,7 @@ class ReferenceDetailViewModelTest {
         val repository = FakeReferenceRepository(
             detailResults = listOf(DataResult.Failure(DataError.NotFound), DataResult.Success(PreviewReference.wizard)),
         )
-        val viewModel = ReferenceDetailViewModel(
-            kind = ReferenceKind.Classes,
-            index = "wizard",
-            repository = repository,
-        )
+        val viewModel = viewModel(repository = repository)
 
         viewModel.state.test {
             assertEquals(expected = ReferenceDetailUiState.Loading, actual = awaitItem())

@@ -6,7 +6,7 @@ import com.bernardo.whitelabel.core.common.result.DataResult
 import com.bernardo.whitelabel.sample.dnd.common.domain.DataError
 import com.bernardo.whitelabel.sample.dnd.reference.domain.ReferenceEntryModel
 import com.bernardo.whitelabel.sample.dnd.reference.domain.ReferenceKind
-import com.bernardo.whitelabel.sample.dnd.reference.domain.ReferenceRepository
+import com.bernardo.whitelabel.sample.dnd.reference.domain.usecase.GetReferenceEntriesUseCase
 import com.bernardo.whitelabel.sample.dnd.reference.presentation.ReferenceAction
 import com.bernardo.whitelabel.sample.dnd.reference.presentation.ReferenceListState
 import com.bernardo.whitelabel.sample.dnd.reference.presentation.ReferenceUiState
@@ -23,7 +23,7 @@ import kotlinx.coroutines.launch
  * Browses one reference kind at a time. The whole list of a kind is loaded once (it is cached) and
  * the search runs on the device, so typing makes no requests.
  */
-class ReferenceViewModel(private val repository: ReferenceRepository) : ViewModel() {
+class ReferenceViewModel(private val getReferenceEntries: GetReferenceEntriesUseCase) : ViewModel() {
 
     private val kind = MutableStateFlow(ReferenceKind.Classes)
     private val query = MutableStateFlow("")
@@ -48,7 +48,7 @@ class ReferenceViewModel(private val repository: ReferenceRepository) : ViewMode
         viewModelScope.launch {
             combine(flow = kind, flow2 = retries) { selectedKind, _ -> selectedKind }.collectLatest { selectedKind ->
                 loaded.value = Loaded.Loading
-                loaded.value = when (val result = repository.entries(selectedKind)) {
+                loaded.value = when (val result = getReferenceEntries(selectedKind)) {
                     is DataResult.Success -> Loaded.Ready(result.value)
                     is DataResult.Failure -> Loaded.Failed(result.error)
                 }

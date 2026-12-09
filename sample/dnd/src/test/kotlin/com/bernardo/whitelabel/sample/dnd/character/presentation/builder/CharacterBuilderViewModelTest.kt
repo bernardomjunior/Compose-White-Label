@@ -4,6 +4,11 @@ import com.bernardo.whitelabel.core.common.result.DataResult
 import com.bernardo.whitelabel.sample.dnd.character.domain.AbilityScoreRules
 import com.bernardo.whitelabel.sample.dnd.character.domain.ScoreMethod
 import com.bernardo.whitelabel.sample.dnd.character.domain.Skill
+import com.bernardo.whitelabel.sample.dnd.character.domain.usecase.GetBackgroundOptionUseCase
+import com.bernardo.whitelabel.sample.dnd.character.domain.usecase.GetCharacterOptionsUseCase
+import com.bernardo.whitelabel.sample.dnd.character.domain.usecase.GetClassOptionUseCase
+import com.bernardo.whitelabel.sample.dnd.character.domain.usecase.GetRaceOptionUseCase
+import com.bernardo.whitelabel.sample.dnd.character.domain.usecase.SaveCharacterUseCase
 import com.bernardo.whitelabel.sample.dnd.character.presentation.FakeCharacterOptionsRepository
 import com.bernardo.whitelabel.sample.dnd.character.presentation.FakeCharacterRepository
 import com.bernardo.whitelabel.sample.dnd.character.presentation.PreviewCharacters
@@ -40,7 +45,13 @@ class CharacterBuilderViewModelTest {
     @AfterTest
     fun tearDown() = Dispatchers.resetMain()
 
-    private fun newViewModel() = CharacterBuilderViewModel(options = options, characters = characters)
+    private fun newViewModel() = CharacterBuilderViewModel(
+        getCharacterOptions = GetCharacterOptionsUseCase(options),
+        getRaceOption = GetRaceOptionUseCase(options),
+        getClassOption = GetClassOptionUseCase(options),
+        getBackgroundOption = GetBackgroundOptionUseCase(options),
+        saveCharacter = SaveCharacterUseCase(characters),
+    )
 
     private fun TestScope.builder(): CharacterBuilderViewModel = newViewModel().also { advanceUntilIdle() }
 

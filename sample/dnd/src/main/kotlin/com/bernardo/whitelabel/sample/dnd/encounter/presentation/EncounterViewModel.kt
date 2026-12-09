@@ -3,7 +3,7 @@ package com.bernardo.whitelabel.sample.dnd.encounter.presentation
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.bernardo.whitelabel.core.common.result.DataResult
-import com.bernardo.whitelabel.sample.dnd.bestiary.domain.MonsterRepository
+import com.bernardo.whitelabel.sample.dnd.bestiary.domain.usecase.GetMonsterUseCase
 import com.bernardo.whitelabel.sample.dnd.encounter.domain.EncounterEntryModel
 import com.bernardo.whitelabel.sample.dnd.encounter.domain.EncounterRules
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -20,7 +20,7 @@ internal const val MAX_COPIES = 20
  * detail (cached, so usually instant) gives the XP. The plan lives as long as the ViewModel; it is
  * not saved.
  */
-class EncounterViewModel(private val monsters: MonsterRepository) : ViewModel() {
+class EncounterViewModel(private val getMonster: GetMonsterUseCase) : ViewModel() {
 
     private val _state = MutableStateFlow(EncounterUiState())
     val state: StateFlow<EncounterUiState> = _state.asStateFlow()
@@ -96,7 +96,7 @@ class EncounterViewModel(private val monsters: MonsterRepository) : ViewModel() 
         }
         _state.update { it.copy(loading = it.loading + name, error = null) }
         viewModelScope.launch {
-            val result = monsters.monster(index)
+            val result = getMonster(index)
             _state.update { state ->
                 val withoutLoading = state.copy(loading = state.loading - name)
                 when (result) {

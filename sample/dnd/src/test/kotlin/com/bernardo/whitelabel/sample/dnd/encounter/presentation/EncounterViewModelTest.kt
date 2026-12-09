@@ -1,6 +1,7 @@
 package com.bernardo.whitelabel.sample.dnd.encounter.presentation
 
 import com.bernardo.whitelabel.core.common.result.DataResult
+import com.bernardo.whitelabel.sample.dnd.bestiary.domain.usecase.GetMonsterUseCase
 import com.bernardo.whitelabel.sample.dnd.bestiary.presentation.FakeMonsterRepository
 import com.bernardo.whitelabel.sample.dnd.bestiary.presentation.PreviewMonsters
 import com.bernardo.whitelabel.sample.dnd.common.domain.DataError
@@ -34,9 +35,12 @@ class EncounterViewModelTest {
     private val goblin =
         EncounterEntryModel(index = "goblin", name = "Goblin", challengeRating = 0.25, xp = 50, count = 1)
 
+    private fun viewModel(repository: FakeMonsterRepository = FakeMonsterRepository()) =
+        EncounterViewModel(GetMonsterUseCase(repository))
+
     @Test
     fun startsWithAPartyOfFourFirstLevelCharactersAndNoMonsters() {
-        val state = EncounterViewModel(FakeMonsterRepository()).state.value
+        val state = viewModel().state.value
 
         assertEquals(expected = PartyModel(size = 4, level = 1), actual = state.party)
         assertEquals(expected = emptyList(), actual = state.entries)
@@ -45,7 +49,7 @@ class EncounterViewModelTest {
 
     @Test
     fun partySizeAndLevelStayInsideTheirLimits() {
-        val viewModel = EncounterViewModel(FakeMonsterRepository())
+        val viewModel = viewModel()
 
         viewModel.onAction(EncounterAction.SetPartySize(0))
         viewModel.onAction(EncounterAction.SetPartyLevel(99))
@@ -58,7 +62,7 @@ class EncounterViewModelTest {
 
     @Test
     fun addingAMonsterLoadsItsXpAndShowsItWhileLoading() = runTest(dispatcher) {
-        val viewModel = EncounterViewModel(FakeMonsterRepository())
+        val viewModel = viewModel()
 
         viewModel.onAction(EncounterAction.AddMonster(index = "goblin", name = "Goblin"))
         assertEquals(expected = listOf("Goblin"), actual = viewModel.state.value.loading)
@@ -72,7 +76,7 @@ class EncounterViewModelTest {
     @Test
     fun addingTheSameMonsterAgainAddsACopyWithoutAnotherRequest() = runTest(dispatcher) {
         val repository = FakeMonsterRepository()
-        val viewModel = EncounterViewModel(repository)
+        val viewModel = viewModel(repository)
         viewModel.onAction(EncounterAction.AddMonster(index = "goblin", name = "Goblin"))
         advanceUntilIdle()
 
@@ -85,7 +89,7 @@ class EncounterViewModelTest {
 
     @Test
     fun addingTheSameMonsterTwiceWhileItLoadsKeepsBothCopies() = runTest(dispatcher) {
-        val viewModel = EncounterViewModel(FakeMonsterRepository())
+        val viewModel = viewModel()
 
         viewModel.onAction(EncounterAction.AddMonster(index = "goblin", name = "Goblin"))
         viewModel.onAction(EncounterAction.AddMonster(index = "goblin", name = "Goblin"))
@@ -98,7 +102,7 @@ class EncounterViewModelTest {
     @Test
     fun aFailedLoadShowsTheErrorAndAddsNothing() = runTest(dispatcher) {
         val repository = FakeMonsterRepository(detailResults = listOf(DataResult.Failure(DataError.Network)))
-        val viewModel = EncounterViewModel(repository)
+        val viewModel = viewModel(repository)
 
         viewModel.onAction(EncounterAction.AddMonster(index = "goblin", name = "Goblin"))
         advanceUntilIdle()
@@ -113,7 +117,7 @@ class EncounterViewModelTest {
 
     @Test
     fun countsChangeAndReachingZeroRemovesTheMonster() = runTest(dispatcher) {
-        val viewModel = EncounterViewModel(FakeMonsterRepository())
+        val viewModel = viewModel()
         viewModel.onAction(EncounterAction.AddMonster(index = "goblin", name = "Goblin"))
         advanceUntilIdle()
 
@@ -129,7 +133,7 @@ class EncounterViewModelTest {
 
     @Test
     fun countsStopAtTheLimit() = runTest(dispatcher) {
-        val viewModel = EncounterViewModel(FakeMonsterRepository())
+        val viewModel = viewModel()
         viewModel.onAction(EncounterAction.AddMonster(index = "goblin", name = "Goblin"))
         advanceUntilIdle()
 
@@ -140,7 +144,7 @@ class EncounterViewModelTest {
 
     @Test
     fun removeAndClearEmptyTheEncounter() = runTest(dispatcher) {
-        val viewModel = EncounterViewModel(FakeMonsterRepository())
+        val viewModel = viewModel()
         viewModel.onAction(EncounterAction.AddMonster(index = "goblin", name = "Goblin"))
         advanceUntilIdle()
         viewModel.onAction(EncounterAction.ChangeCount(index = "goblin", delta = +2))
@@ -156,7 +160,7 @@ class EncounterViewModelTest {
 
     @Test
     fun recommendedRatingsFollowTheChosenDifficultyAndTheMonsters() = runTest(dispatcher) {
-        val viewModel = EncounterViewModel(FakeMonsterRepository())
+        val viewModel = viewModel()
         assertNull(viewModel.state.value.recommendedRatings)
 
         viewModel.onAction(EncounterAction.SetRecommendation(Difficulty.Easy))
@@ -175,7 +179,7 @@ class EncounterViewModelTest {
 
     @Test
     fun theAssessmentFollowsThePartyAndTheMonsters() = runTest(dispatcher) {
-        val viewModel = EncounterViewModel(FakeMonsterRepository())
+        val viewModel = viewModel()
         viewModel.onAction(EncounterAction.AddMonster(index = "goblin", name = "Goblin"))
         advanceUntilIdle()
         viewModel.onAction(EncounterAction.ChangeCount(index = "goblin", delta = +3))

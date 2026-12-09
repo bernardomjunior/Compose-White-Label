@@ -5,12 +5,16 @@ import com.bernardo.whitelabel.sample.dnd.bestiary.domain.MonsterBriefModel
 import com.bernardo.whitelabel.sample.dnd.bestiary.domain.MonsterModel
 import com.bernardo.whitelabel.sample.dnd.bestiary.domain.MonsterRepository
 import com.bernardo.whitelabel.sample.dnd.bestiary.domain.MonsterSummaryModel
+import com.bernardo.whitelabel.sample.dnd.bestiary.domain.usecase.GetMonsterUseCase
+import com.bernardo.whitelabel.sample.dnd.bestiary.domain.usecase.GetMonstersUseCase
 import com.bernardo.whitelabel.sample.dnd.bestiary.presentation.FakeMonsterRepository
 import com.bernardo.whitelabel.sample.dnd.bestiary.presentation.PreviewMonsters
 import com.bernardo.whitelabel.sample.dnd.common.FakeFavoriteRepository
 import com.bernardo.whitelabel.sample.dnd.common.domain.DataError
 import com.bernardo.whitelabel.sample.dnd.common.domain.FavoriteKind
 import com.bernardo.whitelabel.sample.dnd.common.domain.FavoriteModel
+import com.bernardo.whitelabel.sample.dnd.common.domain.usecase.ObserveFavoriteIndexesUseCase
+import com.bernardo.whitelabel.sample.dnd.common.domain.usecase.ToggleFavoriteUseCase
 import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.ExperimentalCoroutinesApi
@@ -36,10 +40,20 @@ class BestiaryViewModelTest {
     @AfterTest
     fun tearDown() = Dispatchers.resetMain()
 
+    private fun viewModel(
+        repository: MonsterRepository = FakeMonsterRepository(),
+        favorites: FakeFavoriteRepository = FakeFavoriteRepository(),
+    ) = BestiaryViewModel(
+        getMonsters = GetMonstersUseCase(repository),
+        getMonster = GetMonsterUseCase(repository),
+        observeFavoriteIndexes = ObserveFavoriteIndexesUseCase(favorites),
+        toggleFavorite = ToggleFavoriteUseCase(favorites),
+    )
+
     @Test
     fun loadsEveryMonsterOnStart() = runTest(dispatcher) {
         val repository = FakeMonsterRepository()
-        val viewModel = BestiaryViewModel(repository = repository, favorites = FakeFavoriteRepository())
+        val viewModel = viewModel(repository = repository)
 
         assertEquals(expected = MonsterListState.Loading, actual = viewModel.state.value.list)
         advanceUntilIdle()
@@ -54,7 +68,7 @@ class BestiaryViewModelTest {
     @Test
     fun typingIsDebouncedIntoOneSearch() = runTest(dispatcher) {
         val repository = FakeMonsterRepository()
-        val viewModel = BestiaryViewModel(repository = repository, favorites = FakeFavoriteRepository())
+        val viewModel = viewModel(repository = repository)
         advanceUntilIdle()
 
         viewModel.onAction(BestiaryAction.QueryChanged("g"))
@@ -74,7 +88,7 @@ class BestiaryViewModelTest {
     @Test
     fun challengeRatingIsSentAndShown() = runTest(dispatcher) {
         val repository = FakeMonsterRepository()
-        val viewModel = BestiaryViewModel(repository = repository, favorites = FakeFavoriteRepository())
+        val viewModel = viewModel(repository = repository)
         advanceUntilIdle()
 
         viewModel.onAction(BestiaryAction.ChallengeRatingSelected(0.25))
@@ -87,7 +101,7 @@ class BestiaryViewModelTest {
     @Test
     fun onlyChallengeRatingsAsksForEachRatingAndMergesTheResults() = runTest(dispatcher) {
         val repository = FakeMonsterRepository()
-        val viewModel = BestiaryViewModel(repository = repository, favorites = FakeFavoriteRepository())
+        val viewModel = viewModel(repository = repository)
         advanceUntilIdle()
 
         viewModel.onAction(BestiaryAction.OnlyChallengeRatings(listOf(0.25, 0.5)))
@@ -107,7 +121,7 @@ class BestiaryViewModelTest {
     @Test
     fun onlyNoChallengeRatingsShowsTheEmptyStateWithoutRequests() = runTest(dispatcher) {
         val repository = FakeMonsterRepository()
-        val viewModel = BestiaryViewModel(repository = repository, favorites = FakeFavoriteRepository())
+        val viewModel = viewModel(repository = repository)
         advanceUntilIdle()
 
         viewModel.onAction(BestiaryAction.OnlyChallengeRatings(emptyList()))
@@ -120,7 +134,7 @@ class BestiaryViewModelTest {
     @Test
     fun clearingTheRatingLimitLoadsTheFullListAgain() = runTest(dispatcher) {
         val repository = FakeMonsterRepository()
-        val viewModel = BestiaryViewModel(repository = repository, favorites = FakeFavoriteRepository())
+        val viewModel = viewModel(repository = repository)
         advanceUntilIdle()
         viewModel.onAction(BestiaryAction.OnlyChallengeRatings(listOf(1.0)))
         advanceUntilIdle()
@@ -133,9 +147,8 @@ class BestiaryViewModelTest {
 
     @Test
     fun noResultsShowTheEmptyState() = runTest(dispatcher) {
-        val viewModel = BestiaryViewModel(
+        val viewModel = viewModel(
             repository = FakeMonsterRepository(listResults = listOf(DataResult.Success(emptyList()))),
-            favorites = FakeFavoriteRepository(),
         )
         advanceUntilIdle()
 
@@ -147,7 +160,7 @@ class BestiaryViewModelTest {
         val repository = FakeMonsterRepository(
             listResults = listOf(DataResult.Failure(DataError.Network), DataResult.Success(PreviewMonsters.summaries)),
         )
-        val viewModel = BestiaryViewModel(repository = repository, favorites = FakeFavoriteRepository())
+        val viewModel = viewModel(repository = repository)
         advanceUntilIdle()
         assertEquals(expected = MonsterListState.Error(DataError.Network), actual = viewModel.state.value.list)
 
@@ -164,7 +177,7 @@ class BestiaryViewModelTest {
     @Test
     fun togglingAMonsterAddsAndRemovesItAsAFavorite() = runTest(dispatcher) {
         val favorites = FakeFavoriteRepository()
-        val viewModel = BestiaryViewModel(repository = FakeMonsterRepository(), favorites = favorites)
+        val viewModel = viewModel(favorites = favorites)
         advanceUntilIdle()
         val goblin = PreviewMonsters.summaries.first()
 
@@ -191,7 +204,7 @@ class BestiaryViewModelTest {
                 FavoriteModel(kind = FavoriteKind.Monster, index = "lion", name = "Lion"),
             ),
         )
-        val viewModel = BestiaryViewModel(repository = FakeMonsterRepository(), favorites = favorites)
+        val viewModel = viewModel(favorites = favorites)
         advanceUntilIdle()
 
         assertEquals(expected = setOf("lion"), actual = viewModel.state.value.favorites)
@@ -200,7 +213,7 @@ class BestiaryViewModelTest {
     @Test
     fun aRowShownLoadsItsBriefOnlyOnce() = runTest(dispatcher) {
         val repository = FakeMonsterRepository()
-        val viewModel = BestiaryViewModel(repository = repository, favorites = FakeFavoriteRepository())
+        val viewModel = viewModel(repository = repository)
         advanceUntilIdle()
 
         viewModel.onAction(BestiaryAction.RowShown("goblin"))
@@ -223,7 +236,7 @@ class BestiaryViewModelTest {
         val repository = FakeMonsterRepository(
             detailResults = listOf(DataResult.Failure(DataError.Network), DataResult.Success(PreviewMonsters.goblin)),
         )
-        val viewModel = BestiaryViewModel(repository = repository, favorites = FakeFavoriteRepository())
+        val viewModel = viewModel(repository = repository)
         advanceUntilIdle()
 
         viewModel.onAction(BestiaryAction.RowShown("goblin"))
@@ -240,7 +253,7 @@ class BestiaryViewModelTest {
     @Test
     fun atMostFourBriefsLoadAtTheSameTime() = runTest(dispatcher) {
         val repository = GatedMonsterRepository()
-        val viewModel = BestiaryViewModel(repository = repository, favorites = FakeFavoriteRepository())
+        val viewModel = viewModel(repository = repository)
         advanceUntilIdle()
 
         repeat(10) { viewModel.onAction(BestiaryAction.RowShown("monster-$it")) }

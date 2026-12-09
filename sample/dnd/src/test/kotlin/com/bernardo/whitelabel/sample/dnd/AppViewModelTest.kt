@@ -3,6 +3,8 @@ package com.bernardo.whitelabel.sample.dnd
 import com.bernardo.whitelabel.sample.dnd.common.FakeSettingsRepository
 import com.bernardo.whitelabel.sample.dnd.common.data.cache.OfflineTracker
 import com.bernardo.whitelabel.sample.dnd.common.domain.ThemeMode
+import com.bernardo.whitelabel.sample.dnd.common.domain.usecase.ObserveOfflineStatusUseCase
+import com.bernardo.whitelabel.sample.dnd.common.domain.usecase.ObserveThemeModeUseCase
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.test.StandardTestDispatcher
@@ -26,10 +28,18 @@ class AppViewModelTest {
     @AfterTest
     fun tearDown() = Dispatchers.resetMain()
 
+    private fun viewModel(
+        settings: FakeSettingsRepository = FakeSettingsRepository(),
+        offlineStatus: OfflineTracker = OfflineTracker(),
+    ) = AppViewModel(
+        observeThemeMode = ObserveThemeModeUseCase(settings),
+        observeOfflineStatus = ObserveOfflineStatusUseCase(offlineStatus),
+    )
+
     @Test
     fun followsTheStoredThemeMode() = runTest(dispatcher) {
         val settings = FakeSettingsRepository(ThemeMode.Dark)
-        val viewModel = AppViewModel(settings = settings, offlineStatus = OfflineTracker())
+        val viewModel = viewModel(settings = settings)
         advanceUntilIdle()
 
         assertEquals(expected = ThemeMode.Dark, actual = viewModel.themeMode.value)
@@ -43,7 +53,7 @@ class AppViewModelTest {
     @Test
     fun followsTheOfflineStatus() = runTest(dispatcher) {
         val tracker = OfflineTracker()
-        val viewModel = AppViewModel(settings = FakeSettingsRepository(), offlineStatus = tracker)
+        val viewModel = viewModel(offlineStatus = tracker)
 
         assertEquals(expected = false, actual = viewModel.isOffline.value)
 

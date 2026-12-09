@@ -3,7 +3,6 @@ package com.bernardo.whitelabel.sample.dnd.common.data.repository
 import com.bernardo.whitelabel.sample.dnd.common.data.db.inMemoryDndDatabase
 import com.bernardo.whitelabel.sample.dnd.common.domain.FavoriteKind
 import com.bernardo.whitelabel.sample.dnd.common.domain.FavoriteModel
-import com.bernardo.whitelabel.sample.dnd.common.domain.observeIndexes
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.test.runTest
 import kotlin.test.AfterTest
@@ -58,15 +57,12 @@ class FavoriteRepositoryImplTest {
     }
 
     @Test
-    fun removingDeletesOnlyThatFavoriteAndObserveIndexesFilters() = runTest {
+    fun removingDeletesOnlyThatFavorite() = runTest {
         repository.add(goblin)
         repository.add(fireball)
-
-        assertEquals(expected = setOf("goblin"), actual = repository.observeIndexes(FavoriteKind.Monster).first())
 
         repository.remove(kind = FavoriteKind.Monster, index = "goblin")
 
         assertEquals(expected = listOf(fireball), actual = repository.observeAll().first())
-        assertEquals(expected = emptySet(), actual = repository.observeIndexes(FavoriteKind.Monster).first())
     }
 }

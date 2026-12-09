@@ -2,12 +2,15 @@ package com.bernardo.whitelabel.sample.dnd.bestiary.presentation.detail
 
 import app.cash.turbine.test
 import com.bernardo.whitelabel.core.common.result.DataResult
+import com.bernardo.whitelabel.sample.dnd.bestiary.domain.usecase.GetMonsterUseCase
 import com.bernardo.whitelabel.sample.dnd.bestiary.presentation.FakeMonsterRepository
 import com.bernardo.whitelabel.sample.dnd.bestiary.presentation.PreviewMonsters
 import com.bernardo.whitelabel.sample.dnd.common.FakeFavoriteRepository
 import com.bernardo.whitelabel.sample.dnd.common.domain.DataError
 import com.bernardo.whitelabel.sample.dnd.common.domain.FavoriteKind
 import com.bernardo.whitelabel.sample.dnd.common.domain.FavoriteModel
+import com.bernardo.whitelabel.sample.dnd.common.domain.usecase.ObserveFavoriteIndexesUseCase
+import com.bernardo.whitelabel.sample.dnd.common.domain.usecase.ToggleFavoriteUseCase
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.test.StandardTestDispatcher
@@ -31,14 +34,21 @@ class MonsterDetailViewModelTest {
     @AfterTest
     fun tearDown() = Dispatchers.resetMain()
 
+    private fun viewModel(
+        index: String = "goblin",
+        repository: FakeMonsterRepository = FakeMonsterRepository(),
+        favorites: FakeFavoriteRepository = FakeFavoriteRepository(),
+    ) = MonsterDetailViewModel(
+        index = index,
+        getMonster = GetMonsterUseCase(repository),
+        observeFavoriteIndexes = ObserveFavoriteIndexesUseCase(favorites),
+        toggleFavorite = ToggleFavoriteUseCase(favorites),
+    )
+
     @Test
     fun loadsTheMonsterForItsIndex() = runTest(dispatcher) {
         val repository = FakeMonsterRepository()
-        val viewModel = MonsterDetailViewModel(
-            index = "goblin",
-            repository = repository,
-            favorites = FakeFavoriteRepository(),
-        )
+        val viewModel = viewModel(repository = repository)
 
         viewModel.state.test {
             assertEquals(expected = MonsterDetailUiState.Loading, actual = awaitItem())
@@ -52,11 +62,7 @@ class MonsterDetailViewModelTest {
         val repository = FakeMonsterRepository(
             detailResults = listOf(DataResult.Failure(DataError.NotFound), DataResult.Success(PreviewMonsters.goblin)),
         )
-        val viewModel = MonsterDetailViewModel(
-            index = "goblin",
-            repository = repository,
-            favorites = FakeFavoriteRepository(),
-        )
+        val viewModel = viewModel(repository = repository)
 
         viewModel.state.test {
             assertEquals(expected = MonsterDetailUiState.Loading, actual = awaitItem())
@@ -74,11 +80,7 @@ class MonsterDetailViewModelTest {
         val favorites = FakeFavoriteRepository(
             listOf(FavoriteModel(kind = FavoriteKind.Monster, index = "goblin", name = "Goblin")),
         )
-        val viewModel = MonsterDetailViewModel(
-            index = "goblin",
-            repository = FakeMonsterRepository(),
-            favorites = favorites,
-        )
+        val viewModel = viewModel(favorites = favorites)
         advanceUntilIdle()
 
         assertEquals(
@@ -90,11 +92,7 @@ class MonsterDetailViewModelTest {
     @Test
     fun togglingSavesAndRemovesTheMonster() = runTest(dispatcher) {
         val favorites = FakeFavoriteRepository()
-        val viewModel = MonsterDetailViewModel(
-            index = "goblin",
-            repository = FakeMonsterRepository(),
-            favorites = favorites,
-        )
+        val viewModel = viewModel(favorites = favorites)
         advanceUntilIdle()
 
         viewModel.onAction(MonsterDetailAction.ToggleFavorite)
@@ -122,11 +120,7 @@ class MonsterDetailViewModelTest {
     @Test
     fun togglingBeforeTheMonsterLoadsDoesNothing() = runTest(dispatcher) {
         val favorites = FakeFavoriteRepository()
-        val viewModel = MonsterDetailViewModel(
-            index = "goblin",
-            repository = FakeMonsterRepository(),
-            favorites = favorites,
-        )
+        val viewModel = viewModel(favorites = favorites)
 
         viewModel.onAction(MonsterDetailAction.ToggleFavorite)
         advanceUntilIdle()

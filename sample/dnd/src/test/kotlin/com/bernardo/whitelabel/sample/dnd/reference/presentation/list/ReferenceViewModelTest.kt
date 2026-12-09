@@ -5,6 +5,7 @@ import com.bernardo.whitelabel.sample.dnd.common.domain.DataError
 import com.bernardo.whitelabel.sample.dnd.reference.domain.ReferenceEntryModel
 import com.bernardo.whitelabel.sample.dnd.reference.domain.ReferenceKind
 import com.bernardo.whitelabel.sample.dnd.reference.domain.ReferenceRepository
+import com.bernardo.whitelabel.sample.dnd.reference.domain.usecase.GetReferenceEntriesUseCase
 import com.bernardo.whitelabel.sample.dnd.reference.presentation.FakeReferenceRepository
 import com.bernardo.whitelabel.sample.dnd.reference.presentation.PreviewReference
 import com.bernardo.whitelabel.sample.dnd.reference.presentation.ReferenceAction
@@ -40,10 +41,13 @@ class ReferenceViewModelTest {
     @AfterTest
     fun tearDown() = Dispatchers.resetMain()
 
+    private fun viewModel(repository: ReferenceRepository = FakeReferenceRepository()) =
+        ReferenceViewModel(GetReferenceEntriesUseCase(repository))
+
     @Test
     fun startsOnClassesAndLoadsThem() = runTest(dispatcher) {
         val repository = FakeReferenceRepository()
-        val viewModel = ReferenceViewModel(repository)
+        val viewModel = viewModel(repository)
 
         assertEquals(expected = ReferenceListState.Loading, actual = viewModel.state.value.list)
         advanceUntilIdle()
@@ -60,7 +64,7 @@ class ReferenceViewModelTest {
     fun selectingAKindLoadsItsList() = runTest(dispatcher) {
         val repository =
             FakeReferenceRepository(mapOf(ReferenceKind.Conditions to listOf(DataResult.Success(conditions))))
-        val viewModel = ReferenceViewModel(repository)
+        val viewModel = viewModel(repository)
         advanceUntilIdle()
 
         viewModel.onAction(ReferenceAction.KindSelected(ReferenceKind.Conditions))
@@ -93,7 +97,7 @@ class ReferenceViewModelTest {
 
             override suspend fun document(kind: ReferenceKind, index: String) = DataResult.Failure(DataError.NotFound)
         }
-        val viewModel = ReferenceViewModel(repository)
+        val viewModel = viewModel(repository)
         advanceUntilIdle()
 
         viewModel.onAction(ReferenceAction.KindSelected(ReferenceKind.Conditions))
@@ -112,7 +116,7 @@ class ReferenceViewModelTest {
     @Test
     fun selectingTheSameKindAgainDoesNothing() = runTest(dispatcher) {
         val repository = FakeReferenceRepository()
-        val viewModel = ReferenceViewModel(repository)
+        val viewModel = viewModel(repository)
         advanceUntilIdle()
 
         viewModel.onAction(ReferenceAction.KindSelected(ReferenceKind.Classes))
@@ -124,7 +128,7 @@ class ReferenceViewModelTest {
     @Test
     fun searchFiltersOnTheDeviceIgnoringCaseWithoutNewRequests() = runTest(dispatcher) {
         val repository = FakeReferenceRepository()
-        val viewModel = ReferenceViewModel(repository)
+        val viewModel = viewModel(repository)
         advanceUntilIdle()
 
         viewModel.onAction(ReferenceAction.QueryChanged(" WIZ "))
@@ -140,7 +144,7 @@ class ReferenceViewModelTest {
 
     @Test
     fun aSearchWithoutMatchesShowsTheEmptyStateAndClearingBringsTheListBack() = runTest(dispatcher) {
-        val viewModel = ReferenceViewModel(FakeReferenceRepository())
+        val viewModel = viewModel()
         advanceUntilIdle()
 
         viewModel.onAction(ReferenceAction.QueryChanged("zzz"))
@@ -157,7 +161,7 @@ class ReferenceViewModelTest {
 
     @Test
     fun theSearchStartsClosedAndClosingItClearsTheSearch() = runTest(dispatcher) {
-        val viewModel = ReferenceViewModel(FakeReferenceRepository())
+        val viewModel = viewModel()
         advanceUntilIdle()
         assertEquals(expected = false, actual = viewModel.state.value.isSearchOpen)
 
@@ -184,7 +188,7 @@ class ReferenceViewModelTest {
     fun theSearchStaysWhenTheKindChanges() = runTest(dispatcher) {
         val repository =
             FakeReferenceRepository(mapOf(ReferenceKind.Conditions to listOf(DataResult.Success(conditions))))
-        val viewModel = ReferenceViewModel(repository)
+        val viewModel = viewModel(repository)
         advanceUntilIdle()
 
         viewModel.onAction(ReferenceAction.QueryChanged("pro"))
@@ -207,7 +211,7 @@ class ReferenceViewModelTest {
                 ),
             ),
         )
-        val viewModel = ReferenceViewModel(repository)
+        val viewModel = viewModel(repository)
         advanceUntilIdle()
         assertEquals(expected = ReferenceListState.Error(DataError.Network), actual = viewModel.state.value.list)
 

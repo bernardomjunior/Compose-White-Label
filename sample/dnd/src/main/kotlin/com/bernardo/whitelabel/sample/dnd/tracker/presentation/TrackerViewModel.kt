@@ -3,16 +3,18 @@ package com.bernardo.whitelabel.sample.dnd.tracker.presentation
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.bernardo.whitelabel.core.common.result.DataResult
+import com.bernardo.whitelabel.core.common.usecase.invoke
 import com.bernardo.whitelabel.sample.dnd.bestiary.domain.MonsterModel
-import com.bernardo.whitelabel.sample.dnd.bestiary.domain.MonsterRepository
-import com.bernardo.whitelabel.sample.dnd.character.domain.CharacterRepository
+import com.bernardo.whitelabel.sample.dnd.bestiary.domain.usecase.GetMonsterUseCase
+import com.bernardo.whitelabel.sample.dnd.character.domain.usecase.ObserveCharactersUseCase
 import com.bernardo.whitelabel.sample.dnd.common.domain.Ability
 import com.bernardo.whitelabel.sample.dnd.common.domain.abilityModifier
 import com.bernardo.whitelabel.sample.dnd.tracker.domain.CombatModel
-import com.bernardo.whitelabel.sample.dnd.tracker.domain.CombatRepository
 import com.bernardo.whitelabel.sample.dnd.tracker.domain.CombatantKind
 import com.bernardo.whitelabel.sample.dnd.tracker.domain.CombatantModel
 import com.bernardo.whitelabel.sample.dnd.tracker.domain.numberedNames
+import com.bernardo.whitelabel.sample.dnd.tracker.domain.usecase.LoadCombatUseCase
+import com.bernardo.whitelabel.sample.dnd.tracker.domain.usecase.SaveCombatUseCase
 import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
@@ -29,9 +31,10 @@ import kotlin.random.Random
  * @param rollD20 gives a die roll from 1 to 20 (replaceable in tests).
  */
 class TrackerViewModel(
-    private val repository: CombatRepository,
-    private val monsters: MonsterRepository,
-    private val characters: CharacterRepository,
+    private val loadCombat: LoadCombatUseCase,
+    private val saveCombat: SaveCombatUseCase,
+    private val getMonster: GetMonsterUseCase,
+    private val observeCharacters: ObserveCharactersUseCase,
     private val rollD20: () -> Int = { Random.nextInt(from = 1, until = 21) },
 ) : ViewModel() {
 
@@ -43,12 +46,12 @@ class TrackerViewModel(
 
     init {
         viewModelScope.launch {
-            val saved = repository.load()
+            val saved = loadCombat()
             _state.update { it.copy(combat = saved, isLoaded = true) }
             loaded.complete(Unit)
         }
         viewModelScope.launch {
-            characters.observeAll().collect { list -> _state.update { it.copy(characters = list) } }
+            observeCharacters().collect { list -> _state.update { it.copy(characters = list) } }
         }
     }
 
@@ -96,7 +99,7 @@ class TrackerViewModel(
     private fun addMonster(index: String, name: String, count: Int) {
         _state.update { it.copy(loading = it.loading + name, error = null) }
         viewModelScope.launch {
-            val result = monsters.monster(index)
+            val result = getMonster(index)
             _state.update { it.copy(loading = it.loading - name) }
             when (result) {
                 is DataResult.Success -> mutate { combat -> combat.addCopies(monster = result.value, count = count) }
@@ -150,7 +153,7 @@ class TrackerViewModel(
             loaded.await()
             val updated = change(_state.value.combat)
             _state.update { it.copy(combat = updated) }
-            repository.save(updated)
+            saveCombat(updated)
         }
     }
 }

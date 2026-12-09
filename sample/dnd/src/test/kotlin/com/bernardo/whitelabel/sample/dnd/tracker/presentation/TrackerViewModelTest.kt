@@ -1,8 +1,10 @@
 package com.bernardo.whitelabel.sample.dnd.tracker.presentation
 
 import com.bernardo.whitelabel.core.common.result.DataResult
+import com.bernardo.whitelabel.sample.dnd.bestiary.domain.usecase.GetMonsterUseCase
 import com.bernardo.whitelabel.sample.dnd.bestiary.presentation.FakeMonsterRepository
 import com.bernardo.whitelabel.sample.dnd.bestiary.presentation.PreviewMonsters
+import com.bernardo.whitelabel.sample.dnd.character.domain.usecase.ObserveCharactersUseCase
 import com.bernardo.whitelabel.sample.dnd.character.presentation.FakeCharacterRepository
 import com.bernardo.whitelabel.sample.dnd.character.presentation.PreviewCharacters
 import com.bernardo.whitelabel.sample.dnd.common.domain.DataError
@@ -12,6 +14,8 @@ import com.bernardo.whitelabel.sample.dnd.tracker.domain.CombatModel
 import com.bernardo.whitelabel.sample.dnd.tracker.domain.CombatRepository
 import com.bernardo.whitelabel.sample.dnd.tracker.domain.CombatantKind
 import com.bernardo.whitelabel.sample.dnd.tracker.domain.CombatantModel
+import com.bernardo.whitelabel.sample.dnd.tracker.domain.usecase.LoadCombatUseCase
+import com.bernardo.whitelabel.sample.dnd.tracker.domain.usecase.SaveCombatUseCase
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.test.StandardTestDispatcher
@@ -61,7 +65,13 @@ class TrackerViewModelTest {
         monsters: FakeMonsterRepository = FakeMonsterRepository(),
         characters: FakeCharacterRepository = FakeCharacterRepository(),
         roll: () -> Int = { 10 },
-    ) = TrackerViewModel(repository = repository, monsters = monsters, characters = characters, rollD20 = roll)
+    ) = TrackerViewModel(
+        loadCombat = LoadCombatUseCase(repository),
+        saveCombat = SaveCombatUseCase(repository),
+        getMonster = GetMonsterUseCase(monsters),
+        observeCharacters = ObserveCharactersUseCase(characters),
+        rollD20 = roll,
+    )
 
     @Test
     fun readsTheSavedFightOnStart() = runTest(dispatcher) {

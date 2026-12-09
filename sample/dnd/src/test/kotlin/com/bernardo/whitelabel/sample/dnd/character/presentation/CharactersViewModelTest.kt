@@ -1,5 +1,8 @@
 package com.bernardo.whitelabel.sample.dnd.character.presentation
 
+import com.bernardo.whitelabel.sample.dnd.character.domain.usecase.DeleteCharacterUseCase
+import com.bernardo.whitelabel.sample.dnd.character.domain.usecase.ObserveCharacterUseCase
+import com.bernardo.whitelabel.sample.dnd.character.domain.usecase.ObserveCharactersUseCase
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.test.StandardTestDispatcher
@@ -27,7 +30,7 @@ class CharactersViewModelTest {
     @Test
     fun theListFollowsTheRepository() = runTest(dispatcher) {
         val repository = FakeCharacterRepository()
-        val viewModel = CharactersViewModel(repository)
+        val viewModel = CharactersViewModel(ObserveCharactersUseCase(repository))
         assertEquals(expected = CharactersUiState.Loading, actual = viewModel.state.value)
 
         advanceUntilIdle()
@@ -44,7 +47,11 @@ class CharactersViewModelTest {
     @Test
     fun aSheetShowsItsCharacterUntilDeleted() = runTest(dispatcher) {
         val repository = FakeCharacterRepository(listOf(PreviewCharacters.elara, PreviewCharacters.brom))
-        val viewModel = CharacterSheetViewModel(id = PreviewCharacters.elara.id, repository = repository)
+        val viewModel = CharacterSheetViewModel(
+            id = PreviewCharacters.elara.id,
+            observeCharacter = ObserveCharacterUseCase(repository),
+            deleteCharacter = DeleteCharacterUseCase(repository),
+        )
         advanceUntilIdle()
         assertEquals(
             expected = CharacterSheetUiState.Content(PreviewCharacters.elara),

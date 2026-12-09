@@ -3,9 +3,11 @@ package com.bernardo.whitelabel.sample.dnd.favorites.presentation
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.bernardo.whitelabel.core.common.result.DataResult
-import com.bernardo.whitelabel.sample.dnd.bestiary.domain.MonsterRepository
+import com.bernardo.whitelabel.core.common.usecase.invoke
+import com.bernardo.whitelabel.sample.dnd.bestiary.domain.usecase.GetMonsterUseCase
 import com.bernardo.whitelabel.sample.dnd.common.domain.FavoriteKind
-import com.bernardo.whitelabel.sample.dnd.common.domain.FavoriteRepository
+import com.bernardo.whitelabel.sample.dnd.common.domain.usecase.ObserveFavoritesUseCase
+import com.bernardo.whitelabel.sample.dnd.common.domain.usecase.RemoveFavoriteUseCase
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
@@ -18,8 +20,11 @@ import kotlinx.coroutines.sync.withPermit
 private const val MAX_PARALLEL_IMAGES = 4
 
 /** The saved monsters and spells, newest first within each group. */
-class FavoritesViewModel(private val favorites: FavoriteRepository, private val monsters: MonsterRepository) :
-    ViewModel() {
+class FavoritesViewModel(
+    private val observeFavorites: ObserveFavoritesUseCase,
+    private val removeFavorite: RemoveFavoriteUseCase,
+    private val getMonster: GetMonsterUseCase,
+) : ViewModel() {
 
     private val _state = MutableStateFlow<FavoritesUiState>(FavoritesUiState.Loading)
     val state: StateFlow<FavoritesUiState> = _state.asStateFlow()
@@ -30,7 +35,7 @@ class FavoritesViewModel(private val favorites: FavoriteRepository, private val 
 
     init {
         viewModelScope.launch {
-            favorites.observeAll().collect { all ->
+            observeFavorites().collect { all ->
                 _state.value = if (all.isEmpty()) {
                     FavoritesUiState.Empty
                 } else {
@@ -47,7 +52,7 @@ class FavoritesViewModel(private val favorites: FavoriteRepository, private val 
     fun onAction(action: FavoritesAction) {
         when (action) {
             is FavoritesAction.Remove -> viewModelScope.launch {
-                favorites.remove(kind = action.favorite.kind, index = action.favorite.index)
+                removeFavorite(RemoveFavoriteUseCase.Params(kind = action.favorite.kind, index = action.favorite.index))
             }
 
             is FavoritesAction.MonsterShown -> loadImage(action.index)
@@ -59,7 +64,7 @@ class FavoritesViewModel(private val favorites: FavoriteRepository, private val 
         if (!requestedImages.add(index)) return
         viewModelScope.launch {
             imagePermits.withPermit {
-                when (val result = monsters.monster(index)) {
+                when (val result = getMonster(index)) {
                     is DataResult.Success -> result.value.imageUrl?.let { url ->
                         images[index] = url
                         _state.update { current ->
