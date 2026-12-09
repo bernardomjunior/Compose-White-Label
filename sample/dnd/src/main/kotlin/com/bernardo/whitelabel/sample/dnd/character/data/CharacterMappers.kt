@@ -6,13 +6,13 @@ import com.bernardo.whitelabel.sample.dnd.character.domain.ClassOptionModel
 import com.bernardo.whitelabel.sample.dnd.character.domain.EquipmentItemModel
 import com.bernardo.whitelabel.sample.dnd.character.domain.RaceOptionModel
 import com.bernardo.whitelabel.sample.dnd.character.domain.Skill
-import com.bernardo.whitelabel.sample.dnd.common.data.ResourceListDto
+import com.bernardo.whitelabel.sample.dnd.common.data.ResourceListResponse
 import com.bernardo.whitelabel.sample.dnd.common.domain.Ability
 
-internal fun ResourceListDto.toOptions(): List<CharacterOptionModel> =
+internal fun ResourceListResponse.toOptions(): List<CharacterOptionModel> =
     results.map { CharacterOptionModel(index = it.index, name = it.name) }.sortedBy { it.name.lowercase() }
 
-internal fun BuilderRaceDto.toRaceOption() = RaceOptionModel(
+internal fun BuilderRaceResponse.toRaceOption() = RaceOptionModel(
     option = CharacterOptionModel(index = index, name = name),
     speed = speed,
     abilityBonuses = abilityBonuses
@@ -25,7 +25,7 @@ internal fun BuilderRaceDto.toRaceOption() = RaceOptionModel(
  * The skill choice is the first proficiency choice that offers skills (some classes also have a
  * tool or instrument choice, which the builder does not offer yet).
  */
-internal fun BuilderClassDto.toClassOption(): ClassOptionModel {
+internal fun BuilderClassResponse.toClassOption(): ClassOptionModel {
     val skillChoice = proficiencyChoices.firstNotNullOfOrNull { choice ->
         val skills = choice.from?.options.orEmpty().mapNotNull { option ->
             option.item?.let { Skill.fromApiIndex(it.index) }
@@ -43,10 +43,10 @@ internal fun BuilderClassDto.toClassOption(): ClassOptionModel {
     )
 }
 
-internal fun BuilderBackgroundDto.toBackgroundOption() = BackgroundOptionModel(
+internal fun BuilderBackgroundResponse.toBackgroundOption() = BackgroundOptionModel(
     option = CharacterOptionModel(index = index, name = name),
     skills = startingProficiencies.mapNotNull { Skill.fromApiIndex(it.index) }.toSet(),
     equipment = startingEquipment.map { it.toItem() },
 )
 
-private fun CountedRefDto.toItem() = EquipmentItemModel(name = equipment.name, quantity = quantity)
+private fun CountedRefResponse.toItem() = EquipmentItemModel(name = equipment.name, quantity = quantity)

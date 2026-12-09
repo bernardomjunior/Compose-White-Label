@@ -6,7 +6,7 @@ import com.bernardo.whitelabel.sample.dnd.reference.domain.ReferenceFactModel
 import com.bernardo.whitelabel.sample.dnd.reference.domain.ReferenceKind
 import com.bernardo.whitelabel.sample.dnd.reference.domain.SectionTitle
 
-internal fun EquipmentDto.toDocument(): ReferenceDocumentModel = ReferenceDocumentModel(
+internal fun EquipmentResponse.toDocument(): ReferenceDocumentModel = ReferenceDocumentModel(
     kind = ReferenceKind.Equipment,
     index = index,
     name = name,
@@ -32,15 +32,15 @@ internal fun EquipmentDto.toDocument(): ReferenceDocumentModel = ReferenceDocume
     },
 )
 
-private fun DamageDto.describe(): String = listOfNotNull(dice, type?.name).joinToString(" ")
+private fun DamageResponse.describe(): String = listOfNotNull(dice, type?.name).joinToString(" ")
 
-private fun RangeDto.describe(): String? = when {
+private fun RangeResponse.describe(): String? = when {
     normal != null && long != null -> "$normal/$long ft."
     normal != null -> "$normal ft."
     else -> null
 }
 
-private fun ArmorClassInfoDto.describe(): String {
+private fun ArmorClassInfoResponse.describe(): String {
     val dex = when {
         !dexBonus -> ""
         maxBonus != null -> " + Dex (max $maxBonus)"

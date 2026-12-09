@@ -4,15 +4,15 @@ import com.bernardo.whitelabel.sample.dnd.bestiary.domain.AbilityScoresModel
 import com.bernardo.whitelabel.sample.dnd.bestiary.domain.MonsterModel
 import com.bernardo.whitelabel.sample.dnd.bestiary.domain.MonsterSummaryModel
 import com.bernardo.whitelabel.sample.dnd.bestiary.domain.MonsterTraitModel
-import com.bernardo.whitelabel.sample.dnd.common.data.ResourceListDto
+import com.bernardo.whitelabel.sample.dnd.common.data.ResourceListResponse
 import kotlinx.serialization.json.JsonElement
 import kotlinx.serialization.json.JsonPrimitive
 
-internal fun ResourceListDto.toMonsterSummaries(): List<MonsterSummaryModel> =
+internal fun ResourceListResponse.toMonsterSummaries(): List<MonsterSummaryModel> =
     results.map { MonsterSummaryModel(index = it.index, name = it.name) }
 
 /** [origin] is the API's scheme and host; the API sends the image as a path on it. */
-internal fun MonsterDto.toMonster(origin: String): MonsterModel = MonsterModel(
+internal fun MonsterResponse.toMonster(origin: String): MonsterModel = MonsterModel(
     index = index,
     name = name,
     size = size,
@@ -42,7 +42,7 @@ internal fun MonsterDto.toMonster(origin: String): MonsterModel = MonsterModel(
     imageUrl = image?.takeIf { it.isNotBlank() }?.let { origin + it },
 )
 
-private fun TraitDto.toTrait() = MonsterTraitModel(name = name, description = desc)
+private fun TraitResponse.toTrait() = MonsterTraitModel(name = name, description = desc)
 
 /** Keeps entries whose value is text or a number; drops flags such as `"hover": true`. */
 private fun Map<String, JsonElement>.textEntries(): List<Pair<String, String>> = mapNotNull { (key, value) ->

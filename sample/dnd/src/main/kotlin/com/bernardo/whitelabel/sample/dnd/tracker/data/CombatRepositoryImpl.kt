@@ -10,6 +10,7 @@ import com.bernardo.whitelabel.sample.dnd.tracker.domain.CombatRepository
 import com.bernardo.whitelabel.sample.dnd.tracker.domain.CombatantKind
 import com.bernardo.whitelabel.sample.dnd.tracker.domain.CombatantModel
 import kotlinx.coroutines.flow.first
+import kotlinx.serialization.SerialName
 import kotlinx.serialization.Serializable
 import kotlinx.serialization.json.Json
 
@@ -22,14 +23,14 @@ internal class CombatRepositoryImpl(private val dataStore: DataStore<Preferences
     override suspend fun load(): CombatModel {
         val text = dataStore.data.first()[COMBAT] ?: return CombatModel()
         return try {
-            json.decodeFromString<CombatDto>(text).toCombat()
+            json.decodeFromString<CombatResponse>(text).toCombat()
         } catch (_: Exception) {
             CombatModel()
         }
     }
 
     override suspend fun save(combat: CombatModel) {
-        dataStore.edit { it[COMBAT] = json.encodeToString(CombatDto.from(combat)) }
+        dataStore.edit { it[COMBAT] = json.encodeToString(CombatResponse.from(combat)) }
     }
 
     private companion object {
@@ -39,12 +40,12 @@ internal class CombatRepositoryImpl(private val dataStore: DataStore<Preferences
 }
 
 @Serializable
-internal data class CombatDto(
-    val combatants: List<CombatantDto> = emptyList(),
-    val started: Boolean = false,
-    val round: Int = 1,
-    val activeId: Int? = null,
-    val nextId: Int = 1,
+internal data class CombatResponse(
+    @SerialName("combatants") val combatants: List<CombatantResponse> = emptyList(),
+    @SerialName("started") val started: Boolean = false,
+    @SerialName("round") val round: Int = 1,
+    @SerialName("activeId") val activeId: Int? = null,
+    @SerialName("nextId") val nextId: Int = 1,
 ) {
     fun toCombat(): CombatModel {
         // Ids must stay unique and below nextId, or new combatants could collide with saved ones.
@@ -61,8 +62,8 @@ internal data class CombatDto(
     }
 
     companion object {
-        fun from(combat: CombatModel) = CombatDto(
-            combatants = combat.combatants.map(CombatantDto::from),
+        fun from(combat: CombatModel) = CombatResponse(
+            combatants = combat.combatants.map(CombatantResponse::from),
             started = combat.started,
             round = combat.round,
             activeId = combat.activeId,
@@ -72,16 +73,16 @@ internal data class CombatDto(
 }
 
 @Serializable
-internal data class CombatantDto(
-    val id: Int,
-    val name: String,
-    val kind: String,
-    val maxHitPoints: Int,
-    val hitPoints: Int,
-    val initiative: Int? = null,
-    val dexModifier: Int = 0,
-    val armorClass: Int? = null,
-    val conditions: List<String> = emptyList(),
+internal data class CombatantResponse(
+    @SerialName("id") val id: Int,
+    @SerialName("name") val name: String,
+    @SerialName("kind") val kind: String,
+    @SerialName("maxHitPoints") val maxHitPoints: Int,
+    @SerialName("hitPoints") val hitPoints: Int,
+    @SerialName("initiative") val initiative: Int? = null,
+    @SerialName("dexModifier") val dexModifier: Int = 0,
+    @SerialName("armorClass") val armorClass: Int? = null,
+    @SerialName("conditions") val conditions: List<String> = emptyList(),
 ) {
     fun toCombatant() = CombatantModel(
         id = id,
@@ -96,7 +97,7 @@ internal data class CombatantDto(
     )
 
     companion object {
-        fun from(combatant: CombatantModel) = CombatantDto(
+        fun from(combatant: CombatantModel) = CombatantResponse(
             id = combatant.id,
             name = combatant.name,
             kind = combatant.kind.name,

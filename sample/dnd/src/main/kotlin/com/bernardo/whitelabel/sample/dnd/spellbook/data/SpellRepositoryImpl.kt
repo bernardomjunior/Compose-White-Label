@@ -2,7 +2,7 @@ package com.bernardo.whitelabel.sample.dnd.spellbook.data
 
 import com.bernardo.whitelabel.core.common.result.DataResult
 import com.bernardo.whitelabel.core.common.result.map
-import com.bernardo.whitelabel.sample.dnd.common.data.ResourceListDto
+import com.bernardo.whitelabel.sample.dnd.common.data.ResourceListResponse
 import com.bernardo.whitelabel.sample.dnd.common.data.SrdApi
 import com.bernardo.whitelabel.sample.dnd.common.data.get
 import com.bernardo.whitelabel.sample.dnd.common.domain.DataError
@@ -23,9 +23,9 @@ internal class SpellRepositoryImpl(private val api: SrdApi) : SpellRepository {
             if (level != null) put(key = "level", value = level.toString())
             if (school != null) put(key = "school", value = school.index)
         }
-        return api.get<ResourceListDto>(path = "/spells", query = params).map { it.toSpellSummaries() }
+        return api.get<ResourceListResponse>(path = "/spells", query = params).map { it.toSpellSummaries() }
     }
 
     override suspend fun spell(index: String): DataResult<SpellModel, DataError> =
-        api.get<SpellDto>("/spells/$index").map { it.toSpell() }
+        api.get<SpellResponse>("/spells/$index").map { it.toSpell() }
 }

@@ -1,7 +1,7 @@
 package com.bernardo.whitelabel.sample.dnd.reference.data
 
-import com.bernardo.whitelabel.sample.dnd.common.data.ResourceListDto
-import com.bernardo.whitelabel.sample.dnd.common.data.ResourceRefDto
+import com.bernardo.whitelabel.sample.dnd.common.data.ResourceListResponse
+import com.bernardo.whitelabel.sample.dnd.common.data.ResourceRefResponse
 import com.bernardo.whitelabel.sample.dnd.reference.domain.FactLabel
 import com.bernardo.whitelabel.sample.dnd.reference.domain.ReferenceDocumentModel
 import com.bernardo.whitelabel.sample.dnd.reference.domain.ReferenceEntryModel
@@ -10,10 +10,10 @@ import com.bernardo.whitelabel.sample.dnd.reference.domain.ReferenceKind
 import com.bernardo.whitelabel.sample.dnd.reference.domain.ReferenceSectionModel
 import com.bernardo.whitelabel.sample.dnd.reference.domain.SectionTitle
 
-internal fun ResourceListDto.toReferenceEntries(): List<ReferenceEntryModel> =
+internal fun ResourceListResponse.toReferenceEntries(): List<ReferenceEntryModel> =
     results.map { ReferenceEntryModel(index = it.index, name = it.name) }.sortedBy { it.name.lowercase() }
 
-internal fun ClassDto.toDocument(): ReferenceDocumentModel = ReferenceDocumentModel(
+internal fun ClassResponse.toDocument(): ReferenceDocumentModel = ReferenceDocumentModel(
     kind = ReferenceKind.Classes,
     index = index,
     name = name,
@@ -39,7 +39,7 @@ internal fun ClassDto.toDocument(): ReferenceDocumentModel = ReferenceDocumentMo
     },
 )
 
-internal fun RaceDto.toDocument(): ReferenceDocumentModel = ReferenceDocumentModel(
+internal fun RaceResponse.toDocument(): ReferenceDocumentModel = ReferenceDocumentModel(
     kind = ReferenceKind.Races,
     index = index,
     name = name,
@@ -63,7 +63,7 @@ internal fun RaceDto.toDocument(): ReferenceDocumentModel = ReferenceDocumentMod
     },
 )
 
-internal fun ConditionDto.toDocument(): ReferenceDocumentModel = ReferenceDocumentModel(
+internal fun ConditionResponse.toDocument(): ReferenceDocumentModel = ReferenceDocumentModel(
     kind = ReferenceKind.Conditions,
     index = index,
     name = name,
@@ -73,7 +73,7 @@ internal fun ConditionDto.toDocument(): ReferenceDocumentModel = ReferenceDocume
     },
 )
 
-internal fun RuleDto.toDocument(): ReferenceDocumentModel = ReferenceDocumentModel(
+internal fun RuleResponse.toDocument(): ReferenceDocumentModel = ReferenceDocumentModel(
     kind = ReferenceKind.Rules,
     index = index,
     name = name,
@@ -88,7 +88,7 @@ internal fun RuleDto.toDocument(): ReferenceDocumentModel = ReferenceDocumentMod
     },
 )
 
-internal fun List<ResourceRefDto>.names(): String = joinToString { it.name }
+internal fun List<ResourceRefResponse>.names(): String = joinToString { it.name }
 
 /** Adds a section, or nothing when there is no text to show. */
 internal fun MutableList<ReferenceSectionModel>.section(title: SectionTitle, paragraphs: List<String>) {
