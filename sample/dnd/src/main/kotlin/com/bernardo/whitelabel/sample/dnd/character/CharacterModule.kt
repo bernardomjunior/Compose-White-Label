@@ -4,9 +4,9 @@ import com.bernardo.whitelabel.sample.dnd.character.data.CharacterOptionsReposit
 import com.bernardo.whitelabel.sample.dnd.character.data.CharacterRepositoryImpl
 import com.bernardo.whitelabel.sample.dnd.character.domain.CharacterOptionsRepository
 import com.bernardo.whitelabel.sample.dnd.character.domain.CharacterRepository
-import com.bernardo.whitelabel.sample.dnd.character.presentation.CharacterBuilderViewModel
 import com.bernardo.whitelabel.sample.dnd.character.presentation.CharacterSheetViewModel
 import com.bernardo.whitelabel.sample.dnd.character.presentation.CharactersViewModel
+import com.bernardo.whitelabel.sample.dnd.character.presentation.builder.CharacterBuilderViewModel
 import com.bernardo.whitelabel.sample.dnd.common.data.db.DndDatabase
 import org.koin.core.module.dsl.viewModel
 import org.koin.core.module.dsl.viewModelOf

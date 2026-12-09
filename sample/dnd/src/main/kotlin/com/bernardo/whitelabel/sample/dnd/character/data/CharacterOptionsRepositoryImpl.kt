@@ -7,9 +7,9 @@ import com.bernardo.whitelabel.sample.dnd.character.domain.CharacterOptionModel
 import com.bernardo.whitelabel.sample.dnd.character.domain.CharacterOptionsRepository
 import com.bernardo.whitelabel.sample.dnd.character.domain.ClassOptionModel
 import com.bernardo.whitelabel.sample.dnd.character.domain.RaceOptionModel
-import com.bernardo.whitelabel.sample.dnd.common.data.ResourceListResponse
-import com.bernardo.whitelabel.sample.dnd.common.data.SrdApi
-import com.bernardo.whitelabel.sample.dnd.common.data.get
+import com.bernardo.whitelabel.sample.dnd.common.data.remote.ResourceListResponse
+import com.bernardo.whitelabel.sample.dnd.common.data.remote.SrdApi
+import com.bernardo.whitelabel.sample.dnd.common.data.remote.get
 import com.bernardo.whitelabel.sample.dnd.common.domain.DataError
 
 /** Reads builder options through [SrdApi], so they are cached and work offline once loaded. */

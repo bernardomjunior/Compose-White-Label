@@ -4,7 +4,7 @@ import com.bernardo.whitelabel.sample.dnd.bestiary.domain.AbilityScoresModel
 import com.bernardo.whitelabel.sample.dnd.bestiary.domain.MonsterModel
 import com.bernardo.whitelabel.sample.dnd.bestiary.domain.MonsterSummaryModel
 import com.bernardo.whitelabel.sample.dnd.bestiary.domain.MonsterTraitModel
-import com.bernardo.whitelabel.sample.dnd.common.data.ResourceListResponse
+import com.bernardo.whitelabel.sample.dnd.common.data.remote.ResourceListResponse
 import kotlinx.serialization.json.JsonElement
 import kotlinx.serialization.json.JsonPrimitive
 

@@ -9,11 +9,11 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import com.bernardo.whitelabel.core.ui.adaptive.SystemBackHandler
-import com.bernardo.whitelabel.sample.dnd.bestiary.presentation.BestiaryAction
-import com.bernardo.whitelabel.sample.dnd.bestiary.presentation.BestiaryScreen
-import com.bernardo.whitelabel.sample.dnd.bestiary.presentation.BestiaryViewModel
-import com.bernardo.whitelabel.sample.dnd.bestiary.presentation.MonsterListState
-import com.bernardo.whitelabel.sample.dnd.common.presentation.FilterMenuChip
+import com.bernardo.whitelabel.sample.dnd.bestiary.presentation.list.BestiaryAction
+import com.bernardo.whitelabel.sample.dnd.bestiary.presentation.list.BestiaryScreen
+import com.bernardo.whitelabel.sample.dnd.bestiary.presentation.list.BestiaryViewModel
+import com.bernardo.whitelabel.sample.dnd.bestiary.presentation.list.MonsterListState
+import com.bernardo.whitelabel.sample.dnd.common.presentation.components.FilterMenuChip
 import com.bernardo.whitelabel.sample.dnd.encounter.domain.Difficulty
 import com.bernardo.whitelabel.sample.dnd.generated.resources.Res
 import com.bernardo.whitelabel.sample.dnd.generated.resources.encounter_pick_title

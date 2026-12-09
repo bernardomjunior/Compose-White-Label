@@ -44,8 +44,8 @@ import com.bernardo.whitelabel.core.ui.layout.AppScrollColumn
 import com.bernardo.whitelabel.core.ui.theme.PreviewTheme
 import com.bernardo.whitelabel.sample.dnd.character.domain.CharacterModel
 import com.bernardo.whitelabel.sample.dnd.common.domain.DataError
-import com.bernardo.whitelabel.sample.dnd.common.presentation.BackNavigationIcon
-import com.bernardo.whitelabel.sample.dnd.common.presentation.Monogram
+import com.bernardo.whitelabel.sample.dnd.common.presentation.components.BackNavigationIcon
+import com.bernardo.whitelabel.sample.dnd.common.presentation.components.Monogram
 import com.bernardo.whitelabel.sample.dnd.common.presentation.heading
 import com.bernardo.whitelabel.sample.dnd.common.presentation.message
 import com.bernardo.whitelabel.sample.dnd.generated.resources.Res

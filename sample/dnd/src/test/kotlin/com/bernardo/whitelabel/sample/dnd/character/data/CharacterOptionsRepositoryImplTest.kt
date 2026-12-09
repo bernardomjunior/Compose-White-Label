@@ -7,9 +7,9 @@ import com.bernardo.whitelabel.sample.dnd.character.domain.ClassOptionModel
 import com.bernardo.whitelabel.sample.dnd.character.domain.EquipmentItemModel
 import com.bernardo.whitelabel.sample.dnd.character.domain.RaceOptionModel
 import com.bernardo.whitelabel.sample.dnd.character.domain.Skill
-import com.bernardo.whitelabel.sample.dnd.common.data.FakeNetworkClient
-import com.bernardo.whitelabel.sample.dnd.common.data.FakeResponse
-import com.bernardo.whitelabel.sample.dnd.common.data.testSrdApi
+import com.bernardo.whitelabel.sample.dnd.common.data.remote.FakeNetworkClient
+import com.bernardo.whitelabel.sample.dnd.common.data.remote.FakeResponse
+import com.bernardo.whitelabel.sample.dnd.common.data.remote.testSrdApi
 import com.bernardo.whitelabel.sample.dnd.common.domain.Ability
 import com.bernardo.whitelabel.sample.dnd.common.domain.DataError
 import kotlinx.coroutines.test.runTest

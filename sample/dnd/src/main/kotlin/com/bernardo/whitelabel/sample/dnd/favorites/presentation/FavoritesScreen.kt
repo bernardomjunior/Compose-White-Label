@@ -26,9 +26,9 @@ import com.bernardo.whitelabel.core.ui.layout.AppLazyColumn
 import com.bernardo.whitelabel.core.ui.theme.PreviewTheme
 import com.bernardo.whitelabel.sample.dnd.common.domain.FavoriteKind
 import com.bernardo.whitelabel.sample.dnd.common.domain.FavoriteModel
-import com.bernardo.whitelabel.sample.dnd.common.presentation.AvatarImage
-import com.bernardo.whitelabel.sample.dnd.common.presentation.FavoriteToggle
-import com.bernardo.whitelabel.sample.dnd.common.presentation.Monogram
+import com.bernardo.whitelabel.sample.dnd.common.presentation.components.AvatarImage
+import com.bernardo.whitelabel.sample.dnd.common.presentation.components.FavoriteToggle
+import com.bernardo.whitelabel.sample.dnd.common.presentation.components.Monogram
 import com.bernardo.whitelabel.sample.dnd.common.presentation.heading
 import com.bernardo.whitelabel.sample.dnd.generated.resources.Res
 import com.bernardo.whitelabel.sample.dnd.generated.resources.favorites_count

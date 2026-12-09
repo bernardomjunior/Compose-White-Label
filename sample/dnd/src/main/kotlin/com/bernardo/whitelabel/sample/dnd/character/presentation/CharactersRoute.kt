@@ -10,6 +10,8 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import com.bernardo.whitelabel.core.ui.adaptive.ListDetailLayout
 import com.bernardo.whitelabel.core.ui.components.EmptyState
+import com.bernardo.whitelabel.sample.dnd.character.presentation.builder.CharacterBuilderScreen
+import com.bernardo.whitelabel.sample.dnd.character.presentation.builder.CharacterBuilderViewModel
 import com.bernardo.whitelabel.sample.dnd.generated.resources.Res
 import com.bernardo.whitelabel.sample.dnd.generated.resources.characters_select_message
 import com.bernardo.whitelabel.sample.dnd.generated.resources.characters_select_title

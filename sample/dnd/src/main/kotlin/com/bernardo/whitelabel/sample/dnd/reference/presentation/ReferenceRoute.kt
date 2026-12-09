@@ -9,6 +9,10 @@ import com.bernardo.whitelabel.core.ui.components.EmptyState
 import com.bernardo.whitelabel.sample.dnd.generated.resources.Res
 import com.bernardo.whitelabel.sample.dnd.generated.resources.reference_select_message
 import com.bernardo.whitelabel.sample.dnd.generated.resources.reference_select_title
+import com.bernardo.whitelabel.sample.dnd.reference.presentation.detail.ReferenceDetailScreen
+import com.bernardo.whitelabel.sample.dnd.reference.presentation.detail.ReferenceDetailViewModel
+import com.bernardo.whitelabel.sample.dnd.reference.presentation.list.ReferenceScreen
+import com.bernardo.whitelabel.sample.dnd.reference.presentation.list.ReferenceViewModel
 import org.jetbrains.compose.resources.stringResource
 import org.koin.compose.viewmodel.koinViewModel
 import org.koin.core.parameter.parametersOf

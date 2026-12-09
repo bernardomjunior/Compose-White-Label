@@ -1,6 +1,6 @@
 package com.bernardo.whitelabel.sample.dnd.spellbook.data
 
-import com.bernardo.whitelabel.sample.dnd.common.data.ResourceListResponse
+import com.bernardo.whitelabel.sample.dnd.common.data.remote.ResourceListResponse
 import com.bernardo.whitelabel.sample.dnd.spellbook.domain.SpellModel
 import com.bernardo.whitelabel.sample.dnd.spellbook.domain.SpellSummaryModel
 

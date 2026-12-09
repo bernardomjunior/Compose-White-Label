@@ -3,10 +3,10 @@ package com.bernardo.whitelabel.sample.dnd.bestiary.data
 import com.bernardo.whitelabel.core.common.result.DataResult
 import com.bernardo.whitelabel.sample.dnd.bestiary.domain.MonsterModel
 import com.bernardo.whitelabel.sample.dnd.bestiary.domain.MonsterSummaryModel
-import com.bernardo.whitelabel.sample.dnd.common.data.FakeNetworkClient
-import com.bernardo.whitelabel.sample.dnd.common.data.FakeResponse
-import com.bernardo.whitelabel.sample.dnd.common.data.TEST_ORIGIN
-import com.bernardo.whitelabel.sample.dnd.common.data.testSrdApi
+import com.bernardo.whitelabel.sample.dnd.common.data.remote.FakeNetworkClient
+import com.bernardo.whitelabel.sample.dnd.common.data.remote.FakeResponse
+import com.bernardo.whitelabel.sample.dnd.common.data.remote.TEST_ORIGIN
+import com.bernardo.whitelabel.sample.dnd.common.data.remote.testSrdApi
 import com.bernardo.whitelabel.sample.dnd.common.domain.DataError
 import kotlinx.coroutines.test.runTest
 import kotlin.test.Test

@@ -2,8 +2,8 @@ package com.bernardo.whitelabel.sample.dnd.bestiary
 
 import com.bernardo.whitelabel.sample.dnd.bestiary.data.MonsterRepositoryImpl
 import com.bernardo.whitelabel.sample.dnd.bestiary.domain.MonsterRepository
-import com.bernardo.whitelabel.sample.dnd.bestiary.presentation.BestiaryViewModel
-import com.bernardo.whitelabel.sample.dnd.bestiary.presentation.MonsterDetailViewModel
+import com.bernardo.whitelabel.sample.dnd.bestiary.presentation.detail.MonsterDetailViewModel
+import com.bernardo.whitelabel.sample.dnd.bestiary.presentation.list.BestiaryViewModel
 import org.koin.core.module.dsl.viewModel
 import org.koin.core.module.dsl.viewModelOf
 import org.koin.dsl.module

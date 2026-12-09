@@ -2,9 +2,9 @@ package com.bernardo.whitelabel.sample.dnd.reference.data
 
 import com.bernardo.whitelabel.core.common.result.DataResult
 import com.bernardo.whitelabel.core.common.result.map
-import com.bernardo.whitelabel.sample.dnd.common.data.ResourceListResponse
-import com.bernardo.whitelabel.sample.dnd.common.data.SrdApi
-import com.bernardo.whitelabel.sample.dnd.common.data.get
+import com.bernardo.whitelabel.sample.dnd.common.data.remote.ResourceListResponse
+import com.bernardo.whitelabel.sample.dnd.common.data.remote.SrdApi
+import com.bernardo.whitelabel.sample.dnd.common.data.remote.get
 import com.bernardo.whitelabel.sample.dnd.common.domain.DataError
 import com.bernardo.whitelabel.sample.dnd.reference.domain.ReferenceDocumentModel
 import com.bernardo.whitelabel.sample.dnd.reference.domain.ReferenceEntryModel

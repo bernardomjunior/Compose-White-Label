@@ -37,8 +37,8 @@ import com.bernardo.whitelabel.core.ui.theme.PreviewTheme
 import com.bernardo.whitelabel.sample.dnd.character.domain.CharacterModel
 import com.bernardo.whitelabel.sample.dnd.character.domain.Skill
 import com.bernardo.whitelabel.sample.dnd.common.domain.Ability
-import com.bernardo.whitelabel.sample.dnd.common.presentation.BackNavigationIcon
-import com.bernardo.whitelabel.sample.dnd.common.presentation.StatCard
+import com.bernardo.whitelabel.sample.dnd.common.presentation.components.BackNavigationIcon
+import com.bernardo.whitelabel.sample.dnd.common.presentation.components.StatCard
 import com.bernardo.whitelabel.sample.dnd.common.presentation.formatModifier
 import com.bernardo.whitelabel.sample.dnd.common.presentation.heading
 import com.bernardo.whitelabel.sample.dnd.common.presentation.shortLabel

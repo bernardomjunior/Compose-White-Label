@@ -3,8 +3,8 @@ package com.bernardo.whitelabel.sample.dnd.reference
 import com.bernardo.whitelabel.sample.dnd.reference.data.ReferenceRepositoryImpl
 import com.bernardo.whitelabel.sample.dnd.reference.domain.ReferenceKind
 import com.bernardo.whitelabel.sample.dnd.reference.domain.ReferenceRepository
-import com.bernardo.whitelabel.sample.dnd.reference.presentation.ReferenceDetailViewModel
-import com.bernardo.whitelabel.sample.dnd.reference.presentation.ReferenceViewModel
+import com.bernardo.whitelabel.sample.dnd.reference.presentation.detail.ReferenceDetailViewModel
+import com.bernardo.whitelabel.sample.dnd.reference.presentation.list.ReferenceViewModel
 import org.koin.core.module.dsl.viewModel
 import org.koin.core.module.dsl.viewModelOf
 import org.koin.dsl.module

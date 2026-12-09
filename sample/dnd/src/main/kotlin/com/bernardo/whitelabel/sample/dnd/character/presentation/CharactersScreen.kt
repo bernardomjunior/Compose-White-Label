@@ -26,7 +26,7 @@ import com.bernardo.whitelabel.core.ui.components.pageListItemColors
 import com.bernardo.whitelabel.core.ui.layout.AppLazyColumn
 import com.bernardo.whitelabel.core.ui.theme.PreviewTheme
 import com.bernardo.whitelabel.sample.dnd.character.domain.CharacterModel
-import com.bernardo.whitelabel.sample.dnd.common.presentation.Monogram
+import com.bernardo.whitelabel.sample.dnd.common.presentation.components.Monogram
 import com.bernardo.whitelabel.sample.dnd.generated.resources.Res
 import com.bernardo.whitelabel.sample.dnd.generated.resources.character_new
 import com.bernardo.whitelabel.sample.dnd.generated.resources.characters_count

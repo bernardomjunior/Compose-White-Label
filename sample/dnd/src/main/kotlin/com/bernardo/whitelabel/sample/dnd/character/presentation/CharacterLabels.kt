@@ -4,6 +4,7 @@ import androidx.compose.runtime.Composable
 import com.bernardo.whitelabel.sample.dnd.character.domain.EquipmentItemModel
 import com.bernardo.whitelabel.sample.dnd.character.domain.ScoreMethod
 import com.bernardo.whitelabel.sample.dnd.character.domain.Skill
+import com.bernardo.whitelabel.sample.dnd.character.presentation.builder.BuilderStep
 import com.bernardo.whitelabel.sample.dnd.generated.resources.Res
 import com.bernardo.whitelabel.sample.dnd.generated.resources.builder_method_manual
 import com.bernardo.whitelabel.sample.dnd.generated.resources.builder_method_point_buy

@@ -3,14 +3,14 @@ package com.bernardo.whitelabel.sample.dnd
 import com.bernardo.whitelabel.core.brand.BrandConfig
 import com.bernardo.whitelabel.sample.dnd.bestiary.bestiaryModule
 import com.bernardo.whitelabel.sample.dnd.character.characterModule
-import com.bernardo.whitelabel.sample.dnd.common.data.FavoriteRepositoryImpl
-import com.bernardo.whitelabel.sample.dnd.common.data.SettingsRepositoryImpl
-import com.bernardo.whitelabel.sample.dnd.common.data.SrdApi
 import com.bernardo.whitelabel.sample.dnd.common.data.cache.CachedResponseDao
 import com.bernardo.whitelabel.sample.dnd.common.data.cache.OfflineTracker
 import com.bernardo.whitelabel.sample.dnd.common.data.db.DndDatabase
 import com.bernardo.whitelabel.sample.dnd.common.data.db.FavoriteDao
 import com.bernardo.whitelabel.sample.dnd.common.data.db.platformStorageModule
+import com.bernardo.whitelabel.sample.dnd.common.data.remote.SrdApi
+import com.bernardo.whitelabel.sample.dnd.common.data.repository.FavoriteRepositoryImpl
+import com.bernardo.whitelabel.sample.dnd.common.data.repository.SettingsRepositoryImpl
 import com.bernardo.whitelabel.sample.dnd.common.domain.FavoriteRepository
 import com.bernardo.whitelabel.sample.dnd.common.domain.OfflineStatus
 import com.bernardo.whitelabel.sample.dnd.common.domain.SettingsRepository

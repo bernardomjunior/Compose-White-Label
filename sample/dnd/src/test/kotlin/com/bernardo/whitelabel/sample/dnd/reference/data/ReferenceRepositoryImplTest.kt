@@ -1,9 +1,9 @@
 package com.bernardo.whitelabel.sample.dnd.reference.data
 
 import com.bernardo.whitelabel.core.common.result.DataResult
-import com.bernardo.whitelabel.sample.dnd.common.data.FakeNetworkClient
-import com.bernardo.whitelabel.sample.dnd.common.data.FakeResponse
-import com.bernardo.whitelabel.sample.dnd.common.data.testSrdApi
+import com.bernardo.whitelabel.sample.dnd.common.data.remote.FakeNetworkClient
+import com.bernardo.whitelabel.sample.dnd.common.data.remote.FakeResponse
+import com.bernardo.whitelabel.sample.dnd.common.data.remote.testSrdApi
 import com.bernardo.whitelabel.sample.dnd.common.domain.DataError
 import com.bernardo.whitelabel.sample.dnd.reference.domain.FactLabel
 import com.bernardo.whitelabel.sample.dnd.reference.domain.ReferenceDocumentModel

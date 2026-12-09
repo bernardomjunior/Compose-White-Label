@@ -6,6 +6,10 @@ import androidx.compose.runtime.getValue
 import androidx.compose.ui.Modifier
 import com.bernardo.whitelabel.core.ui.adaptive.ListDetailLayout
 import com.bernardo.whitelabel.core.ui.components.EmptyState
+import com.bernardo.whitelabel.sample.dnd.bestiary.presentation.detail.MonsterDetailScreen
+import com.bernardo.whitelabel.sample.dnd.bestiary.presentation.detail.MonsterDetailViewModel
+import com.bernardo.whitelabel.sample.dnd.bestiary.presentation.list.BestiaryScreen
+import com.bernardo.whitelabel.sample.dnd.bestiary.presentation.list.BestiaryViewModel
 import com.bernardo.whitelabel.sample.dnd.generated.resources.Res
 import com.bernardo.whitelabel.sample.dnd.generated.resources.bestiary_select_message
 import com.bernardo.whitelabel.sample.dnd.generated.resources.bestiary_select_title

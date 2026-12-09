@@ -1,6 +1,6 @@
 package com.bernardo.whitelabel.sample.dnd.spellbook.data
 
-import com.bernardo.whitelabel.sample.dnd.common.data.ResourceRefResponse
+import com.bernardo.whitelabel.sample.dnd.common.data.remote.ResourceRefResponse
 import kotlinx.serialization.SerialName
 import kotlinx.serialization.Serializable
 

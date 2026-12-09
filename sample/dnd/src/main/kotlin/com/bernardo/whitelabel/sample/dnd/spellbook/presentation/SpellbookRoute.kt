@@ -9,6 +9,10 @@ import com.bernardo.whitelabel.core.ui.components.EmptyState
 import com.bernardo.whitelabel.sample.dnd.generated.resources.Res
 import com.bernardo.whitelabel.sample.dnd.generated.resources.spellbook_select_message
 import com.bernardo.whitelabel.sample.dnd.generated.resources.spellbook_select_title
+import com.bernardo.whitelabel.sample.dnd.spellbook.presentation.detail.SpellDetailScreen
+import com.bernardo.whitelabel.sample.dnd.spellbook.presentation.detail.SpellDetailViewModel
+import com.bernardo.whitelabel.sample.dnd.spellbook.presentation.list.SpellbookScreen
+import com.bernardo.whitelabel.sample.dnd.spellbook.presentation.list.SpellbookViewModel
 import org.jetbrains.compose.resources.stringResource
 import org.koin.compose.viewmodel.koinViewModel
 import org.koin.core.parameter.parametersOf

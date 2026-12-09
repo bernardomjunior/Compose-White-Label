@@ -34,7 +34,7 @@ import com.bernardo.whitelabel.core.ui.theme.PreviewTheme
 import com.bernardo.whitelabel.sample.dnd.bestiary.presentation.BestiaryRoute
 import com.bernardo.whitelabel.sample.dnd.character.presentation.CharactersRoute
 import com.bernardo.whitelabel.sample.dnd.common.domain.ThemeMode
-import com.bernardo.whitelabel.sample.dnd.common.presentation.OfflineBanner
+import com.bernardo.whitelabel.sample.dnd.common.presentation.components.OfflineBanner
 import com.bernardo.whitelabel.sample.dnd.encounter.presentation.EncounterRoute
 import com.bernardo.whitelabel.sample.dnd.favorites.presentation.FavoritesRoute
 import com.bernardo.whitelabel.sample.dnd.generated.resources.Res

@@ -1,7 +1,7 @@
 package com.bernardo.whitelabel.sample.dnd.reference.data
 
-import com.bernardo.whitelabel.sample.dnd.common.data.ResourceListResponse
-import com.bernardo.whitelabel.sample.dnd.common.data.ResourceRefResponse
+import com.bernardo.whitelabel.sample.dnd.common.data.remote.ResourceListResponse
+import com.bernardo.whitelabel.sample.dnd.common.data.remote.ResourceRefResponse
 import com.bernardo.whitelabel.sample.dnd.reference.domain.FactLabel
 import com.bernardo.whitelabel.sample.dnd.reference.domain.ReferenceDocumentModel
 import com.bernardo.whitelabel.sample.dnd.reference.domain.ReferenceEntryModel

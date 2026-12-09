@@ -6,7 +6,7 @@ import com.bernardo.whitelabel.sample.dnd.character.domain.ClassOptionModel
 import com.bernardo.whitelabel.sample.dnd.character.domain.EquipmentItemModel
 import com.bernardo.whitelabel.sample.dnd.character.domain.RaceOptionModel
 import com.bernardo.whitelabel.sample.dnd.character.domain.Skill
-import com.bernardo.whitelabel.sample.dnd.common.data.ResourceListResponse
+import com.bernardo.whitelabel.sample.dnd.common.data.remote.ResourceListResponse
 import com.bernardo.whitelabel.sample.dnd.common.domain.Ability
 
 internal fun ResourceListResponse.toOptions(): List<CharacterOptionModel> =
