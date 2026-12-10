@@ -1,0 +1,95 @@
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="108dp"
+    android:height="108dp"
+    android:viewportWidth="108"
+    android:viewportHeight="108">
+
+    <!-- Rounded app badge backdrop (pure vector, no aapt gradients, for Android and Desktop) -->
+    <path
+        android:fillColor="#FF0D2127"
+        android:pathData="M24,6H84Q102,6 102,24V84Q102,102 84,102H24Q6,102 6,84V24Q6,6 24,6Z" />
+    <path
+        android:pathData="M24,6V102M42,6V102M60,6V102M78,6V102M6,24H102M6,42H102M6,60H102M6,78H102"
+        android:strokeColor="#143DDC84"
+        android:strokeWidth="0.8" />
+
+    <!-- Drop shadow -->
+    <path
+        android:fillColor="#55000000"
+        android:pathData="M34,27H76Q80,27 80,31V82Q80,86 76,86H34Q30,86 30,82V31Q30,27 34,27Z" />
+
+    <!-- Back cover -->
+    <path
+        android:fillColor="#FF083528"
+        android:pathData="M33,24H74Q78,24 78,28V80Q78,84 74,84H33Q29,84 29,80V28Q29,24 33,24Z" />
+
+    <!-- Crisp page block -->
+    <path
+        android:fillColor="#FFEBF5F0"
+        android:pathData="M31,23H75V81H31Z" />
+    <path
+        android:pathData="M34,79.2H74.5M74,25V79"
+        android:strokeColor="#FF9AC2B1"
+        android:strokeWidth="0.6" />
+
+    <!-- Kotlin-violet bookmark ribbon -->
+    <path
+        android:fillColor="#FF7F52FF"
+        android:pathData="M60,78H69V90L64.5,86L60,90Z" />
+    <path
+        android:fillColor="#44FFFFFF"
+        android:pathData="M60,78H63V87.5L60,90Z" />
+
+    <!-- Front cover -->
+    <path
+        android:fillColor="#FF0D6E4C"
+        android:pathData="M30,19H70Q74,19 74,23V75Q74,79 70,79H30Q26,79 26,75V23Q26,19 30,19Z" />
+    <path
+        android:fillColor="#FF12865B"
+        android:pathData="M30,19H70Q74,19 74,23V48L26,38V23Q26,19 30,19Z" />
+
+    <!-- Bound spine -->
+    <path
+        android:fillColor="#FF063024"
+        android:pathData="M30,19H36V79H30Q26,79 26,75V23Q26,19 30,19Z" />
+    <path
+        android:pathData="M36,19.5V78.5"
+        android:strokeColor="#553DDC84"
+        android:strokeWidth="0.9" />
+
+    <!-- Inset cover border -->
+    <path
+        android:pathData="M40,24H69Q70,24 70,25V73Q70,74 69,74H40Q39,74 39,73V25Q39,24 40,24Z"
+        android:strokeColor="#403DDC84"
+        android:strokeWidth="0.9" />
+
+    <!-- Android bot antennae -->
+    <path
+        android:pathData="M48.5,39.5L45.5,34.5M60.5,39.5L63.5,34.5"
+        android:strokeColor="#FF3DDC84"
+        android:strokeLineCap="round"
+        android:strokeWidth="2.0" />
+
+    <!-- Android bot head dome -->
+    <path
+        android:fillColor="#FF3DDC84"
+        android:pathData="M43.5,49A11,11 0 0,1 65.5,49Z" />
+
+    <!-- Android bot eyes -->
+    <path
+        android:fillColor="#FF073E2D"
+        android:pathData="M48.5,44.8a1.5,1.5 0,1 0,3 0a1.5,1.5 0,1 0,-3 0ZM57.5,44.8a1.5,1.5 0,1 0,3 0a1.5,1.5 0,1 0,-3 0Z" />
+
+    <!-- Code chevrons < /> -->
+    <path
+        android:pathData="M47,57L43,61L47,65M62,57L66,61L62,65"
+        android:strokeColor="#FFEBF5F0"
+        android:strokeLineCap="round"
+        android:strokeLineJoin="round"
+        android:strokeWidth="2.1" />
+    <path
+        android:pathData="M56.5,55.5L52.5,66.5"
+        android:strokeColor="#FFB69EFF"
+        android:strokeLineCap="round"
+        android:strokeWidth="2.1" />
+</vector>

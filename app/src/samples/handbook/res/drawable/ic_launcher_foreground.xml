@@ -1,0 +1,104 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Modern Android Handbook: emerald-teal hardcover, crisp pages, Kotlin-violet bookmark ribbon,
+     Android bot head and code chevrons. Everything stays inside the adaptive icon safe zone. -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:aapt="http://schemas.android.com/aapt"
+    android:width="108dp"
+    android:height="108dp"
+    android:viewportWidth="108"
+    android:viewportHeight="108">
+
+    <!-- Drop shadow -->
+    <path
+        android:fillColor="#55000000"
+        android:pathData="M38,33H72Q75,33 75,36V78Q75,81 72,81H38Q35,81 35,78V36Q35,33 38,33Z" />
+
+    <!-- Back cover -->
+    <path
+        android:fillColor="#FF083528"
+        android:pathData="M37,31H70Q73,31 73,34V76Q73,79 70,79H37Q34,79 34,76V34Q34,31 37,31Z" />
+
+    <!-- Crisp page block -->
+    <path
+        android:fillColor="#FFEBF5F0"
+        android:pathData="M36,30H71V77H36Z" />
+    <path
+        android:pathData="M38,75.4H70.5M38,76.4H69.5M70,32V75M70.6,34V74"
+        android:strokeColor="#FF9AC2B1"
+        android:strokeWidth="0.45" />
+
+    <!-- Kotlin-violet bookmark ribbon peeking out from the bottom edge -->
+    <path
+        android:fillColor="#FF7F52FF"
+        android:pathData="M59,74H66V83L62.5,80L59,83Z" />
+    <path
+        android:fillColor="#44FFFFFF"
+        android:pathData="M59,74H61.5V81.2L59,83Z" />
+
+    <!-- Front cover -->
+    <path android:pathData="M35,27H67Q70,27 70,30V72Q70,75 67,75H35Q32,75 32,72V30Q32,27 35,27Z">
+        <aapt:attr name="android:fillColor">
+            <gradient
+                android:endX="70"
+                android:endY="75"
+                android:startX="32"
+                android:startY="27"
+                android:type="linear">
+                <item
+                    android:color="#FF12865B"
+                    android:offset="0.0" />
+                <item
+                    android:color="#FF0B6143"
+                    android:offset="0.55" />
+                <item
+                    android:color="#FF073E2D"
+                    android:offset="1.0" />
+            </gradient>
+        </aapt:attr>
+    </path>
+
+    <!-- Bound spine -->
+    <path
+        android:fillColor="#FF063024"
+        android:pathData="M35,27H40V75H35Q32,75 32,72V30Q32,27 35,27Z" />
+    <path
+        android:pathData="M40,27.5V74.5"
+        android:strokeColor="#443DDC84"
+        android:strokeWidth="0.7" />
+
+    <!-- Subtle inset cover border -->
+    <path
+        android:pathData="M43,31H66Q67,31 67,32V70Q67,71 66,71H43Q42,71 42,70V32Q42,31 43,31Z"
+        android:strokeColor="#383DDC84"
+        android:strokeWidth="0.7" />
+
+    <!-- Android bot antennae -->
+    <path
+        android:pathData="M49.5,43.5L47.2,39.5M59.5,43.5L61.8,39.5"
+        android:strokeColor="#FF3DDC84"
+        android:strokeLineCap="round"
+        android:strokeWidth="1.5" />
+
+    <!-- Android bot head dome -->
+    <path
+        android:fillColor="#FF3DDC84"
+        android:pathData="M45.5,51A9,9 0 0,1 63.5,51Z" />
+
+    <!-- Android bot eyes -->
+    <path
+        android:fillColor="#FF073E2D"
+        android:pathData="M49.6,47.6a1.2,1.2 0,1 0,2.4 0a1.2,1.2 0,1 0,-2.4 0ZM57.0,47.6a1.2,1.2 0,1 0,2.4 0a1.2,1.2 0,1 0,-2.4 0Z" />
+
+    <!-- Code chevrons < /> -->
+    <path
+        android:pathData="M48.5,57.5L45.5,60.5L48.5,63.5M60.5,57.5L63.5,60.5L60.5,63.5"
+        android:strokeColor="#FFEBF5F0"
+        android:strokeLineCap="round"
+        android:strokeLineJoin="round"
+        android:strokeWidth="1.6" />
+    <path
+        android:pathData="M56,56.5L53,64.5"
+        android:strokeColor="#FFB69EFF"
+        android:strokeLineCap="round"
+        android:strokeWidth="1.6" />
+</vector>

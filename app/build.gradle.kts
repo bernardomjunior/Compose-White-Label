@@ -8,6 +8,11 @@ plugins {
     id("whitelabel.network")
 }
 
+val selectedSample = providers.gradleProperty("whitelabel.sample").orElse("handbook").get()
+require(selectedSample in setOf("dnd", "handbook")) {
+    "Unknown whitelabel.sample '$selectedSample'. Expected one of: dnd, handbook."
+}
+
 android {
     namespace = "com.bernardo.whitelabel"
     compileSdk {
@@ -22,6 +27,13 @@ android {
         targetSdk = BuildVersion.TARGET_SDK
         versionCode = BuildVersion.VERSION_CODE
         versionName = BuildVersion.VERSION_NAME
+    }
+
+    sourceSets {
+        named("main") {
+            kotlin.directories.add("src/samples/$selectedSample/kotlin")
+            res.directories.add("src/samples/$selectedSample/res")
+        }
     }
 
     buildTypes {
@@ -39,11 +51,11 @@ android {
 }
 
 dependencies {
-    implementation(project(":sample:dnd"))
+    implementation(project(":sample:$selectedSample"))
     implementation(libs.androidx.activity.compose)
     implementation(libs.compose.runtime)
     implementation(libs.kotlinx.coroutines.android)
     implementation(libs.koin.android)
-    // Lets Android Studio render the @Preview functions of :sample:dnd.
+    // Lets Android Studio render the @Preview functions of the active sample.
     debugImplementation(libs.compose.tooling)
 }

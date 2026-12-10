@@ -1,0 +1,13 @@
+{
+  "description": "Baseline health fixture for Android Handbook mock builds.",
+  "method": "GET",
+  "url": "https://api.androidhandbook.dev/v1/status",
+  "response": {
+    "statusCode": 200,
+    "headers": { "Content-Type": "application/json" },
+    "body": {
+      "status": "ok",
+      "curriculumVersion": 1
+    }
+  }
+}

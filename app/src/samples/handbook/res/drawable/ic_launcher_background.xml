@@ -1,0 +1,35 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Deep developer slate-teal backdrop with subtle blueprint grid lines. -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:aapt="http://schemas.android.com/aapt"
+    android:width="108dp"
+    android:height="108dp"
+    android:viewportWidth="108"
+    android:viewportHeight="108">
+
+    <path android:pathData="M0,0H108V108H0Z">
+        <aapt:attr name="android:fillColor">
+            <gradient
+                android:centerX="54"
+                android:centerY="48"
+                android:gradientRadius="70"
+                android:type="radial">
+                <item
+                    android:color="#FF16383E"
+                    android:offset="0.0" />
+                <item
+                    android:color="#FF0D2127"
+                    android:offset="0.6" />
+                <item
+                    android:color="#FF071217"
+                    android:offset="1.0" />
+            </gradient>
+        </aapt:attr>
+    </path>
+
+    <!-- Subtle engineering blueprint grid -->
+    <path
+        android:pathData="M18,0V108M36,0V108M54,0V108M72,0V108M90,0V108M0,18H108M0,36H108M0,54H108M0,72H108M0,90H108"
+        android:strokeColor="#143DDC84"
+        android:strokeWidth="0.6" />
+</vector>

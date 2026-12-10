@@ -6,9 +6,9 @@ package com.bernardo.whitelabel.core.brand
  * configuration).
  *
  * Feature code never names a brand. It reads these values through the app theme and the Koin
- * bindings built from this interface. A fork supplies its own implementation (see `SampleBrand`
- * in `:sample:dnd`). Secrets and per-brand keys do not belong here: read them from `local.properties`
- * or environment variables at build time.
+ * bindings built from this interface. A fork or sample supplies its own implementation (and may
+ * extend this interface with its own feature flags). Secrets and per-brand keys do not belong
+ * here: read them from `local.properties` or environment variables at build time.
  */
 interface BrandConfig {
     /** Display name of the app, for places that cannot use a localized string (window title). */
@@ -19,7 +19,4 @@ interface BrandConfig {
 
     /** Colors for light and dark mode. */
     val colors: BrandColors
-
-    /** Which parts of the app this brand ships. Everything is on unless a brand turns it off. */
-    val features: BrandFeatures get() = BrandFeatures()
 }

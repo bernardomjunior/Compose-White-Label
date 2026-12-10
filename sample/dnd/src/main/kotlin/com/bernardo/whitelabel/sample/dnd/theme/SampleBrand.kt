@@ -2,22 +2,20 @@ package com.bernardo.whitelabel.sample.dnd.theme
 
 import com.bernardo.whitelabel.core.brand.BrandColorScheme
 import com.bernardo.whitelabel.core.brand.BrandColors
-import com.bernardo.whitelabel.core.brand.BrandConfig
-import com.bernardo.whitelabel.core.brand.BrandFeatures
 import com.bernardo.whitelabel.core.brand.BrandPaper
 
 /**
  * The brand this repository ships with: placeholder values for the sample app. A fork replaces
  * this object (and nothing in feature code) to become another brand.
  */
-internal object SampleBrand : BrandConfig {
+internal object SampleBrand : DndBrandConfig {
     override val appName: String = "Sample Companion"
 
     // The D&D 5e API, 2014 ruleset. Mock files in sample/dnd/mocks/ use paths relative to this URL.
     override val apiBaseUrl: String = "https://www.dnd5eapi.co/api/2014"
 
     // Which tabs this brand ships. A fork turns a feature off here; no feature code changes.
-    override val features: BrandFeatures = BrandFeatures(
+    override val features: DndFeatures = DndFeatures(
         bestiary = true,
         spellbook = true,
         reference = true,

@@ -1,0 +1,18 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Flat monochrome silhouette for Android themed launcher icons. -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="108dp"
+    android:height="108dp"
+    android:viewportWidth="108"
+    android:viewportHeight="108">
+    <path
+        android:fillColor="#FFFFFFFF"
+        android:fillType="evenOdd"
+        android:pathData="M35,27H67Q70,27 70,30V72Q70,75 67,75H35Q32,75 32,72V30Q32,27 35,27ZM45.5,51A9,9 0 0,1 63.5,51ZM45,59.5H64V62H45Z" />
+    <path
+        android:fillColor="#FFFFFFFF"
+        android:pathData="M71.5,32H73V76Q73,79 70,79H37Q34,79 34,76.5H71.5Z" />
+    <path
+        android:fillColor="#FFFFFFFF"
+        android:pathData="M59,77H66V83L62.5,80L59,83Z" />
+</vector>

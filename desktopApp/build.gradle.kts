@@ -9,17 +9,26 @@ plugins {
     id("whitelabel.network")
 }
 
+val selectedSample = providers.gradleProperty("whitelabel.sample").orElse("handbook").get()
+require(selectedSample in setOf("dnd", "handbook")) {
+    "Unknown whitelabel.sample '$selectedSample'. Expected one of: dnd, handbook."
+}
+
 kotlin {
     jvm()
 
     sourceSets {
-        jvmMain.dependencies {
-            implementation(project(":sample:dnd"))
-            // Compose artifacts ship the native (Skiko) binaries of every desktop OS; packaging drops the
-            // ones the target OS does not need.
-            implementation(libs.compose.runtime)
-            implementation(libs.compose.ui)
-            implementation(libs.kotlinx.coroutines.swing)
+        jvmMain {
+            kotlin.srcDir("src/samples/$selectedSample/kotlin")
+            dependencies {
+                implementation(project(":core:brand"))
+                implementation(project(":sample:$selectedSample"))
+                // Compose artifacts ship the native (Skiko) binaries of every desktop OS; packaging drops the
+                // ones the target OS does not need.
+                implementation(libs.compose.runtime)
+                implementation(libs.compose.ui)
+                implementation(libs.kotlinx.coroutines.swing)
+            }
         }
     }
 }

@@ -22,8 +22,6 @@ import androidx.compose.runtime.saveable.rememberSaveableStateHolder
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.tooling.preview.PreviewLightDark
-import com.bernardo.whitelabel.core.brand.BrandConfig
-import com.bernardo.whitelabel.core.brand.BrandFeatures
 import com.bernardo.whitelabel.core.ui.adaptive.AppDestination
 import com.bernardo.whitelabel.core.ui.adaptive.AppNavigationScaffold
 import com.bernardo.whitelabel.core.ui.adaptive.SystemBackHandler
@@ -55,6 +53,8 @@ import com.bernardo.whitelabel.sample.dnd.generated.resources.ic_star
 import com.bernardo.whitelabel.sample.dnd.reference.presentation.ReferenceRoute
 import com.bernardo.whitelabel.sample.dnd.settings.presentation.SettingsRoute
 import com.bernardo.whitelabel.sample.dnd.spellbook.presentation.SpellbookRoute
+import com.bernardo.whitelabel.sample.dnd.theme.DndBrandConfig
+import com.bernardo.whitelabel.sample.dnd.theme.DndFeatures
 import org.jetbrains.compose.resources.painterResource
 import org.jetbrains.compose.resources.stringResource
 import org.koin.compose.koinInject
@@ -70,7 +70,7 @@ import org.koin.compose.viewmodel.koinViewModel
  */
 @Composable
 fun DndApp(modifier: Modifier = Modifier, onDarkThemeChange: (Boolean) -> Unit = {}) {
-    val brand: BrandConfig = koinInject()
+    val brand: DndBrandConfig = koinInject()
     val features = brand.features
     val appViewModel = koinViewModel<AppViewModel>()
     val themeMode by appViewModel.themeMode.collectAsState()
@@ -171,7 +171,7 @@ private fun DndDestinationContent(
  */
 @Composable
 internal fun DndShell(
-    features: BrandFeatures,
+    features: DndFeatures,
     isOffline: Boolean,
     modifier: Modifier = Modifier,
     overlay: (@Composable () -> Unit)? = null,
@@ -276,7 +276,7 @@ private fun DndDestination.toAppDestination(): AppDestination = when (this) {
 @Composable
 private fun DndShellPreview() {
     PreviewTheme {
-        DndShell(features = BrandFeatures(), isOffline = true) {
+        DndShell(features = DndFeatures(), isOffline = true) {
             EmptyState(
                 title = stringResource(Res.string.bestiary_select_title),
                 message = stringResource(Res.string.bestiary_select_message),
@@ -289,7 +289,7 @@ private fun DndShellPreview() {
 @Composable
 private fun DndShellTwoFeaturesPreview() {
     PreviewTheme {
-        DndShell(features = BrandFeatures(favorites = false, settings = false), isOffline = false) {
+        DndShell(features = DndFeatures(favorites = false, settings = false), isOffline = false) {
             EmptyState(
                 title = stringResource(Res.string.bestiary_select_title),
                 message = stringResource(Res.string.bestiary_select_message),

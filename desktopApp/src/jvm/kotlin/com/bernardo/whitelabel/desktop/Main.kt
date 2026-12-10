@@ -8,8 +8,7 @@ import androidx.compose.ui.window.Window
 import androidx.compose.ui.window.WindowPosition
 import androidx.compose.ui.window.application
 import androidx.compose.ui.window.rememberWindowState
-import com.bernardo.whitelabel.sample.dnd.App
-import com.bernardo.whitelabel.sample.dnd.di.initKoin
+import com.bernardo.whitelabel.core.brand.BrandConfig
 import java.awt.Dimension
 
 /** The size the window opens with: wide enough for the list and the detail side by side. */
@@ -19,19 +18,24 @@ private val InitialSize = DpSize(width = 1200.dp, height = 800.dp)
 private val MinimumSize = DpSize(width = 400.dp, height = 600.dp)
 
 /**
- * Desktop (Windows and Linux) entry point. Kept thin: all UI and setup live in `:sample:dnd`.
+ * Desktop (Windows and Linux) entry point. Kept thin: all UI and setup live in the active
+ * `:sample:*` module.
  */
 fun main() {
-    initKoin()
+    val brand = startSampleKoin().koin.get<BrandConfig>()
     application {
         val windowState = rememberWindowState(size = InitialSize, position = WindowPosition(Alignment.Center))
-        // The window title will come from the brand configuration once that layer exists.
-        Window(onCloseRequest = ::exitApplication, state = windowState, title = "") {
+        Window(
+            onCloseRequest = ::exitApplication,
+            state = windowState,
+            title = brand.appName,
+            icon = sampleWindowIcon?.invoke(),
+        ) {
             LaunchedEffect(window) {
                 // AWT measures windows in the same density-independent units as Compose.
                 window.minimumSize = Dimension(MinimumSize.width.value.toInt(), MinimumSize.height.value.toInt())
             }
-            App()
+            SampleApp()
         }
     }
 }
