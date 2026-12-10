@@ -1,0 +1,49 @@
+{
+  "description": "Lesson detail for Side Effects in Compose.",
+  "method": "GET",
+  "url": "https://api.androidhandbook.dev/v1/lessons/compose-side-effects",
+  "response": {
+    "statusCode": 200,
+    "headers": { "Content-Type": "application/json" },
+    "body": {
+      "id": "compose-side-effects",
+      "track_id": "jetpack-compose",
+      "track_title": "Jetpack Compose",
+      "title": "Side Effects in Compose",
+      "summary": "Run suspend work and lifecycle listeners safely with LaunchedEffect, DisposableEffect, and rememberUpdatedState.",
+      "difficulty": "INTERMEDIATE",
+      "estimated_minutes": 10,
+      "tags": ["compose", "side-effects", "lifecycle"],
+      "sections": [
+        {
+          "type": "prose",
+          "heading": "Keep composition pure",
+          "body": "Composables should only describe UI from their inputs. Any work that escapes the composable — starting a coroutine, showing a snackbar, or registering a listener — belongs in an effect API tied to the composition lifecycle."
+        },
+        {
+          "type": "code",
+          "language": "kotlin",
+          "caption": "Capturing the latest callback inside LaunchedEffect",
+          "code": "@Composable\nfun AutoDismissBanner(\n    message: String,\n    onDismiss: () -> Unit,\n) {\n    val currentOnDismiss by rememberUpdatedState(onDismiss)\n    LaunchedEffect(message) {\n        delay(3_000)\n        currentOnDismiss()\n    }\n    Text(text = message)\n}"
+        },
+        {
+          "type": "tip",
+          "title": "Match keys to when the effect should restart",
+          "body": "Pass `Unit` only when an effect should run once per composition entry. Pass an ID or state value whenever changing it must cancel the old work and launch fresh work."
+        },
+        {
+          "type": "warning",
+          "title": "Do not trigger one-shot clicks with LaunchedEffect",
+          "body": "User-triggered actions like pressing a Copy button or submitting a form should launch coroutines with `rememberCoroutineScope()`, not a boolean flag watched by `LaunchedEffect`."
+        },
+        {
+          "type": "reference",
+          "title": "Android Developers: Side-effects in Compose",
+          "url": "https://developer.android.com/develop/ui/compose/side-effects",
+          "description": "Complete reference for LaunchedEffect, DisposableEffect, SideEffect, and produceState."
+        }
+      ]
+    },
+    "delayMillis": 200
+  }
+}

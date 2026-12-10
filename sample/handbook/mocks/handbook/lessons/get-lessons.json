@@ -1,0 +1,140 @@
+{
+  "description": "All lesson summaries across the 7 Android Handbook curriculum tracks.",
+  "method": "GET",
+  "url": "https://api.androidhandbook.dev/v1/lessons",
+  "response": {
+    "statusCode": 200,
+    "headers": { "Content-Type": "application/json" },
+    "body": {
+      "lessons": [
+        {
+          "id": "kotlin-null-safety",
+          "track_id": "kotlin-for-android",
+          "title": "Null Safety, Safe Calls & Smart Casts",
+          "summary": "Eliminate NullPointerExceptions at compile time with nullable types, Elvis defaults, and contracts.",
+          "difficulty": "BEGINNER",
+          "estimated_minutes": 6,
+          "tags": ["kotlin", "null-safety", "smart-casts"]
+        },
+        {
+          "id": "kotlin-sealed-types",
+          "track_id": "kotlin-for-android",
+          "title": "Sealed Interfaces & Exhaustive State Modeling",
+          "summary": "Model UI states, results, and events with closed hierarchies verified by the Kotlin compiler.",
+          "difficulty": "INTERMEDIATE",
+          "estimated_minutes": 8,
+          "tags": ["kotlin", "sealed", "ui-state"]
+        },
+        {
+          "id": "compose-state-hoisting",
+          "track_id": "jetpack-compose",
+          "title": "State Hoisting & Unidirectional Data Flow",
+          "summary": "Keep composables reusable and previewable by hoisting state up and passing events down.",
+          "difficulty": "BEGINNER",
+          "estimated_minutes": 8,
+          "tags": ["compose", "state", "udf"]
+        },
+        {
+          "id": "compose-modifiers-and-layouts",
+          "track_id": "jetpack-compose",
+          "title": "Modifiers, Order of Operations & Layouts",
+          "summary": "Understand why modifier order changes padding, backgrounds, touch targets, and measurement.",
+          "difficulty": "BEGINNER",
+          "estimated_minutes": 7,
+          "tags": ["compose", "modifiers", "layout"]
+        },
+        {
+          "id": "compose-side-effects",
+          "track_id": "jetpack-compose",
+          "title": "Side Effects in Compose",
+          "summary": "Run suspend work and lifecycle listeners safely with LaunchedEffect, DisposableEffect, and rememberUpdatedState.",
+          "difficulty": "INTERMEDIATE",
+          "estimated_minutes": 10,
+          "tags": ["compose", "side-effects", "lifecycle"]
+        },
+        {
+          "id": "architecture-udf-clean-layers",
+          "track_id": "architecture-di",
+          "title": "Clean Layers, Use Cases & Typed Results",
+          "summary": "Separate presentation, pure Kotlin domain use cases, and data implementations with DataResult.",
+          "difficulty": "INTERMEDIATE",
+          "estimated_minutes": 9,
+          "tags": ["architecture", "clean-architecture", "use-cases"]
+        },
+        {
+          "id": "architecture-koin-di",
+          "track_id": "architecture-di",
+          "title": "Multiplatform Dependency Injection with Koin",
+          "summary": "Wire repositories, use cases, and ViewModels cleanly across Android and Desktop without kapt.",
+          "difficulty": "INTERMEDIATE",
+          "estimated_minutes": 8,
+          "tags": ["koin", "di", "viewmodel"]
+        },
+        {
+          "id": "coroutines-structured-concurrency",
+          "track_id": "coroutines-flow",
+          "title": "Structured Concurrency & CoroutineScope",
+          "summary": "Prevent leaked work by scoping coroutines to lifecycles and respecting cooperative cancellation.",
+          "difficulty": "INTERMEDIATE",
+          "estimated_minutes": 9,
+          "tags": ["coroutines", "cancellation", "dispatchers"]
+        },
+        {
+          "id": "coroutines-stateflow-sharedflow",
+          "track_id": "coroutines-flow",
+          "title": "StateFlow, SharedFlow & SharingStarted",
+          "summary": "Convert cold Flows into lifecycle-aware hot state streams without duplicating upstream work.",
+          "difficulty": "ADVANCED",
+          "estimated_minutes": 10,
+          "tags": ["flow", "stateflow", "sharedflow"]
+        },
+        {
+          "id": "data-ktor-serialization",
+          "track_id": "data-networking",
+          "title": "Ktor Client & kotlinx.serialization",
+          "summary": "Build multiplatform HTTP clients with explicit @SerialName DTOs and typed network errors.",
+          "difficulty": "INTERMEDIATE",
+          "estimated_minutes": 8,
+          "tags": ["ktor", "serialization", "networking"]
+        },
+        {
+          "id": "data-room-kmp-datastore",
+          "track_id": "data-networking",
+          "title": "Offline-First Storage with Room KMP & DataStore",
+          "summary": "Combine Room KMP with the bundled SQLite driver for structured caches and DataStore for preferences.",
+          "difficulty": "INTERMEDIATE",
+          "estimated_minutes": 9,
+          "tags": ["room", "datastore", "offline"]
+        },
+        {
+          "id": "testing-coroutines-turbine",
+          "track_id": "testing-quality",
+          "title": "Testing ViewModels & Flows with Turbine",
+          "summary": "Write deterministic coroutine tests using StandardTestDispatcher, fakes, and Turbine assertions.",
+          "difficulty": "INTERMEDIATE",
+          "estimated_minutes": 8,
+          "tags": ["testing", "turbine", "coroutines-test"]
+        },
+        {
+          "id": "testing-static-analysis",
+          "track_id": "testing-quality",
+          "title": "Automated Quality Gates with ktlint & Detekt",
+          "summary": "Enforce formatting, Compose best practices, and strict code-smell rules in every build.",
+          "difficulty": "BEGINNER",
+          "estimated_minutes": 6,
+          "tags": ["ktlint", "detekt", "quality"]
+        },
+        {
+          "id": "kmp-expect-actual-resources",
+          "track_id": "compose-multiplatform",
+          "title": "Expect/Actual, Shared Resources & Adaptive UI",
+          "summary": "Isolate platform bindings behind expect/actual while sharing Compose UI and Res.* across devices.",
+          "difficulty": "ADVANCED",
+          "estimated_minutes": 10,
+          "tags": ["kmp", "compose-multiplatform", "adaptive"]
+        }
+      ]
+    },
+    "delayMillis": 250
+  }
+}

@@ -1,0 +1,594 @@
+{
+  "tracks": [
+    {
+      "id": "kotlin-for-android",
+      "title": "Kotlin for Android",
+      "summary": "Null safety, sealed hierarchies, scope functions, and expressive Kotlin patterns for Android.",
+      "lesson_count": 2
+    },
+    {
+      "id": "jetpack-compose",
+      "title": "Jetpack Compose",
+      "summary": "Declarative UI, state hoisting, modifiers, layouts, side effects, and Material 3.",
+      "lesson_count": 3
+    },
+    {
+      "id": "architecture-di",
+      "title": "Architecture & DI",
+      "summary": "Unidirectional data flow, Clean Architecture use cases, ViewModels, and Koin DI.",
+      "lesson_count": 2
+    },
+    {
+      "id": "coroutines-flow",
+      "title": "Coroutines & Flow",
+      "summary": "Structured concurrency, dispatchers, StateFlow, SharedFlow, and reactive streams.",
+      "lesson_count": 2
+    },
+    {
+      "id": "data-networking",
+      "title": "Data & Networking",
+      "summary": "Ktor Client, kotlinx.serialization, Room KMP, and DataStore Preferences.",
+      "lesson_count": 2
+    },
+    {
+      "id": "testing-quality",
+      "title": "Testing & Quality",
+      "summary": "Coroutines testing, Turbine Flow assertions, Compose UI tests, and ktlint/Detekt.",
+      "lesson_count": 2
+    },
+    {
+      "id": "compose-multiplatform",
+      "title": "Compose Multiplatform",
+      "summary": "Sharing UI and domain code across Android, Desktop, and iOS with expect/actual and shared resources.",
+      "lesson_count": 1
+    }
+  ],
+  "lessons": [
+    {
+      "id": "kotlin-null-safety",
+      "track_id": "kotlin-for-android",
+      "track_title": "Kotlin for Android",
+      "title": "Null Safety, Safe Calls & Smart Casts",
+      "summary": "Eliminate NullPointerExceptions at compile time with nullable types, Elvis defaults, and contracts.",
+      "difficulty": "BEGINNER",
+      "estimated_minutes": 6,
+      "tags": ["kotlin", "null-safety", "smart-casts"],
+      "sections": [
+        {
+          "type": "prose",
+          "heading": "Non-null by default",
+          "body": "Kotlin's type system distinguishes references that can hold null (String?) from those that cannot (String). Handling nullability explicitly in function signatures pushes potential crashes from runtime into compile time."
+        },
+        {
+          "type": "code",
+          "language": "kotlin",
+          "caption": "Safe calls, Elvis operator, and early return",
+          "code": "data class UserProfile(val displayName: String?, val bio: String?)\n\nfun formatGreeting(profile: UserProfile?): String {\n    val name = profile?.displayName?.trim().takeUnless { it.isNullOrEmpty() }\n        ?: return \"Welcome, guest!\"\n    return \"Welcome back, $name!\"\n}"
+        },
+        {
+          "type": "tip",
+          "title": "Prefer Elvis with return or default values",
+          "body": "Combining `?: return` with a local `val` narrows the type for the rest of the function via smart casting, avoiding nested `?.let { }` pyramids."
+        },
+        {
+          "type": "warning",
+          "title": "Avoid the !! operator",
+          "body": "The not-null assertion operator (`!!`) bypasses Kotlin's safety checks and throws a NullPointerException when assumptions break. Use `requireNotNull`, safe calls, or an explicit sealed state instead."
+        },
+        {
+          "type": "reference",
+          "title": "Kotlin Docs: Null safety",
+          "url": "https://kotlinlang.org/docs/null-safety.html",
+          "description": "Official guide to nullable types, safe calls, Elvis operator, and safe casts."
+        }
+      ]
+    },
+    {
+      "id": "kotlin-sealed-types",
+      "track_id": "kotlin-for-android",
+      "track_title": "Kotlin for Android",
+      "title": "Sealed Interfaces & Exhaustive State Modeling",
+      "summary": "Model UI states, results, and events with closed hierarchies verified by the Kotlin compiler.",
+      "difficulty": "INTERMEDIATE",
+      "estimated_minutes": 8,
+      "tags": ["kotlin", "sealed", "ui-state"],
+      "sections": [
+        {
+          "type": "prose",
+          "heading": "Make impossible states unrepresentable",
+          "body": "Instead of booleans like `isLoading` paired with nullable `data` and `error` fields that can contradict each other, a sealed interface restricts the state to mutually exclusive variants."
+        },
+        {
+          "type": "code",
+          "language": "kotlin",
+          "caption": "Exhaustive UiState with sealed interface",
+          "code": "sealed interface LessonUiState {\n    data object Loading : LessonUiState\n    data class Content(val title: String, val body: String) : LessonUiState\n    data class Error(val reason: String) : LessonUiState\n}\n\nfun renderTitle(state: LessonUiState): String = when (state) {\n    LessonUiState.Loading -> \"Loading...\"\n    is LessonUiState.Content -> state.title\n    is LessonUiState.Error -> \"Error: ${state.reason}\"\n}"
+        },
+        {
+          "type": "tip",
+          "title": "Use data object for stateless variants",
+          "body": "`data object Loading` gives you readable `toString()`, structural equality, and zero extra allocations compared to a plain `object` or empty `data class`."
+        },
+        {
+          "type": "warning",
+          "title": "Do not add an unnecessary else branch",
+          "body": "Writing `else ->` inside a `when` over a sealed type disables compiler exhaustiveness checks, hiding missing cases when a new variant is added later."
+        },
+        {
+          "type": "reference",
+          "title": "Kotlin Docs: Sealed classes and interfaces",
+          "url": "https://kotlinlang.org/docs/sealed-classes.html",
+          "description": "Reference documentation on sealed hierarchies and exhaustive when expressions."
+        }
+      ]
+    },
+    {
+      "id": "compose-state-hoisting",
+      "track_id": "jetpack-compose",
+      "track_title": "Jetpack Compose",
+      "title": "State Hoisting & Unidirectional Data Flow",
+      "summary": "Keep composables reusable and previewable by hoisting state up and passing events down.",
+      "difficulty": "BEGINNER",
+      "estimated_minutes": 8,
+      "tags": ["compose", "state", "udf"],
+      "sections": [
+        {
+          "type": "prose",
+          "heading": "State flows down, events flow up",
+          "body": "A stateless composable receives its current value as a parameter and notifies its caller through lambda callbacks. Hoisting state to a ViewModel or parent composable gives you a single source of truth and effortless @Preview rendering."
+        },
+        {
+          "type": "code",
+          "language": "kotlin",
+          "caption": "Separating a stateful Route from a stateless Screen",
+          "code": "@Composable\nfun CounterRoute(viewModel: CounterViewModel = koinViewModel()) {\n    val count by viewModel.count.collectAsState()\n    CounterScreen(count = count, onIncrement = viewModel::increment)\n}\n\n@Composable\nfun CounterScreen(\n    count: Int,\n    onIncrement: () -> Unit,\n    modifier: Modifier = Modifier,\n) {\n    Button(onClick = onIncrement, modifier = modifier) {\n        Text(\"Tapped $count times\")\n    }\n}"
+        },
+        {
+          "type": "tip",
+          "title": "Keep ViewModels out of stateless screens",
+          "body": "Only top-level Route composables should resolve a ViewModel. That lets you render every UiState variant in @PreviewLightDark with hardcoded sample data."
+        },
+        {
+          "type": "warning",
+          "title": "Never mutate remembered state during composition",
+          "body": "Composition can run multiple times, in parallel, or be cancelled. Only mutate state inside click handlers, callbacks, or effect blocks."
+        },
+        {
+          "type": "reference",
+          "title": "Android Developers: State and Jetpack Compose",
+          "url": "https://developer.android.com/develop/ui/compose/state",
+          "description": "Official guide on state hoisting, rememberSaveable, and unidirectional data flow."
+        }
+      ]
+    },
+    {
+      "id": "compose-modifiers-and-layouts",
+      "track_id": "jetpack-compose",
+      "track_title": "Jetpack Compose",
+      "title": "Modifiers, Order of Operations & Layouts",
+      "summary": "Understand why modifier order changes padding, backgrounds, touch targets, and measurement.",
+      "difficulty": "BEGINNER",
+      "estimated_minutes": 7,
+      "tags": ["compose", "modifiers", "layout"],
+      "sections": [
+        {
+          "type": "prose",
+          "heading": "Modifiers wrap sequentially from outer to inner",
+          "body": "Each modifier in a chain transforms constraints or drawing for everything that follows it. Placing `padding` before `background` creates outer margin; placing `background` before `padding` creates inner content padding."
+        },
+        {
+          "type": "code",
+          "language": "kotlin",
+          "caption": "Order matters for clip, clickable, background, and padding",
+          "code": "@Composable\nfun BadgeChip(\n    label: String,\n    onClick: () -> Unit,\n    modifier: Modifier = Modifier,\n) {\n    Text(\n        text = label,\n        style = MaterialTheme.typography.labelLarge,\n        modifier = modifier\n            .clip(MaterialTheme.shapes.small)\n            .background(MaterialTheme.colorScheme.secondaryContainer)\n            .clickable(onClick = onClick)\n            .padding(horizontal = 12.dp, vertical = 6.dp),\n    )\n}"
+        },
+        {
+          "type": "tip",
+          "title": "Clip before clickable for rounded ripples",
+          "body": "Putting `.clip(shape)` before `.clickable(...)` keeps the touch ripple neatly inside the rounded shape instead of bleeding out to a rectangle."
+        },
+        {
+          "type": "warning",
+          "title": "Always expose a default Modifier parameter",
+          "body": "Public composables should accept `modifier: Modifier = Modifier` as their first optional parameter and apply it only once, to their root layout node."
+        },
+        {
+          "type": "reference",
+          "title": "Android Developers: Compose modifiers",
+          "url": "https://developer.android.com/develop/ui/compose/modifiers",
+          "description": "Detailed guide to modifier chaining, constraints, and built-in layout modifiers."
+        }
+      ]
+    },
+    {
+      "id": "compose-side-effects",
+      "track_id": "jetpack-compose",
+      "track_title": "Jetpack Compose",
+      "title": "Side Effects in Compose",
+      "summary": "Run suspend work and lifecycle listeners safely with LaunchedEffect, DisposableEffect, and rememberUpdatedState.",
+      "difficulty": "INTERMEDIATE",
+      "estimated_minutes": 10,
+      "tags": ["compose", "side-effects", "lifecycle"],
+      "sections": [
+        {
+          "type": "prose",
+          "heading": "Keep composition pure",
+          "body": "Composables should only describe UI from their inputs. Any work that escapes the composable — starting a coroutine, showing a snackbar, or registering a listener — belongs in an effect API tied to the composition lifecycle."
+        },
+        {
+          "type": "code",
+          "language": "kotlin",
+          "caption": "Capturing the latest callback inside LaunchedEffect",
+          "code": "@Composable\nfun AutoDismissBanner(\n    message: String,\n    onDismiss: () -> Unit,\n) {\n    val currentOnDismiss by rememberUpdatedState(onDismiss)\n    LaunchedEffect(message) {\n        delay(3_000)\n        currentOnDismiss()\n    }\n    Text(text = message)\n}"
+        },
+        {
+          "type": "tip",
+          "title": "Match keys to when the effect should restart",
+          "body": "Pass `Unit` only when an effect should run once per composition entry. Pass an ID or state value whenever changing it must cancel the old work and launch fresh work."
+        },
+        {
+          "type": "warning",
+          "title": "Do not trigger one-shot clicks with LaunchedEffect",
+          "body": "User-triggered actions like pressing a Copy button or submitting a form should launch coroutines with `rememberCoroutineScope()`, not a boolean flag watched by `LaunchedEffect`."
+        },
+        {
+          "type": "reference",
+          "title": "Android Developers: Side-effects in Compose",
+          "url": "https://developer.android.com/develop/ui/compose/side-effects",
+          "description": "Complete reference for LaunchedEffect, DisposableEffect, SideEffect, and produceState."
+        }
+      ]
+    },
+    {
+      "id": "architecture-udf-clean-layers",
+      "track_id": "architecture-di",
+      "track_title": "Architecture & DI",
+      "title": "Clean Layers, Use Cases & Typed Results",
+      "summary": "Separate presentation, pure Kotlin domain use cases, and data implementations with DataResult.",
+      "difficulty": "INTERMEDIATE",
+      "estimated_minutes": 9,
+      "tags": ["architecture", "clean-architecture", "use-cases"],
+      "sections": [
+        {
+          "type": "prose",
+          "heading": "Dependencies point inward",
+          "body": "Each feature is split into presentation (Compose screens and ViewModels), domain (pure Kotlin models, repository interfaces, and use cases), and data (DTOs, mappers, API clients, and Room DAOs). ViewModels call use cases rather than repositories directly."
+        },
+        {
+          "type": "code",
+          "language": "kotlin",
+          "caption": "Returning typed failures with DataResult instead of throwing",
+          "code": "class GetLessonUseCase(private val repository: CurriculumRepository) :\n    UseCase<String, DataResult<LessonModel, DataError>> {\n\n    override suspend fun invoke(params: String): DataResult<LessonModel, DataError> =\n        repository.getLesson(params)\n}"
+        },
+        {
+          "type": "tip",
+          "title": "Keep domain 100% framework-free",
+          "body": "When domain code has zero Android, Compose, or Ktor imports, unit tests run in milliseconds on the JVM and every rule is immediately portable across KMP targets."
+        },
+        {
+          "type": "warning",
+          "title": "Never leak network DTOs into the UI",
+          "body": "Map `*Response` DTOs to `*Model` domain classes inside the data layer. Changing an API field name then requires updating only one mapper instead of every screen."
+        },
+        {
+          "type": "reference",
+          "title": "Android Developers: Guide to app architecture",
+          "url": "https://developer.android.com/topic/architecture",
+          "description": "Official architectural recommendations for UI, domain, and data layers."
+        }
+      ]
+    },
+    {
+      "id": "architecture-koin-di",
+      "track_id": "architecture-di",
+      "track_title": "Architecture & DI",
+      "title": "Multiplatform Dependency Injection with Koin",
+      "summary": "Wire repositories, use cases, and ViewModels cleanly across Android and Desktop without kapt.",
+      "difficulty": "INTERMEDIATE",
+      "estimated_minutes": 8,
+      "tags": ["koin", "di", "viewmodel"],
+      "sections": [
+        {
+          "type": "prose",
+          "heading": "Feature-scoped modules in pure Kotlin",
+          "body": "Koin registers dependencies using concise Kotlin DSLs that compile identically on Android, Desktop, and iOS. Each feature exposes its own module binding its repository, use cases, and ViewModels, while platform modules supply OS-specific bindings."
+        },
+        {
+          "type": "code",
+          "language": "kotlin",
+          "caption": "Feature Koin module using constructor DSL helpers",
+          "code": "internal val catalogModule = module {\n    single<CurriculumRepository> {\n        CurriculumRepositoryImpl(api = get(), bundled = get())\n    }\n    factoryOf(::GetCatalogUseCase)\n    factoryOf(::GetLessonUseCase)\n    viewModelOf(::CatalogViewModel)\n    viewModel { (lessonId: String) ->\n        LessonDetailViewModel(lessonId = lessonId, getLesson = get())\n    }\n}"
+        },
+        {
+          "type": "tip",
+          "title": "Use parameterized ViewModels with explicit Compose keys",
+          "body": "When displaying different items in a detail pane, pass `key = \"lesson-$lessonId\"` to `koinViewModel` alongside `{ parametersOf(lessonId) }` so each selection gets a clean ViewModel instance."
+        },
+        {
+          "type": "warning",
+          "title": "Verify your Koin graph in unit tests",
+          "body": "Because Koin resolves bindings at runtime, include an `InitKoinTest` that starts Koin and resolves every top-level entry point so missing bindings fail fast in CI."
+        },
+        {
+          "type": "reference",
+          "title": "Koin Documentation: Compose Multiplatform",
+          "url": "https://insert-koin.io/docs/reference/koin-compose/compose/",
+          "description": "How to configure Koin with Compose Multiplatform and ViewModels."
+        }
+      ]
+    },
+    {
+      "id": "coroutines-structured-concurrency",
+      "track_id": "coroutines-flow",
+      "track_title": "Coroutines & Flow",
+      "title": "Structured Concurrency & CoroutineScope",
+      "summary": "Prevent leaked work by scoping coroutines to lifecycles and respecting cooperative cancellation.",
+      "difficulty": "INTERMEDIATE",
+      "estimated_minutes": 9,
+      "tags": ["coroutines", "cancellation", "dispatchers"],
+      "sections": [
+        {
+          "type": "prose",
+          "heading": "Every coroutine belongs to a scope",
+          "body": "Structured concurrency guarantees that parent coroutines wait for their children, cancelling a parent cancels all children, and errors propagate predictably. Always launch UI work in `viewModelScope` or a lifecycle-bound scope."
+        },
+        {
+          "type": "code",
+          "language": "kotlin",
+          "caption": "Fetching tracks and lessons concurrently inside coroutineScope",
+          "code": "suspend fun loadCatalog(): Pair<List<Track>, List<Lesson>> = coroutineScope {\n    val tracksDeferred = async { api.getTracks() }\n    val lessonsDeferred = async { api.getLessons() }\n    tracksDeferred.await() to lessonsDeferred.await()\n}"
+        },
+        {
+          "type": "tip",
+          "title": "Inject DispatcherProvider instead of hardcoding Dispatchers.IO",
+          "body": "Injecting dispatchers lets unit tests substitute `StandardTestDispatcher`, making asynchronous code deterministic and fast."
+        },
+        {
+          "type": "warning",
+          "title": "Never swallow CancellationException",
+          "body": "Catching `Exception` or `Throwable` without rethrowing `CancellationException` breaks structured cancellation and leaves zombie coroutines running after a screen closes."
+        },
+        {
+          "type": "reference",
+          "title": "Kotlin Docs: Coroutines basics & cancellation",
+          "url": "https://kotlinlang.org/docs/coroutines-basics.html",
+          "description": "Official guide to structured concurrency, coroutine builders, and cancellation."
+        }
+      ]
+    },
+    {
+      "id": "coroutines-stateflow-sharedflow",
+      "track_id": "coroutines-flow",
+      "track_title": "Coroutines & Flow",
+      "title": "StateFlow, SharedFlow & SharingStarted",
+      "summary": "Convert cold Flows into lifecycle-aware hot state streams without duplicating upstream work.",
+      "difficulty": "ADVANCED",
+      "estimated_minutes": 10,
+      "tags": ["flow", "stateflow", "sharedflow"],
+      "sections": [
+        {
+          "type": "prose",
+          "heading": "Cold flows vs hot state holders",
+          "body": "A cold `Flow` starts fresh work for every collector. `StateFlow` is a hot, conflated state holder that always has a current value and replays it to new collectors — making it the ideal ViewModel UI state contract."
+        },
+        {
+          "type": "code",
+          "language": "kotlin",
+          "caption": "Debouncing search input and cancelling stale requests with collectLatest",
+          "code": "@OptIn(FlowPreview::class)\nprivate suspend fun observeFilters() {\n    val debouncedQuery = query.debounce { if (it.isBlank()) 0L else 300L }\n    combine(debouncedQuery, selectedTrack, selectedDifficulty) { text, track, diff ->\n        CatalogFilter(query = text, trackId = track, difficulty = diff)\n    }.collectLatest { filter ->\n        loadCatalog(filter)\n    }\n}"
+        },
+        {
+          "type": "tip",
+          "title": "Use WhileSubscribed(5_000) for upstream database or sensor flows",
+          "body": "`SharingStarted.WhileSubscribed(5_000)` survives Android configuration changes without restarting upstream queries, while still stopping work when the app moves to the background."
+        },
+        {
+          "type": "warning",
+          "title": "Do not expose MutableStateFlow publicly",
+          "body": "Keep `_state` private and expose `val state: StateFlow<UiState> = _state.asStateFlow()`. Only the ViewModel should mutate UI state through `_state.update { ... }`."
+        },
+        {
+          "type": "reference",
+          "title": "Android Developers: StateFlow and SharedFlow",
+          "url": "https://developer.android.com/kotlin/flow/stateflow-and-sharedflow",
+          "description": "Best practices for stateIn, shareIn, and hot flows in Android apps."
+        }
+      ]
+    },
+    {
+      "id": "data-ktor-serialization",
+      "track_id": "data-networking",
+      "track_title": "Data & Networking",
+      "title": "Ktor Client & kotlinx.serialization",
+      "summary": "Build multiplatform HTTP clients with explicit @SerialName DTOs and typed network errors.",
+      "difficulty": "INTERMEDIATE",
+      "estimated_minutes": 8,
+      "tags": ["ktor", "serialization", "networking"],
+      "sections": [
+        {
+          "type": "prose",
+          "heading": "Multiplatform HTTP without reflection",
+          "body": "Ktor Client pairs a common Kotlin API with platform engines (OkHttp on Android/JVM, Darwin on iOS). Combined with `kotlinx.serialization`, JSON parsing is generated at compile time with no runtime reflection overhead."
+        },
+        {
+          "type": "code",
+          "language": "kotlin",
+          "caption": "Explicit @SerialName annotations protect DTOs from refactors and shrinking",
+          "code": "@Serializable\ninternal data class TrackResponse(\n    @SerialName(\"id\") val id: String,\n    @SerialName(\"title\") val title: String,\n    @SerialName(\"summary\") val summary: String,\n    @SerialName(\"lesson_count\") val lessonCount: Int,\n)"
+        },
+        {
+          "type": "tip",
+          "title": "Always set ignoreUnknownKeys = true on API responses",
+          "body": "Ignoring unknown JSON fields allows backend services to add new properties without breaking older app versions already installed on users' devices."
+        },
+        {
+          "type": "warning",
+          "title": "Never let Ktor types leak into feature code",
+          "body": "Wrap Ktor behind a pure Kotlin `NetworkClient` contract returning `NetworkResult<T>`. That keeps feature modules decoupled and enables file-driven mock engines in debug builds."
+        },
+        {
+          "type": "reference",
+          "title": "Ktor Docs: Creating a multiplatform mobile client",
+          "url": "https://ktor.io/docs/client-create-multiplatform-application.html",
+          "description": "Official Ktor guide for Kotlin Multiplatform HTTP networking."
+        }
+      ]
+    },
+    {
+      "id": "data-room-kmp-datastore",
+      "track_id": "data-networking",
+      "track_title": "Data & Networking",
+      "title": "Offline-First Storage with Room KMP & DataStore",
+      "summary": "Combine Room KMP with the bundled SQLite driver for structured caches and DataStore for preferences.",
+      "difficulty": "INTERMEDIATE",
+      "estimated_minutes": 9,
+      "tags": ["room", "datastore", "offline"],
+      "sections": [
+        {
+          "type": "prose",
+          "heading": "Pick the right local store for each job",
+          "body": "Use DataStore Preferences for small key-value settings such as theme mode or daily goals, and Room KMP with `BundledSQLiteDriver` for relational tables and cached API payloads that must behave identically across Android, Desktop, and iOS."
+        },
+        {
+          "type": "code",
+          "language": "kotlin",
+          "caption": "Declaring a KMP Room database with @ConstructedBy",
+          "code": "@Database(entities = [CachedResponseEntity::class], version = 1, exportSchema = true)\n@ConstructedBy(HandbookDatabaseConstructor::class)\ninternal abstract class HandbookDatabase : RoomDatabase() {\n    abstract fun cachedResponseDao(): CachedResponseDao\n}\n\ninternal expect object HandbookDatabaseConstructor : RoomDatabaseConstructor<HandbookDatabase> {\n    override fun initialize(): HandbookDatabase\n}"
+        },
+        {
+          "type": "tip",
+          "title": "Always export Room schemas",
+          "body": "Checking exported JSON schemas into `schemas/` enables Room's automatic migrations and lets you test schema upgrades safely as new tables are added."
+        },
+        {
+          "type": "warning",
+          "title": "Never cache mock network responses in debug builds",
+          "body": "Disable the response cache when `NetworkMode.USE_MOCK_NETWORK` is true so mock fixtures never leak into or shadow real API responses later."
+        },
+        {
+          "type": "reference",
+          "title": "Android Developers: Set up Room for Kotlin Multiplatform",
+          "url": "https://developer.android.com/kotlin/multiplatform/room",
+          "description": "Official guide for Room KMP, KSP configuration, and BundledSQLiteDriver."
+        }
+      ]
+    },
+    {
+      "id": "testing-coroutines-turbine",
+      "track_id": "testing-quality",
+      "track_title": "Testing & Quality",
+      "title": "Testing ViewModels & Flows with Turbine",
+      "summary": "Write deterministic coroutine tests using StandardTestDispatcher, fakes, and Turbine assertions.",
+      "difficulty": "INTERMEDIATE",
+      "estimated_minutes": 8,
+      "tags": ["testing", "turbine", "coroutines-test"],
+      "sections": [
+        {
+          "type": "prose",
+          "heading": "Virtual time makes async tests deterministic",
+          "body": "`runTest` with `StandardTestDispatcher` lets you control debounce delays and coroutine scheduling with `advanceTimeBy` and `advanceUntilIdle` — zero flaky `Thread.sleep` calls."
+        },
+        {
+          "type": "code",
+          "language": "kotlin",
+          "caption": "Asserting debounced search state transitions with Turbine",
+          "code": "@Test\nfun debouncesSearchQueryBeforeFetching() = runTest(dispatcher) {\n    val viewModel = CatalogViewModel(getCatalog = GetCatalogUseCase(fakeRepo))\n    viewModel.state.test {\n        skipItems(1) // initial loading state\n        val initial = awaitItem()\n        assertIs<CatalogListState.Content>(initial.list)\n\n        viewModel.onAction(CatalogAction.QueryChanged(\"koin\"))\n        advanceTimeBy(SEARCH_DEBOUNCE_MILLIS)\n        advanceUntilIdle()\n        val filtered = expectMostRecentItem()\n        assertEquals(expected = 1, actual = (filtered.list as CatalogListState.Content).lessons.size)\n    }\n}"
+        },
+        {
+          "type": "tip",
+          "title": "Prefer lightweight fakes over mocking frameworks",
+          "body": "Simple in-memory fake repositories written in pure Kotlin work across every KMP target (Android, JVM, iOS) and keep tests readable and refactor-friendly."
+        },
+        {
+          "type": "warning",
+          "title": "Always reset Dispatchers.Main in @AfterTest",
+          "body": "If you override `Dispatchers.setMain(dispatcher)` in `@BeforeTest`, call `Dispatchers.resetMain()` in `@AfterTest` so test state never leaks into neighboring test classes."
+        },
+        {
+          "type": "reference",
+          "title": "Android Developers: Testing Kotlin coroutines on Android",
+          "url": "https://developer.android.com/kotlin/coroutines/test",
+          "description": "Official guide to runTest, TestDispatchers, and testing StateFlow."
+        }
+      ]
+    },
+    {
+      "id": "testing-static-analysis",
+      "track_id": "testing-quality",
+      "track_title": "Testing & Quality",
+      "title": "Automated Quality Gates with ktlint & Detekt",
+      "summary": "Enforce formatting, Compose best practices, and strict code-smell rules in every build.",
+      "difficulty": "BEGINNER",
+      "estimated_minutes": 6,
+      "tags": ["ktlint", "detekt", "quality"],
+      "sections": [
+        {
+          "type": "prose",
+          "heading": "Automate style so reviews focus on architecture",
+          "body": "Pairing ktlint (with Compose Rules) and Detekt catches modifier ordering bugs, missing default modifiers, magic numbers, and unnamed multi-argument calls before code ever reaches review."
+        },
+        {
+          "type": "code",
+          "language": "kotlin",
+          "caption": "Explicit named arguments make multi-parameter calls self-documenting",
+          "code": "val summary = LessonSummaryModel(\n    id = \"testing-static-analysis\",\n    trackId = \"testing-quality\",\n    title = \"Automated Quality Gates\",\n    summary = \"Enforce formatting and code rules automatically.\",\n    difficulty = DifficultyLevel.BEGINNER,\n    estimatedMinutes = 6,\n    tags = listOf(\"ktlint\", \"detekt\"),\n)"
+        },
+        {
+          "type": "tip",
+          "title": "Run type-resolved Detekt tasks alongside ktlint",
+          "body": "Rules like `NamedArguments` require full type resolution. Running `make lint` executes `ktlintCheck` and Detekt across both JVM and Android source sets."
+        },
+        {
+          "type": "warning",
+          "title": "Avoid blanket @Suppress annotations",
+          "body": "Only suppress a lint warning when there is a documented architectural reason, such as Room's generated expect/actual database constructor."
+        },
+        {
+          "type": "reference",
+          "title": "Detekt & Compose Rules Documentation",
+          "url": "https://detekt.dev/docs/introduction/configurations/",
+          "description": "Configuring Detekt rules and type resolution for Kotlin Multiplatform projects."
+        }
+      ]
+    },
+    {
+      "id": "kmp-expect-actual-resources",
+      "track_id": "compose-multiplatform",
+      "track_title": "Compose Multiplatform",
+      "title": "Expect/Actual, Shared Resources & Adaptive UI",
+      "summary": "Isolate platform bindings behind expect/actual while sharing Compose UI and Res.* across devices.",
+      "difficulty": "ADVANCED",
+      "estimated_minutes": 10,
+      "tags": ["kmp", "compose-multiplatform", "adaptive"],
+      "sections": [
+        {
+          "type": "prose",
+          "heading": "Share everything except thin OS bridges",
+          "body": "Keep screens, ViewModels, domain rules, repositories, and strings inside `commonMain`. Push only genuinely OS-specific bindings — such as Room database paths, clipboard entries, or file pickers — into `androidMain` and `jvmMain`."
+        },
+        {
+          "type": "code",
+          "language": "kotlin",
+          "caption": "Thin expect/actual bridge for multiplatform clipboard copy",
+          "code": "// commonMain\ninternal expect fun plainTextClipEntry(label: String, text: String): ClipEntry\n\n// androidMain\ninternal actual fun plainTextClipEntry(label: String, text: String): ClipEntry =\n    ClipEntry(ClipData.newPlainText(label, text))\n\n// jvmMain\n@OptIn(ExperimentalComposeUiApi::class)\ninternal actual fun plainTextClipEntry(label: String, text: String): ClipEntry =\n    ClipEntry(StringSelection(text))"
+        },
+        {
+          "type": "tip",
+          "title": "Build adaptive layouts from the start with ListDetailLayout",
+          "body": "Using Material 3 adaptive scaffolds lets the same screen stack list and detail on phones while showing both side by side on tablets and Desktop windows."
+        },
+        {
+          "type": "warning",
+          "title": "Never import android.* or java.* in commonMain",
+          "body": "Even a single `java.time` or `android.util.Log` import in shared code breaks iOS and Web compilation. Use `kotlinx.datetime`, Kermit, and Compose `Res.*` instead."
+        },
+        {
+          "type": "reference",
+          "title": "JetBrains: Compose Multiplatform Resources",
+          "url": "https://www.jetbrains.com/help/kotlin-multiplatform-dev/compose-multiplatform-resources.html",
+          "description": "Using Res.string, Res.drawable, and shared assets across all KMP targets."
+        }
+      ]
+    }
+  ]
+}

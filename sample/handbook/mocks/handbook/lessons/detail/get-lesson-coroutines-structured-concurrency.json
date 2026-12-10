@@ -1,0 +1,49 @@
+{
+  "description": "Lesson detail for Structured Concurrency & CoroutineScope.",
+  "method": "GET",
+  "url": "https://api.androidhandbook.dev/v1/lessons/coroutines-structured-concurrency",
+  "response": {
+    "statusCode": 200,
+    "headers": { "Content-Type": "application/json" },
+    "body": {
+      "id": "coroutines-structured-concurrency",
+      "track_id": "coroutines-flow",
+      "track_title": "Coroutines & Flow",
+      "title": "Structured Concurrency & CoroutineScope",
+      "summary": "Prevent leaked work by scoping coroutines to lifecycles and respecting cooperative cancellation.",
+      "difficulty": "INTERMEDIATE",
+      "estimated_minutes": 9,
+      "tags": ["coroutines", "cancellation", "dispatchers"],
+      "sections": [
+        {
+          "type": "prose",
+          "heading": "Every coroutine belongs to a scope",
+          "body": "Structured concurrency guarantees that parent coroutines wait for their children, cancelling a parent cancels all children, and errors propagate predictably. Always launch UI work in `viewModelScope` or a lifecycle-bound scope."
+        },
+        {
+          "type": "code",
+          "language": "kotlin",
+          "caption": "Fetching tracks and lessons concurrently inside coroutineScope",
+          "code": "suspend fun loadCatalog(): Pair<List<Track>, List<Lesson>> = coroutineScope {\n    val tracksDeferred = async { api.getTracks() }\n    val lessonsDeferred = async { api.getLessons() }\n    tracksDeferred.await() to lessonsDeferred.await()\n}"
+        },
+        {
+          "type": "tip",
+          "title": "Inject DispatcherProvider instead of hardcoding Dispatchers.IO",
+          "body": "Injecting dispatchers lets unit tests substitute `StandardTestDispatcher`, making asynchronous code deterministic and fast."
+        },
+        {
+          "type": "warning",
+          "title": "Never swallow CancellationException",
+          "body": "Catching `Exception` or `Throwable` without rethrowing `CancellationException` breaks structured cancellation and leaves zombie coroutines running after a screen closes."
+        },
+        {
+          "type": "reference",
+          "title": "Kotlin Docs: Coroutines basics & cancellation",
+          "url": "https://kotlinlang.org/docs/coroutines-basics.html",
+          "description": "Official guide to structured concurrency, coroutine builders, and cancellation."
+        }
+      ]
+    },
+    "delayMillis": 200
+  }
+}

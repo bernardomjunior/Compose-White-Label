@@ -1,0 +1,49 @@
+{
+  "description": "Lesson detail for State Hoisting & Unidirectional Data Flow.",
+  "method": "GET",
+  "url": "https://api.androidhandbook.dev/v1/lessons/compose-state-hoisting",
+  "response": {
+    "statusCode": 200,
+    "headers": { "Content-Type": "application/json" },
+    "body": {
+      "id": "compose-state-hoisting",
+      "track_id": "jetpack-compose",
+      "track_title": "Jetpack Compose",
+      "title": "State Hoisting & Unidirectional Data Flow",
+      "summary": "Keep composables reusable and previewable by hoisting state up and passing events down.",
+      "difficulty": "BEGINNER",
+      "estimated_minutes": 8,
+      "tags": ["compose", "state", "udf"],
+      "sections": [
+        {
+          "type": "prose",
+          "heading": "State flows down, events flow up",
+          "body": "A stateless composable receives its current value as a parameter and notifies its caller through lambda callbacks. Hoisting state to a ViewModel or parent composable gives you a single source of truth and effortless @Preview rendering."
+        },
+        {
+          "type": "code",
+          "language": "kotlin",
+          "caption": "Separating a stateful Route from a stateless Screen",
+          "code": "@Composable\nfun CounterRoute(viewModel: CounterViewModel = koinViewModel()) {\n    val count by viewModel.count.collectAsState()\n    CounterScreen(count = count, onIncrement = viewModel::increment)\n}\n\n@Composable\nfun CounterScreen(\n    count: Int,\n    onIncrement: () -> Unit,\n    modifier: Modifier = Modifier,\n) {\n    Button(onClick = onIncrement, modifier = modifier) {\n        Text(\"Tapped $count times\")\n    }\n}"
+        },
+        {
+          "type": "tip",
+          "title": "Keep ViewModels out of stateless screens",
+          "body": "Only top-level Route composables should resolve a ViewModel. That lets you render every UiState variant in @PreviewLightDark with hardcoded sample data."
+        },
+        {
+          "type": "warning",
+          "title": "Never mutate remembered state during composition",
+          "body": "Composition can run multiple times, in parallel, or be cancelled. Only mutate state inside click handlers, callbacks, or effect blocks."
+        },
+        {
+          "type": "reference",
+          "title": "Android Developers: State and Jetpack Compose",
+          "url": "https://developer.android.com/develop/ui/compose/state",
+          "description": "Official guide on state hoisting, rememberSaveable, and unidirectional data flow."
+        }
+      ]
+    },
+    "delayMillis": 200
+  }
+}

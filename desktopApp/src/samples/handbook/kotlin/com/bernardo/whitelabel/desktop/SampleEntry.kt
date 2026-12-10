@@ -11,7 +11,7 @@ import org.koin.core.KoinApplication
 internal fun startSampleKoin(): KoinApplication = initKoin()
 
 /** Window icon for Android Handbook. */
-internal val sampleWindowIcon: (@Composable () -> Painter) = { handbookAppIcon() }
+internal val sampleWindowIcon: (@Composable () -> Painter)? = { handbookAppIcon() }
 
 /** Root composable of the Android Handbook sample. */
 @Composable

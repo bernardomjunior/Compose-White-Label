@@ -1,0 +1,49 @@
+{
+  "description": "Lesson detail for Automated Quality Gates with ktlint & Detekt.",
+  "method": "GET",
+  "url": "https://api.androidhandbook.dev/v1/lessons/testing-static-analysis",
+  "response": {
+    "statusCode": 200,
+    "headers": { "Content-Type": "application/json" },
+    "body": {
+      "id": "testing-static-analysis",
+      "track_id": "testing-quality",
+      "track_title": "Testing & Quality",
+      "title": "Automated Quality Gates with ktlint & Detekt",
+      "summary": "Enforce formatting, Compose best practices, and strict code-smell rules in every build.",
+      "difficulty": "BEGINNER",
+      "estimated_minutes": 6,
+      "tags": ["ktlint", "detekt", "quality"],
+      "sections": [
+        {
+          "type": "prose",
+          "heading": "Automate style so reviews focus on architecture",
+          "body": "Pairing ktlint (with Compose Rules) and Detekt catches modifier ordering bugs, missing default modifiers, magic numbers, and unnamed multi-argument calls before code ever reaches review."
+        },
+        {
+          "type": "code",
+          "language": "kotlin",
+          "caption": "Explicit named arguments make multi-parameter calls self-documenting",
+          "code": "val summary = LessonSummaryModel(\n    id = \"testing-static-analysis\",\n    trackId = \"testing-quality\",\n    title = \"Automated Quality Gates\",\n    summary = \"Enforce formatting and code rules automatically.\",\n    difficulty = DifficultyLevel.BEGINNER,\n    estimatedMinutes = 6,\n    tags = listOf(\"ktlint\", \"detekt\"),\n)"
+        },
+        {
+          "type": "tip",
+          "title": "Run type-resolved Detekt tasks alongside ktlint",
+          "body": "Rules like `NamedArguments` require full type resolution. Running `make lint` executes `ktlintCheck` and Detekt across both JVM and Android source sets."
+        },
+        {
+          "type": "warning",
+          "title": "Avoid blanket @Suppress annotations",
+          "body": "Only suppress a lint warning when there is a documented architectural reason, such as Room's generated expect/actual database constructor."
+        },
+        {
+          "type": "reference",
+          "title": "Detekt & Compose Rules Documentation",
+          "url": "https://detekt.dev/docs/introduction/configurations/",
+          "description": "Configuring Detekt rules and type resolution for Kotlin Multiplatform projects."
+        }
+      ]
+    },
+    "delayMillis": 200
+  }
+}

@@ -1,0 +1,49 @@
+{
+  "description": "Lesson detail for Kotlin Null Safety, Safe Calls & Smart Casts.",
+  "method": "GET",
+  "url": "https://api.androidhandbook.dev/v1/lessons/kotlin-null-safety",
+  "response": {
+    "statusCode": 200,
+    "headers": { "Content-Type": "application/json" },
+    "body": {
+      "id": "kotlin-null-safety",
+      "track_id": "kotlin-for-android",
+      "track_title": "Kotlin for Android",
+      "title": "Null Safety, Safe Calls & Smart Casts",
+      "summary": "Eliminate NullPointerExceptions at compile time with nullable types, Elvis defaults, and contracts.",
+      "difficulty": "BEGINNER",
+      "estimated_minutes": 6,
+      "tags": ["kotlin", "null-safety", "smart-casts"],
+      "sections": [
+        {
+          "type": "prose",
+          "heading": "Non-null by default",
+          "body": "Kotlin's type system distinguishes references that can hold null (String?) from those that cannot (String). Handling nullability explicitly in function signatures pushes potential crashes from runtime into compile time."
+        },
+        {
+          "type": "code",
+          "language": "kotlin",
+          "caption": "Safe calls, Elvis operator, and early return",
+          "code": "data class UserProfile(val displayName: String?, val bio: String?)\n\nfun formatGreeting(profile: UserProfile?): String {\n    val name = profile?.displayName?.trim().takeUnless { it.isNullOrEmpty() }\n        ?: return \"Welcome, guest!\"\n    return \"Welcome back, $name!\"\n}"
+        },
+        {
+          "type": "tip",
+          "title": "Prefer Elvis with return or default values",
+          "body": "Combining `?: return` with a local `val` narrows the type for the rest of the function via smart casting, avoiding nested `?.let { }` pyramids."
+        },
+        {
+          "type": "warning",
+          "title": "Avoid the !! operator",
+          "body": "The not-null assertion operator (`!!`) bypasses Kotlin's safety checks and throws a NullPointerException when assumptions break. Use `requireNotNull`, safe calls, or an explicit sealed state instead."
+        },
+        {
+          "type": "reference",
+          "title": "Kotlin Docs: Null safety",
+          "url": "https://kotlinlang.org/docs/null-safety.html",
+          "description": "Official guide to nullable types, safe calls, Elvis operator, and safe casts."
+        }
+      ]
+    },
+    "delayMillis": 200
+  }
+}

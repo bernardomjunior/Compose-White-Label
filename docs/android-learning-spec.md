@@ -1,6 +1,6 @@
 # Android Handbook — Incremental Specification
 
-> **Status:** Phase 0 implemented (next: Phase 1)  
+> **Status:** Phase 1 implemented (next: Phase 2)  
 > **Target module:** `:sample:handbook` (sibling of `:sample:dnd`)  
 > **Platforms:** Android + Desktop (JVM), Compose Multiplatform-ready (iOS / Web later without rewriting shared code)
 
@@ -103,7 +103,7 @@ Each phase is shippable on Android and Desktop, builds cleanly on the previous p
 
 ---
 
-### Phase 1 — Curriculum Catalog & Lesson Reader
+### Phase 1 — Curriculum Catalog & Lesson Reader *(Completed)*
 
 **Goal:** Users can browse Android learning tracks, filter/search topics, and read rich structured lessons offline-first.
 

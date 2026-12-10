@@ -1,0 +1,49 @@
+{
+  "description": "Lesson detail for Multiplatform Dependency Injection with Koin.",
+  "method": "GET",
+  "url": "https://api.androidhandbook.dev/v1/lessons/architecture-koin-di",
+  "response": {
+    "statusCode": 200,
+    "headers": { "Content-Type": "application/json" },
+    "body": {
+      "id": "architecture-koin-di",
+      "track_id": "architecture-di",
+      "track_title": "Architecture & DI",
+      "title": "Multiplatform Dependency Injection with Koin",
+      "summary": "Wire repositories, use cases, and ViewModels cleanly across Android and Desktop without kapt.",
+      "difficulty": "INTERMEDIATE",
+      "estimated_minutes": 8,
+      "tags": ["koin", "di", "viewmodel"],
+      "sections": [
+        {
+          "type": "prose",
+          "heading": "Feature-scoped modules in pure Kotlin",
+          "body": "Koin registers dependencies using concise Kotlin DSLs that compile identically on Android, Desktop, and iOS. Each feature exposes its own module binding its repository, use cases, and ViewModels, while platform modules supply OS-specific bindings."
+        },
+        {
+          "type": "code",
+          "language": "kotlin",
+          "caption": "Feature Koin module using constructor DSL helpers",
+          "code": "internal val catalogModule = module {\n    single<CurriculumRepository> {\n        CurriculumRepositoryImpl(api = get(), bundled = get())\n    }\n    factoryOf(::GetCatalogUseCase)\n    factoryOf(::GetLessonUseCase)\n    viewModelOf(::CatalogViewModel)\n    viewModel { (lessonId: String) ->\n        LessonDetailViewModel(lessonId = lessonId, getLesson = get())\n    }\n}"
+        },
+        {
+          "type": "tip",
+          "title": "Use parameterized ViewModels with explicit Compose keys",
+          "body": "When displaying different items in a detail pane, pass `key = \"lesson-$lessonId\"` to `koinViewModel` alongside `{ parametersOf(lessonId) }` so each selection gets a clean ViewModel instance."
+        },
+        {
+          "type": "warning",
+          "title": "Verify your Koin graph in unit tests",
+          "body": "Because Koin resolves bindings at runtime, include an `InitKoinTest` that starts Koin and resolves every top-level entry point so missing bindings fail fast in CI."
+        },
+        {
+          "type": "reference",
+          "title": "Koin Documentation: Compose Multiplatform",
+          "url": "https://insert-koin.io/docs/reference/koin-compose/compose/",
+          "description": "How to configure Koin with Compose Multiplatform and ViewModels."
+        }
+      ]
+    },
+    "delayMillis": 200
+  }
+}

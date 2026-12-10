@@ -1,0 +1,49 @@
+{
+  "description": "Lesson detail for StateFlow, SharedFlow & SharingStarted.",
+  "method": "GET",
+  "url": "https://api.androidhandbook.dev/v1/lessons/coroutines-stateflow-sharedflow",
+  "response": {
+    "statusCode": 200,
+    "headers": { "Content-Type": "application/json" },
+    "body": {
+      "id": "coroutines-stateflow-sharedflow",
+      "track_id": "coroutines-flow",
+      "track_title": "Coroutines & Flow",
+      "title": "StateFlow, SharedFlow & SharingStarted",
+      "summary": "Convert cold Flows into lifecycle-aware hot state streams without duplicating upstream work.",
+      "difficulty": "ADVANCED",
+      "estimated_minutes": 10,
+      "tags": ["flow", "stateflow", "sharedflow"],
+      "sections": [
+        {
+          "type": "prose",
+          "heading": "Cold flows vs hot state holders",
+          "body": "A cold `Flow` starts fresh work for every collector. `StateFlow` is a hot, conflated state holder that always has a current value and replays it to new collectors — making it the ideal ViewModel UI state contract."
+        },
+        {
+          "type": "code",
+          "language": "kotlin",
+          "caption": "Debouncing search input and cancelling stale requests with collectLatest",
+          "code": "@OptIn(FlowPreview::class)\nprivate suspend fun observeFilters() {\n    val debouncedQuery = query.debounce { if (it.isBlank()) 0L else 300L }\n    combine(debouncedQuery, selectedTrack, selectedDifficulty) { text, track, diff ->\n        CatalogFilter(query = text, trackId = track, difficulty = diff)\n    }.collectLatest { filter ->\n        loadCatalog(filter)\n    }\n}"
+        },
+        {
+          "type": "tip",
+          "title": "Use WhileSubscribed(5_000) for upstream database or sensor flows",
+          "body": "`SharingStarted.WhileSubscribed(5_000)` survives Android configuration changes without restarting upstream queries, while still stopping work when the app moves to the background."
+        },
+        {
+          "type": "warning",
+          "title": "Do not expose MutableStateFlow publicly",
+          "body": "Keep `_state` private and expose `val state: StateFlow<UiState> = _state.asStateFlow()`. Only the ViewModel should mutate UI state through `_state.update { ... }`."
+        },
+        {
+          "type": "reference",
+          "title": "Android Developers: StateFlow and SharedFlow",
+          "url": "https://developer.android.com/kotlin/flow/stateflow-and-sharedflow",
+          "description": "Best practices for stateIn, shareIn, and hot flows in Android apps."
+        }
+      ]
+    },
+    "delayMillis": 200
+  }
+}

@@ -1,0 +1,49 @@
+{
+  "description": "Lesson detail for Offline-First Storage with Room KMP & DataStore.",
+  "method": "GET",
+  "url": "https://api.androidhandbook.dev/v1/lessons/data-room-kmp-datastore",
+  "response": {
+    "statusCode": 200,
+    "headers": { "Content-Type": "application/json" },
+    "body": {
+      "id": "data-room-kmp-datastore",
+      "track_id": "data-networking",
+      "track_title": "Data & Networking",
+      "title": "Offline-First Storage with Room KMP & DataStore",
+      "summary": "Combine Room KMP with the bundled SQLite driver for structured caches and DataStore for preferences.",
+      "difficulty": "INTERMEDIATE",
+      "estimated_minutes": 9,
+      "tags": ["room", "datastore", "offline"],
+      "sections": [
+        {
+          "type": "prose",
+          "heading": "Pick the right local store for each job",
+          "body": "Use DataStore Preferences for small key-value settings such as theme mode or daily goals, and Room KMP with `BundledSQLiteDriver` for relational tables and cached API payloads that must behave identically across Android, Desktop, and iOS."
+        },
+        {
+          "type": "code",
+          "language": "kotlin",
+          "caption": "Declaring a KMP Room database with @ConstructedBy",
+          "code": "@Database(entities = [CachedResponseEntity::class], version = 1, exportSchema = true)\n@ConstructedBy(HandbookDatabaseConstructor::class)\ninternal abstract class HandbookDatabase : RoomDatabase() {\n    abstract fun cachedResponseDao(): CachedResponseDao\n}\n\ninternal expect object HandbookDatabaseConstructor : RoomDatabaseConstructor<HandbookDatabase> {\n    override fun initialize(): HandbookDatabase\n}"
+        },
+        {
+          "type": "tip",
+          "title": "Always export Room schemas",
+          "body": "Checking exported JSON schemas into `schemas/` enables Room's automatic migrations and lets you test schema upgrades safely as new tables are added."
+        },
+        {
+          "type": "warning",
+          "title": "Never cache mock network responses in debug builds",
+          "body": "Disable the response cache when `NetworkMode.USE_MOCK_NETWORK` is true so mock fixtures never leak into or shadow real API responses later."
+        },
+        {
+          "type": "reference",
+          "title": "Android Developers: Set up Room for Kotlin Multiplatform",
+          "url": "https://developer.android.com/kotlin/multiplatform/room",
+          "description": "Official guide for Room KMP, KSP configuration, and BundledSQLiteDriver."
+        }
+      ]
+    },
+    "delayMillis": 200
+  }
+}

@@ -2,6 +2,7 @@ package com.bernardo.whitelabel.sample.handbook
 
 import androidx.compose.foundation.isSystemInDarkTheme
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.WindowInsetsSides
 import androidx.compose.foundation.layout.fillMaxSize
@@ -28,15 +29,18 @@ import com.bernardo.whitelabel.core.ui.components.EmptyState
 import com.bernardo.whitelabel.core.ui.components.PageBackground
 import com.bernardo.whitelabel.core.ui.theme.BrandTheme
 import com.bernardo.whitelabel.core.ui.theme.PreviewTheme
+import com.bernardo.whitelabel.sample.handbook.catalog.presentation.CatalogRoute
 import com.bernardo.whitelabel.sample.handbook.common.domain.ThemeMode
+import com.bernardo.whitelabel.sample.handbook.common.presentation.components.OfflineBanner
 import com.bernardo.whitelabel.sample.handbook.common.presentation.components.PlaceholderTabScreen
 import com.bernardo.whitelabel.sample.handbook.generated.resources.Res
+import com.bernardo.whitelabel.sample.handbook.generated.resources.catalog_select_message
+import com.bernardo.whitelabel.sample.handbook.generated.resources.catalog_select_title
 import com.bernardo.whitelabel.sample.handbook.generated.resources.destination_labs
 import com.bernardo.whitelabel.sample.handbook.generated.resources.destination_learn
 import com.bernardo.whitelabel.sample.handbook.generated.resources.destination_practice
 import com.bernardo.whitelabel.sample.handbook.generated.resources.destination_saved
 import com.bernardo.whitelabel.sample.handbook.generated.resources.destination_settings
-import com.bernardo.whitelabel.sample.handbook.generated.resources.ic_handbook_logo
 import com.bernardo.whitelabel.sample.handbook.generated.resources.ic_labs
 import com.bernardo.whitelabel.sample.handbook.generated.resources.ic_learn
 import com.bernardo.whitelabel.sample.handbook.generated.resources.ic_practice
@@ -45,9 +49,6 @@ import com.bernardo.whitelabel.sample.handbook.generated.resources.ic_settings
 import com.bernardo.whitelabel.sample.handbook.generated.resources.labs_placeholder_message
 import com.bernardo.whitelabel.sample.handbook.generated.resources.labs_placeholder_title
 import com.bernardo.whitelabel.sample.handbook.generated.resources.labs_title
-import com.bernardo.whitelabel.sample.handbook.generated.resources.learn_placeholder_message
-import com.bernardo.whitelabel.sample.handbook.generated.resources.learn_placeholder_title
-import com.bernardo.whitelabel.sample.handbook.generated.resources.learn_title
 import com.bernardo.whitelabel.sample.handbook.generated.resources.practice_placeholder_message
 import com.bernardo.whitelabel.sample.handbook.generated.resources.practice_placeholder_title
 import com.bernardo.whitelabel.sample.handbook.generated.resources.practice_title
@@ -75,6 +76,7 @@ fun HandbookApp(modifier: Modifier = Modifier, onDarkThemeChange: (Boolean) -> U
     val features = brand.features
     val appViewModel = koinViewModel<AppViewModel>()
     val themeMode by appViewModel.themeMode.collectAsState()
+    val isOffline by appViewModel.isOffline.collectAsState()
     val darkTheme = themeMode.isDark()
     val currentOnDarkThemeChange by rememberUpdatedState(onDarkThemeChange)
     LaunchedEffect(darkTheme) { currentOnDarkThemeChange(darkTheme) }
@@ -85,6 +87,7 @@ fun HandbookApp(modifier: Modifier = Modifier, onDarkThemeChange: (Boolean) -> U
     BrandTheme(brand = brand, darkTheme = darkTheme) {
         HandbookShell(
             features = features,
+            isOffline = isOffline,
             modifier = modifier,
             overlay = if (settingsOpen && features.settings) {
                 { SettingsRoute(onBack = closeSettings) }
@@ -115,13 +118,7 @@ private fun ThemeMode.isDark(): Boolean = when (this) {
 @Composable
 private fun HandbookDestinationContent(destination: HandbookDestination, onOpenSettings: (() -> Unit)?) {
     when (destination) {
-        HandbookDestination.Learn -> PlaceholderTabScreen(
-            topBarTitle = stringResource(Res.string.learn_title),
-            title = stringResource(Res.string.learn_placeholder_title),
-            message = stringResource(Res.string.learn_placeholder_message),
-            logo = Res.drawable.ic_handbook_logo,
-            onOpenSettings = onOpenSettings,
-        )
+        HandbookDestination.Learn -> CatalogRoute(onOpenSettings = onOpenSettings)
 
         HandbookDestination.Practice -> PlaceholderTabScreen(
             topBarTitle = stringResource(Res.string.practice_title),
@@ -151,12 +148,14 @@ private fun HandbookDestinationContent(destination: HandbookDestination, onOpenS
 /**
  * Adaptive navigation shell with the top-level destinations enabled by [features].
  *
+ * @param isOffline shows the offline banner along the bottom edge while true.
  * @param overlay shown in place of the selected destination while non-null (for example settings).
  * @param onDestinationSelect called when the user picks a tab, after the shell selects it.
  */
 @Composable
 internal fun HandbookShell(
     features: HandbookFeatures,
+    isOffline: Boolean,
     modifier: Modifier = Modifier,
     overlay: (@Composable () -> Unit)? = null,
     onDestinationSelect: (HandbookDestination) -> Unit = {},
@@ -187,18 +186,21 @@ internal fun HandbookShell(
         modifier = modifier.imePadding(),
     ) {
         PageBackground(modifier = Modifier.fillMaxSize()) {
-            Box(
+            Column(
                 modifier = Modifier
                     .fillMaxSize()
                     .windowInsetsPadding(WindowInsets.safeDrawing.only(WindowInsetsSides.Horizontal)),
             ) {
-                if (overlay != null) {
-                    overlay()
-                } else {
-                    stateHolder.SaveableStateProvider(selected.id) {
-                        destinationContent(selected)
+                Box(modifier = Modifier.weight(1f)) {
+                    if (overlay != null) {
+                        overlay()
+                    } else {
+                        stateHolder.SaveableStateProvider(selected.id) {
+                            destinationContent(selected)
+                        }
                     }
                 }
+                OfflineBanner(visible = isOffline)
             }
         }
     }
@@ -241,10 +243,10 @@ private fun HandbookDestination.toAppDestination(): AppDestination = when (this)
 @Composable
 private fun HandbookShellPreview() {
     PreviewTheme {
-        HandbookShell(features = HandbookFeatures()) {
+        HandbookShell(features = HandbookFeatures(), isOffline = false) {
             EmptyState(
-                title = stringResource(Res.string.learn_placeholder_title),
-                message = stringResource(Res.string.learn_placeholder_message),
+                title = stringResource(Res.string.catalog_select_title),
+                message = stringResource(Res.string.catalog_select_message),
             )
         }
     }
@@ -252,12 +254,12 @@ private fun HandbookShellPreview() {
 
 @PreviewLightDark
 @Composable
-private fun HandbookShellTwoTabsPreview() {
+private fun HandbookShellOfflinePreview() {
     PreviewTheme {
-        HandbookShell(features = HandbookFeatures(labs = false, saved = false)) {
+        HandbookShell(features = HandbookFeatures(labs = false, saved = false), isOffline = true) {
             EmptyState(
-                title = stringResource(Res.string.learn_placeholder_title),
-                message = stringResource(Res.string.learn_placeholder_message),
+                title = stringResource(Res.string.catalog_select_title),
+                message = stringResource(Res.string.catalog_select_message),
             )
         }
     }

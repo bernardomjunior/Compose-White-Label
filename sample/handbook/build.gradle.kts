@@ -6,6 +6,8 @@ plugins {
     alias(libs.plugins.kotlin.compose)
     alias(libs.plugins.compose.multiplatform)
     alias(libs.plugins.kotlin.serialization)
+    alias(libs.plugins.ksp)
+    alias(libs.plugins.room)
     // Packages mocks/ as Compose resources in mock builds (network library plugin).
     id("whitelabel.network")
 }
@@ -37,7 +39,9 @@ kotlin {
             api(libs.koin.core)
             implementation(libs.koin.compose)
             implementation(libs.koin.compose.viewmodel)
-            // Local preferences storage (theme mode, study preferences).
+            // Local storage: Room (API response cache, progress/bookmarks later) with bundled SQLite, DataStore (settings).
+            implementation(libs.room.runtime)
+            implementation(libs.sqlite.bundled)
             implementation(libs.datastore.preferences.core)
             // Images: Coil 3 loads over the Ktor client.
             implementation(libs.coil.compose)
@@ -63,6 +67,15 @@ kotlin {
 dependencies {
     // Lets Android Studio render the @Preview functions of this module.
     androidRuntimeClasspath(libs.compose.tooling)
+
+    // Room's compiler runs once per target that holds Room annotations (the database is in commonMain).
+    add("kspAndroid", libs.room.compiler)
+    add("kspJvm", libs.room.compiler)
+}
+
+room {
+    // Exported schemas are checked in, so migrations can be tested against them later.
+    schemaDirectory("$projectDir/schemas")
 }
 
 compose.resources {

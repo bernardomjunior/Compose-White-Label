@@ -1,7 +1,9 @@
 package com.bernardo.whitelabel.sample.handbook.di
 
 import com.bernardo.whitelabel.core.common.di.commonModule
+import com.bernardo.whitelabel.core.network.NetworkMode
 import com.bernardo.whitelabel.core.network.di.networkModule
+import com.bernardo.whitelabel.sample.handbook.HandbookCacheConfig
 import com.bernardo.whitelabel.sample.handbook.handbookModule
 import org.koin.core.KoinApplication
 import org.koin.core.context.startKoin
@@ -17,7 +19,8 @@ fun initKoin(extraModules: List<org.koin.core.module.Module> = emptyList()): Koi
         commonModule,
         networkModule,
         appModule,
-        handbookModule(),
+        // Mock responses must never be cached, or they would shadow the real API later.
+        handbookModule(HandbookCacheConfig(enabled = !NetworkMode.USE_MOCK_NETWORK)),
     )
     modules(extraModules)
 }

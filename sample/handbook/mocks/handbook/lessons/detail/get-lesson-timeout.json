@@ -1,0 +1,10 @@
+{
+  "description": "Simulates a timeout when loading a lesson, useful for exercising loading and retry states.",
+  "method": "GET",
+  "url": "https://api.androidhandbook.dev/v1/lessons/timeout-demo",
+  "response": {
+    "statusCode": 200,
+    "delayMillis": 1500
+  },
+  "failure": "timeout"
+}

@@ -21,9 +21,9 @@ import com.bernardo.whitelabel.core.ui.layout.contentMaxWidth
 import com.bernardo.whitelabel.core.ui.theme.PreviewTheme
 import com.bernardo.whitelabel.sample.handbook.generated.resources.Res
 import com.bernardo.whitelabel.sample.handbook.generated.resources.ic_handbook_logo
-import com.bernardo.whitelabel.sample.handbook.generated.resources.learn_placeholder_message
-import com.bernardo.whitelabel.sample.handbook.generated.resources.learn_placeholder_title
-import com.bernardo.whitelabel.sample.handbook.generated.resources.learn_title
+import com.bernardo.whitelabel.sample.handbook.generated.resources.practice_placeholder_message
+import com.bernardo.whitelabel.sample.handbook.generated.resources.practice_placeholder_title
+import com.bernardo.whitelabel.sample.handbook.generated.resources.practice_title
 import org.jetbrains.compose.resources.DrawableResource
 import org.jetbrains.compose.resources.painterResource
 import org.jetbrains.compose.resources.stringResource
@@ -91,9 +91,9 @@ private fun PlaceholderTabScreenWithLogoPreview() {
     PreviewTheme {
         Surface(modifier = Modifier.fillMaxSize()) {
             PlaceholderTabScreen(
-                topBarTitle = stringResource(Res.string.learn_title),
-                title = stringResource(Res.string.learn_placeholder_title),
-                message = stringResource(Res.string.learn_placeholder_message),
+                topBarTitle = stringResource(Res.string.practice_title),
+                title = stringResource(Res.string.practice_placeholder_title),
+                message = stringResource(Res.string.practice_placeholder_message),
                 logo = Res.drawable.ic_handbook_logo,
                 onOpenSettings = {},
             )
@@ -107,9 +107,9 @@ private fun PlaceholderTabScreenTextOnlyPreview() {
     PreviewTheme {
         Surface(modifier = Modifier.fillMaxSize()) {
             PlaceholderTabScreen(
-                topBarTitle = stringResource(Res.string.learn_title),
-                title = stringResource(Res.string.learn_placeholder_title),
-                message = stringResource(Res.string.learn_placeholder_message),
+                topBarTitle = stringResource(Res.string.practice_title),
+                title = stringResource(Res.string.practice_placeholder_title),
+                message = stringResource(Res.string.practice_placeholder_message),
             )
         }
     }

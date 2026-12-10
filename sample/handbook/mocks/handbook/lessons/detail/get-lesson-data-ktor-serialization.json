@@ -1,0 +1,49 @@
+{
+  "description": "Lesson detail for Ktor Client & kotlinx.serialization.",
+  "method": "GET",
+  "url": "https://api.androidhandbook.dev/v1/lessons/data-ktor-serialization",
+  "response": {
+    "statusCode": 200,
+    "headers": { "Content-Type": "application/json" },
+    "body": {
+      "id": "data-ktor-serialization",
+      "track_id": "data-networking",
+      "track_title": "Data & Networking",
+      "title": "Ktor Client & kotlinx.serialization",
+      "summary": "Build multiplatform HTTP clients with explicit @SerialName DTOs and typed network errors.",
+      "difficulty": "INTERMEDIATE",
+      "estimated_minutes": 8,
+      "tags": ["ktor", "serialization", "networking"],
+      "sections": [
+        {
+          "type": "prose",
+          "heading": "Multiplatform HTTP without reflection",
+          "body": "Ktor Client pairs a common Kotlin API with platform engines (OkHttp on Android/JVM, Darwin on iOS). Combined with `kotlinx.serialization`, JSON parsing is generated at compile time with no runtime reflection overhead."
+        },
+        {
+          "type": "code",
+          "language": "kotlin",
+          "caption": "Explicit @SerialName annotations protect DTOs from refactors and shrinking",
+          "code": "@Serializable\ninternal data class TrackResponse(\n    @SerialName(\"id\") val id: String,\n    @SerialName(\"title\") val title: String,\n    @SerialName(\"summary\") val summary: String,\n    @SerialName(\"lesson_count\") val lessonCount: Int,\n)"
+        },
+        {
+          "type": "tip",
+          "title": "Always set ignoreUnknownKeys = true on API responses",
+          "body": "Ignoring unknown JSON fields allows backend services to add new properties without breaking older app versions already installed on users' devices."
+        },
+        {
+          "type": "warning",
+          "title": "Never let Ktor types leak into feature code",
+          "body": "Wrap Ktor behind a pure Kotlin `NetworkClient` contract returning `NetworkResult<T>`. That keeps feature modules decoupled and enables file-driven mock engines in debug builds."
+        },
+        {
+          "type": "reference",
+          "title": "Ktor Docs: Creating a multiplatform mobile client",
+          "url": "https://ktor.io/docs/client-create-multiplatform-application.html",
+          "description": "Official Ktor guide for Kotlin Multiplatform HTTP networking."
+        }
+      ]
+    },
+    "delayMillis": 200
+  }
+}

@@ -7,12 +7,13 @@ import okio.Path.Companion.toPath
 import org.koin.core.module.Module
 
 /**
- * Bindings that need the platform: the settings `DataStore<Preferences>` (and local database in
- * later phases). Android uses the application context (`androidContext`), Desktop uses a folder in
- * the user's home directory.
+ * Bindings that need the platform: the Room [HandbookDatabase] and the settings
+ * `DataStore<Preferences>`. Android uses the application context (`androidContext`), Desktop uses
+ * a folder in the user's home directory.
  */
 internal expect val platformStorageModule: Module
 
+internal const val DATABASE_FILE_NAME = "handbook.db"
 internal const val SETTINGS_FILE_NAME = "handbook_settings.preferences_pb"
 
 /** A preferences DataStore stored in the file at the path returned by [producePath]. */

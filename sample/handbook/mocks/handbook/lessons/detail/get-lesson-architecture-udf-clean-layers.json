@@ -1,0 +1,49 @@
+{
+  "description": "Lesson detail for Clean Layers, Use Cases & Typed Results.",
+  "method": "GET",
+  "url": "https://api.androidhandbook.dev/v1/lessons/architecture-udf-clean-layers",
+  "response": {
+    "statusCode": 200,
+    "headers": { "Content-Type": "application/json" },
+    "body": {
+      "id": "architecture-udf-clean-layers",
+      "track_id": "architecture-di",
+      "track_title": "Architecture & DI",
+      "title": "Clean Layers, Use Cases & Typed Results",
+      "summary": "Separate presentation, pure Kotlin domain use cases, and data implementations with DataResult.",
+      "difficulty": "INTERMEDIATE",
+      "estimated_minutes": 9,
+      "tags": ["architecture", "clean-architecture", "use-cases"],
+      "sections": [
+        {
+          "type": "prose",
+          "heading": "Dependencies point inward",
+          "body": "Each feature is split into presentation (Compose screens and ViewModels), domain (pure Kotlin models, repository interfaces, and use cases), and data (DTOs, mappers, API clients, and Room DAOs). ViewModels call use cases rather than repositories directly."
+        },
+        {
+          "type": "code",
+          "language": "kotlin",
+          "caption": "Returning typed failures with DataResult instead of throwing",
+          "code": "class GetLessonUseCase(private val repository: CurriculumRepository) :\n    UseCase<String, DataResult<LessonModel, DataError>> {\n\n    override suspend fun invoke(params: String): DataResult<LessonModel, DataError> =\n        repository.getLesson(params)\n}"
+        },
+        {
+          "type": "tip",
+          "title": "Keep domain 100% framework-free",
+          "body": "When domain code has zero Android, Compose, or Ktor imports, unit tests run in milliseconds on the JVM and every rule is immediately portable across KMP targets."
+        },
+        {
+          "type": "warning",
+          "title": "Never leak network DTOs into the UI",
+          "body": "Map `*Response` DTOs to `*Model` domain classes inside the data layer. Changing an API field name then requires updating only one mapper instead of every screen."
+        },
+        {
+          "type": "reference",
+          "title": "Android Developers: Guide to app architecture",
+          "url": "https://developer.android.com/topic/architecture",
+          "description": "Official architectural recommendations for UI, domain, and data layers."
+        }
+      ]
+    },
+    "delayMillis": 200
+  }
+}

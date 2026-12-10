@@ -1,0 +1,10 @@
+{
+  "description": "Any lesson ID without its own mock answers 404 (template is less specific than exact mocks).",
+  "method": "GET",
+  "url": "https://api.androidhandbook.dev/v1/lessons/{id}",
+  "response": {
+    "statusCode": 404,
+    "headers": { "Content-Type": "application/json" },
+    "body": { "error": "Lesson not found" }
+  }
+}

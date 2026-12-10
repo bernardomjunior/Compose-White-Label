@@ -1,0 +1,49 @@
+{
+  "description": "Lesson detail for Expect/Actual, Shared Resources & Adaptive UI.",
+  "method": "GET",
+  "url": "https://api.androidhandbook.dev/v1/lessons/kmp-expect-actual-resources",
+  "response": {
+    "statusCode": 200,
+    "headers": { "Content-Type": "application/json" },
+    "body": {
+      "id": "kmp-expect-actual-resources",
+      "track_id": "compose-multiplatform",
+      "track_title": "Compose Multiplatform",
+      "title": "Expect/Actual, Shared Resources & Adaptive UI",
+      "summary": "Isolate platform bindings behind expect/actual while sharing Compose UI and Res.* across devices.",
+      "difficulty": "ADVANCED",
+      "estimated_minutes": 10,
+      "tags": ["kmp", "compose-multiplatform", "adaptive"],
+      "sections": [
+        {
+          "type": "prose",
+          "heading": "Share everything except thin OS bridges",
+          "body": "Keep screens, ViewModels, domain rules, repositories, and strings inside `commonMain`. Push only genuinely OS-specific bindings — such as Room database paths, clipboard entries, or file pickers — into `androidMain` and `jvmMain`."
+        },
+        {
+          "type": "code",
+          "language": "kotlin",
+          "caption": "Thin expect/actual bridge for multiplatform clipboard copy",
+          "code": "// commonMain\ninternal expect fun plainTextClipEntry(label: String, text: String): ClipEntry\n\n// androidMain\ninternal actual fun plainTextClipEntry(label: String, text: String): ClipEntry =\n    ClipEntry(ClipData.newPlainText(label, text))\n\n// jvmMain\n@OptIn(ExperimentalComposeUiApi::class)\ninternal actual fun plainTextClipEntry(label: String, text: String): ClipEntry =\n    ClipEntry(StringSelection(text))"
+        },
+        {
+          "type": "tip",
+          "title": "Build adaptive layouts from the start with ListDetailLayout",
+          "body": "Using Material 3 adaptive scaffolds lets the same screen stack list and detail on phones while showing both side by side on tablets and Desktop windows."
+        },
+        {
+          "type": "warning",
+          "title": "Never import android.* or java.* in commonMain",
+          "body": "Even a single `java.time` or `android.util.Log` import in shared code breaks iOS and Web compilation. Use `kotlinx.datetime`, Kermit, and Compose `Res.*` instead."
+        },
+        {
+          "type": "reference",
+          "title": "JetBrains: Compose Multiplatform Resources",
+          "url": "https://www.jetbrains.com/help/kotlin-multiplatform-dev/compose-multiplatform-resources.html",
+          "description": "Using Res.string, Res.drawable, and shared assets across all KMP targets."
+        }
+      ]
+    },
+    "delayMillis": 200
+  }
+}

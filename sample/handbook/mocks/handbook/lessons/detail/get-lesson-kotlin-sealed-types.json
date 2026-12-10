@@ -1,0 +1,49 @@
+{
+  "description": "Lesson detail for Sealed Interfaces & Exhaustive State Modeling.",
+  "method": "GET",
+  "url": "https://api.androidhandbook.dev/v1/lessons/kotlin-sealed-types",
+  "response": {
+    "statusCode": 200,
+    "headers": { "Content-Type": "application/json" },
+    "body": {
+      "id": "kotlin-sealed-types",
+      "track_id": "kotlin-for-android",
+      "track_title": "Kotlin for Android",
+      "title": "Sealed Interfaces & Exhaustive State Modeling",
+      "summary": "Model UI states, results, and events with closed hierarchies verified by the Kotlin compiler.",
+      "difficulty": "INTERMEDIATE",
+      "estimated_minutes": 8,
+      "tags": ["kotlin", "sealed", "ui-state"],
+      "sections": [
+        {
+          "type": "prose",
+          "heading": "Make impossible states unrepresentable",
+          "body": "Instead of booleans like `isLoading` paired with nullable `data` and `error` fields that can contradict each other, a sealed interface restricts the state to mutually exclusive variants."
+        },
+        {
+          "type": "code",
+          "language": "kotlin",
+          "caption": "Exhaustive UiState with sealed interface",
+          "code": "sealed interface LessonUiState {\n    data object Loading : LessonUiState\n    data class Content(val title: String, val body: String) : LessonUiState\n    data class Error(val reason: String) : LessonUiState\n}\n\nfun renderTitle(state: LessonUiState): String = when (state) {\n    LessonUiState.Loading -> \"Loading...\"\n    is LessonUiState.Content -> state.title\n    is LessonUiState.Error -> \"Error: ${state.reason}\"\n}"
+        },
+        {
+          "type": "tip",
+          "title": "Use data object for stateless variants",
+          "body": "`data object Loading` gives you readable `toString()`, structural equality, and zero extra allocations compared to a plain `object` or empty `data class`."
+        },
+        {
+          "type": "warning",
+          "title": "Do not add an unnecessary else branch",
+          "body": "Writing `else ->` inside a `when` over a sealed type disables compiler exhaustiveness checks, hiding missing cases when a new variant is added later."
+        },
+        {
+          "type": "reference",
+          "title": "Kotlin Docs: Sealed classes and interfaces",
+          "url": "https://kotlinlang.org/docs/sealed-classes.html",
+          "description": "Reference documentation on sealed hierarchies and exhaustive when expressions."
+        }
+      ]
+    },
+    "delayMillis": 200
+  }
+}

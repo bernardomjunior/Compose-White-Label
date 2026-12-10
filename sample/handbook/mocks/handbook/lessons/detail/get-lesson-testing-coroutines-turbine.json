@@ -1,0 +1,49 @@
+{
+  "description": "Lesson detail for Testing ViewModels & Flows with Turbine.",
+  "method": "GET",
+  "url": "https://api.androidhandbook.dev/v1/lessons/testing-coroutines-turbine",
+  "response": {
+    "statusCode": 200,
+    "headers": { "Content-Type": "application/json" },
+    "body": {
+      "id": "testing-coroutines-turbine",
+      "track_id": "testing-quality",
+      "track_title": "Testing & Quality",
+      "title": "Testing ViewModels & Flows with Turbine",
+      "summary": "Write deterministic coroutine tests using StandardTestDispatcher, fakes, and Turbine assertions.",
+      "difficulty": "INTERMEDIATE",
+      "estimated_minutes": 8,
+      "tags": ["testing", "turbine", "coroutines-test"],
+      "sections": [
+        {
+          "type": "prose",
+          "heading": "Virtual time makes async tests deterministic",
+          "body": "`runTest` with `StandardTestDispatcher` lets you control debounce delays and coroutine scheduling with `advanceTimeBy` and `advanceUntilIdle` — zero flaky `Thread.sleep` calls."
+        },
+        {
+          "type": "code",
+          "language": "kotlin",
+          "caption": "Asserting debounced search state transitions with Turbine",
+          "code": "@Test\nfun debouncesSearchQueryBeforeFetching() = runTest(dispatcher) {\n    val viewModel = CatalogViewModel(getCatalog = GetCatalogUseCase(fakeRepo))\n    viewModel.state.test {\n        skipItems(1) // initial loading state\n        val initial = awaitItem()\n        assertIs<CatalogListState.Content>(initial.list)\n\n        viewModel.onAction(CatalogAction.QueryChanged(\"koin\"))\n        advanceTimeBy(SEARCH_DEBOUNCE_MILLIS)\n        advanceUntilIdle()\n        val filtered = expectMostRecentItem()\n        assertEquals(expected = 1, actual = (filtered.list as CatalogListState.Content).lessons.size)\n    }\n}"
+        },
+        {
+          "type": "tip",
+          "title": "Prefer lightweight fakes over mocking frameworks",
+          "body": "Simple in-memory fake repositories written in pure Kotlin work across every KMP target (Android, JVM, iOS) and keep tests readable and refactor-friendly."
+        },
+        {
+          "type": "warning",
+          "title": "Always reset Dispatchers.Main in @AfterTest",
+          "body": "If you override `Dispatchers.setMain(dispatcher)` in `@BeforeTest`, call `Dispatchers.resetMain()` in `@AfterTest` so test state never leaks into neighboring test classes."
+        },
+        {
+          "type": "reference",
+          "title": "Android Developers: Testing Kotlin coroutines on Android",
+          "url": "https://developer.android.com/kotlin/coroutines/test",
+          "description": "Official guide to runTest, TestDispatchers, and testing StateFlow."
+        }
+      ]
+    },
+    "delayMillis": 200
+  }
+}

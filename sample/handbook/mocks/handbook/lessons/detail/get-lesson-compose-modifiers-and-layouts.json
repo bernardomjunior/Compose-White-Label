@@ -1,0 +1,49 @@
+{
+  "description": "Lesson detail for Modifiers, Order of Operations & Layouts.",
+  "method": "GET",
+  "url": "https://api.androidhandbook.dev/v1/lessons/compose-modifiers-and-layouts",
+  "response": {
+    "statusCode": 200,
+    "headers": { "Content-Type": "application/json" },
+    "body": {
+      "id": "compose-modifiers-and-layouts",
+      "track_id": "jetpack-compose",
+      "track_title": "Jetpack Compose",
+      "title": "Modifiers, Order of Operations & Layouts",
+      "summary": "Understand why modifier order changes padding, backgrounds, touch targets, and measurement.",
+      "difficulty": "BEGINNER",
+      "estimated_minutes": 7,
+      "tags": ["compose", "modifiers", "layout"],
+      "sections": [
+        {
+          "type": "prose",
+          "heading": "Modifiers wrap sequentially from outer to inner",
+          "body": "Each modifier in a chain transforms constraints or drawing for everything that follows it. Placing `padding` before `background` creates outer margin; placing `background` before `padding` creates inner content padding."
+        },
+        {
+          "type": "code",
+          "language": "kotlin",
+          "caption": "Order matters for clip, clickable, background, and padding",
+          "code": "@Composable\nfun BadgeChip(\n    label: String,\n    onClick: () -> Unit,\n    modifier: Modifier = Modifier,\n) {\n    Text(\n        text = label,\n        style = MaterialTheme.typography.labelLarge,\n        modifier = modifier\n            .clip(MaterialTheme.shapes.small)\n            .background(MaterialTheme.colorScheme.secondaryContainer)\n            .clickable(onClick = onClick)\n            .padding(horizontal = 12.dp, vertical = 6.dp),\n    )\n}"
+        },
+        {
+          "type": "tip",
+          "title": "Clip before clickable for rounded ripples",
+          "body": "Putting `.clip(shape)` before `.clickable(...)` keeps the touch ripple neatly inside the rounded shape instead of bleeding out to a rectangle."
+        },
+        {
+          "type": "warning",
+          "title": "Always expose a default Modifier parameter",
+          "body": "Public composables should accept `modifier: Modifier = Modifier` as their first optional parameter and apply it only once, to their root layout node."
+        },
+        {
+          "type": "reference",
+          "title": "Android Developers: Compose modifiers",
+          "url": "https://developer.android.com/develop/ui/compose/modifiers",
+          "description": "Detailed guide to modifier chaining, constraints, and built-in layout modifiers."
+        }
+      ]
+    },
+    "delayMillis": 200
+  }
+}

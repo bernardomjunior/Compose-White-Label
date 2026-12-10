@@ -1,0 +1,56 @@
+{
+  "description": "All 7 curriculum tracks of Android Handbook.",
+  "method": "GET",
+  "url": "https://api.androidhandbook.dev/v1/tracks",
+  "response": {
+    "statusCode": 200,
+    "headers": { "Content-Type": "application/json" },
+    "body": {
+      "tracks": [
+        {
+          "id": "kotlin-for-android",
+          "title": "Kotlin for Android",
+          "summary": "Null safety, sealed hierarchies, scope functions, and expressive Kotlin patterns for Android.",
+          "lesson_count": 2
+        },
+        {
+          "id": "jetpack-compose",
+          "title": "Jetpack Compose",
+          "summary": "Declarative UI, state hoisting, modifiers, layouts, side effects, and Material 3.",
+          "lesson_count": 3
+        },
+        {
+          "id": "architecture-di",
+          "title": "Architecture & DI",
+          "summary": "Unidirectional data flow, Clean Architecture use cases, ViewModels, and Koin DI.",
+          "lesson_count": 2
+        },
+        {
+          "id": "coroutines-flow",
+          "title": "Coroutines & Flow",
+          "summary": "Structured concurrency, dispatchers, StateFlow, SharedFlow, and reactive streams.",
+          "lesson_count": 2
+        },
+        {
+          "id": "data-networking",
+          "title": "Data & Networking",
+          "summary": "Ktor Client, kotlinx.serialization, Room KMP, and DataStore Preferences.",
+          "lesson_count": 2
+        },
+        {
+          "id": "testing-quality",
+          "title": "Testing & Quality",
+          "summary": "Coroutines testing, Turbine Flow assertions, Compose UI tests, and ktlint/Detekt.",
+          "lesson_count": 2
+        },
+        {
+          "id": "compose-multiplatform",
+          "title": "Compose Multiplatform",
+          "summary": "Sharing UI and domain code across Android, Desktop, and iOS with expect/actual and shared resources.",
+          "lesson_count": 1
+        }
+      ]
+    },
+    "delayMillis": 250
+  }
+}
